@@ -35,6 +35,7 @@ import 'package:uniconnect/features/timetable/data/repositories/timetable_reposi
 import 'package:uniconnect/features/timetable/domain/repositories/timetable_repository.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_lecture_details.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
 
 /// Global service locator.
 ///
@@ -131,6 +132,8 @@ void _registerCoursesFeature() {
     );
 }
 
+/// The timetable cubit takes the id of the signed-in student:
+/// `getIt<TimetableCubit>(param1: studentId)`.
 void _registerTimetableFeature() {
   getIt
     ..registerLazySingleton<TimetableDataSource>(
@@ -140,5 +143,9 @@ void _registerTimetableFeature() {
       () => TimetableRepositoryImpl(getIt()),
     )
     ..registerLazySingleton(() => GetStudentTimetable(getIt()))
-    ..registerLazySingleton(() => GetLectureDetails(getIt()));
+    ..registerLazySingleton(() => GetLectureDetails(getIt()))
+    ..registerFactoryParam<TimetableCubit, String, void>(
+      (studentId, _) =>
+          TimetableCubit(getStudentTimetable: getIt(), studentId: studentId),
+    );
 }

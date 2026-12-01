@@ -1,0 +1,295 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/theme/theme.dart';
+import 'package:uniconnect/core/widgets/widgets.dart';
+import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
+import 'package:uniconnect/features/timetable/presentation/widgets/lecture_card.dart';
+import 'package:uniconnect/features/timetable/presentation/widgets/lecture_status_badge.dart';
+
+import '../../fixtures.dart';
+
+class MockTimetableCubit extends MockCubit<TimetableState>
+    implements TimetableCubit {}
+
+void main() {
+  late MockTimetableCubit cubit;
+
+  final wednesday = DateTime(2026, 12, 2);
+
+  setUpAll(() => registerFallbackValue(TimetableMode.day));
+
+  setUp(() {
+    cubit = MockTimetableCubit();
+    when(() => cubit.load()).thenAnswer((_) async {});
+    when(() => cubit.refresh()).thenAnswer((_) async {});
+    when(() => cubit.setMode(any())).thenAnswer((_) async {});
+    when(() => cubit.previous()).thenAnswer((_) async {});
+    when(() => cubit.next()).thenAnswer((_) async {});
+    when(() => cubit.goToToday()).thenAnswer((_) async {});
+  });
+
+  TimetableLoaded loaded(
+    TimetableMode mode,
+    List<Lecture> lectures, {
+    DateTime? date,
+  }) {
+    return TimetableLoaded(
+      mode: mode,
+      date: date ?? wednesday,
+      today: wednesday,
+      lectures: lectures,
+    );
+  }
+
+  Future<void> pumpView(
+    WidgetTester tester,
+    TimetableState state, {
+    bool use24HourFormat = false,
+  }) async {
+    when(() => cubit.state).thenReturn(state);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(alwaysUse24HourFormat: use24HourFormat),
+          child: child!,
+        ),
+        home: BlocProvider<TimetableCubit>.value(
+          value: cubit,
+          child: const TimetableView(),
+        ),
+      ),
+    );
+  }
+
+  group('states', () {
+    testWidgets('shows a loader, with the period selector', (tester) async {
+      await pumpView(
+        tester,
+        TimetableLoading(
+          mode: TimetableMode.day,
+          date: wednesday,
+          today: wednesday,
+        ),
+      );
+
+      expect(find.byType(AppLoader), findsOneWidget);
+      expect(find.text('Day'), findsOneWidget);
+      expect(find.text('Week'), findsOneWidget);
+      expect(find.text('Today · Wed, Dec 2'), findsOneWidget);
+    });
+
+    testWidgets('an error can be retried', (tester) async {
+      await pumpView(
+        tester,
+        TimetableLoadError(
+          mode: TimetableMode.day,
+          date: wednesday,
+          today: wednesday,
+          message: 'Offline',
+        ),
+      );
+
+      expect(find.byType(ErrorState), findsOneWidget);
+      expect(find.text('Offline'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+
+      verify(() => cubit.load()).called(1);
+    });
+
+    testWidgets('shows an empty day', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.day, []));
+
+      expect(find.text('No lectures this day'), findsOneWidget);
+    });
+
+    testWidgets('shows an empty week', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.week, []));
+
+      expect(find.text('No lectures this week'), findsOneWidget);
+    });
+  });
+
+  group('day view', () {
+    testWidgets('lists the time, course, code and room of each lecture', (
+      tester,
+    ) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.day, [tMobileLecture, tMovedLecture]),
+      );
+
+      expect(find.byType(LectureCard), findsNWidgets(2));
+      expect(find.text('9:00 AM – 10:30 AM'), findsOneWidget);
+      expect(find.text('Mobile Application Development'), findsOneWidget);
+      expect(find.text('CS302'), findsOneWidget);
+      expect(find.text('Lab B2'), findsOneWidget);
+      expect(find.text('Linear Algebra'), findsOneWidget);
+      expect(find.text('Amphi Turing'), findsOneWidget);
+    });
+
+    testWidgets('follows the 24-hour setting of the device', (tester) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.day, [tMobileLecture]),
+        use24HourFormat: true,
+      );
+
+      expect(find.text('09:00 – 10:30'), findsOneWidget);
+    });
+
+    testWidgets('only moved and cancelled lectures have a badge', (
+      tester,
+    ) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.day, [
+          tMobileLecture,
+          tMovedLecture,
+          tCancelledLecture,
+        ]),
+      );
+
+      expect(find.byType(LectureStatusBadge), findsNWidgets(2));
+      expect(find.text('Moved'), findsOneWidget);
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Scheduled'), findsNothing);
+    });
+
+    testWidgets('a cancelled lecture has its time struck through', (
+      tester,
+    ) async {
+      await pumpView(tester, loaded(TimetableMode.day, [tCancelledLecture]));
+
+      final time = tester.widget<Text>(find.text('9:00 AM – 10:30 AM'));
+      expect(time.style?.decoration, TextDecoration.lineThrough);
+    });
+
+    testWidgets('names another day by its date', (tester) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.day, [], date: DateTime(2026, 12, 3)),
+      );
+
+      expect(find.text('Thu, Dec 3'), findsOneWidget);
+    });
+  });
+
+  group('week view', () {
+    testWidgets('shows the period and groups the lectures by day', (
+      tester,
+    ) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.week, [
+          tMobileLecture,
+          tMovedLecture,
+          tCancelledLecture,
+        ]),
+      );
+
+      expect(find.text('Nov 30 – Dec 6'), findsOneWidget);
+      final today = find.text('Today · Wed, Dec 2');
+      final friday = find.text('Fri, Dec 4');
+      expect(today, findsOneWidget);
+      expect(friday, findsOneWidget);
+
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      expect(top(today), lessThan(top(find.text('Linear Algebra'))));
+      expect(
+        top(find.text('Linear Algebra')),
+        lessThan(top(friday)),
+        reason: 'Wednesday lectures come before the Friday header',
+      );
+    });
+  });
+
+  group('actions', () {
+    testWidgets('the selector switches to the week view', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.day, []));
+
+      await tester.tap(find.text('Week'));
+
+      verify(() => cubit.setMode(TimetableMode.week)).called(1);
+    });
+
+    testWidgets('the selector switches back to the day view', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.week, []));
+
+      await tester.tap(find.text('Day'));
+
+      verify(() => cubit.setMode(TimetableMode.day)).called(1);
+    });
+
+    testWidgets('the arrows move by day, the app bar goes to today', (
+      tester,
+    ) async {
+      await pumpView(tester, loaded(TimetableMode.day, []));
+
+      await tester.tap(find.byTooltip('Previous day'));
+      await tester.tap(find.byTooltip('Next day'));
+      await tester.tap(find.byTooltip('Today'));
+
+      verify(() => cubit.previous()).called(1);
+      verify(() => cubit.next()).called(1);
+      verify(() => cubit.goToToday()).called(1);
+    });
+
+    testWidgets('the arrows move by week in the week view', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.week, []));
+
+      expect(find.byTooltip('Previous week'), findsOneWidget);
+      expect(find.byTooltip('Next week'), findsOneWidget);
+    });
+
+    testWidgets('pulling down refreshes the lectures', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.day, [tMobileLecture]));
+
+      await tester.fling(find.byType(LectureCard), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      verify(() => cubit.refresh()).called(1);
+    });
+
+    testWidgets('pulling down also refreshes an empty period', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.week, []));
+
+      await tester.fling(
+        find.text('No lectures this week'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      verify(() => cubit.refresh()).called(1);
+    });
+  });
+
+  testWidgets('TimetablePage gets its cubit for the student and loads', (
+    tester,
+  ) async {
+    String? studentId;
+    getIt.registerFactoryParam<TimetableCubit, String, void>((id, _) {
+      studentId = id;
+      return cubit;
+    });
+    addTearDown(getIt.reset);
+    when(() => cubit.state).thenReturn(loaded(TimetableMode.day, []));
+
+    await tester.pumpWidget(
+      const MaterialApp(home: TimetablePage(studentId: tStudentId)),
+    );
+
+    expect(studentId, tStudentId);
+    verify(() => cubit.load()).called(1);
+    expect(find.byType(TimetableView), findsOneWidget);
+  });
+}

@@ -10,6 +10,7 @@ import 'package:uniconnect/core/widgets/splash_page.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
 
 /// Builds the router of the app.
 ///
@@ -42,7 +43,12 @@ GoRouter createAppRouter(AppSession session) {
       ),
       GoRoute(
         path: AppRoutes.timetable,
-        builder: (_, _) => const PlaceholderPage(title: 'Timetable'),
+        builder: (_, _) => switch (session.state) {
+          SessionSignedIn(role: UserRole.student, :final userId) =>
+            TimetablePage(studentId: userId),
+          // The professor and admin timetables are not built yet.
+          _ => const PlaceholderPage(title: 'Timetable'),
+        },
       ),
       GoRoute(
         path: AppRoutes.lectureDetails,

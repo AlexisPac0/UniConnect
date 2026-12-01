@@ -15,6 +15,9 @@ import 'package:uniconnect/features/profile/data/datasources/user_profile_data_s
 import 'package:uniconnect/features/profile/data/models/user_profile_model.dart';
 import 'package:uniconnect/features/profile/domain/failures/profile_failures.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_controller.dart';
+import 'package:uniconnect/features/timetable/data/datasources/timetable_data_source.dart';
+import 'package:uniconnect/features/timetable/data/models/lecture_model.dart';
+import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 
 /// Stands for Firebase Auth: like the real SDK, [authStateChanges] first
 /// emits the persisted user, and [signOut] then emits `null`.
@@ -74,6 +77,18 @@ class FakeUserProfileDataSource implements UserProfileDataSource {
   }
 }
 
+/// Stands for Firestore: a student without lectures.
+class FakeTimetableDataSource implements TimetableDataSource {
+  @override
+  Future<List<LectureModel>> getStudentLectures(
+    String studentId,
+    DateRange range,
+  ) async => [];
+
+  @override
+  Future<LectureModel?> getLecture(String lectureId) async => null;
+}
+
 /// End-to-end smoke tests with the real dependency graph.
 ///
 /// Firebase is never touched: the Firebase data sources are replaced by
@@ -92,7 +107,9 @@ void main() {
       ..unregister<UserProfileDataSource>()
       ..registerLazySingleton<UserProfileDataSource>(
         FakeUserProfileDataSource.new,
-      );
+      )
+      ..unregister<TimetableDataSource>()
+      ..registerLazySingleton<TimetableDataSource>(FakeTimetableDataSource.new);
   });
   tearDown(() => getIt.reset());
 
@@ -146,6 +163,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Timetable'), findsOneWidget);
+    expect(find.text('No lectures this day'), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
