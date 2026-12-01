@@ -100,10 +100,10 @@ TimetableCubit ──▶ GetStudentTimetable(studentId, DateRange)
                             ▼
                   TimetableRepository ──▶ FirestoreTimetableDataSource
                                            1. enrolments where studentId == uid
-                                           2. lectures where courseId in [≤ 30 ids]
+                                           2. lectures where courseId in [≤ 10 ids]
                                               and start ≤ startTime < end,
                                               ordered by startTime
-                                              (one query per 30 courses,
+                                              (one query per 10 courses,
                                               in parallel, then merged)
 ```
 
@@ -113,7 +113,9 @@ loads the visible `DateRange` (a day, or a week from Monday, end excluded)
 on each change of period and keeps only the result of the last request.
 Each query carries the constraint the security rules check (`studentId ==
 uid`, `courseId`); the second one uses the composite index `lectures
-(courseId, startTime)`. Lectures copy the course code and name, the
+(courseId, startTime)`. It takes 10 courses at most, not the 30 Firestore
+allows: the rules check each course with an `exists()` on the enrolment,
+and allow 10 such calls per query. Lectures copy the course code and name, the
 professor name and the room, so no other read is needed. Moved and cancelled
 lectures are kept and shown with a badge.
 

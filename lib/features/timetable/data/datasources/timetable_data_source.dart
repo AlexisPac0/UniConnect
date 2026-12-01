@@ -30,8 +30,12 @@ class FirestoreTimetableDataSource implements TimetableDataSource {
   static const String enrolments = 'enrolments';
   static const String lectures = 'lectures';
 
-  /// Most values Firestore accepts in a `whereIn` filter.
-  static const int maxCoursesPerQuery = 30;
+  /// Most course ids in one `whereIn` filter.
+  ///
+  /// Firestore accepts 30, but the security rules check each value with an
+  /// `exists()` on the enrolment, and allow at most 10 such calls per query
+  /// (see firestore-tests/firestore.rules.test.mjs).
+  static const int maxCoursesPerQuery = 10;
 
   final FirebaseFirestore _firestore;
 

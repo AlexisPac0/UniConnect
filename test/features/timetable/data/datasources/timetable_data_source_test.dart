@@ -10,24 +10,36 @@ import '../lecture_documents.dart';
 void main() {
   group('chunk', () {
     test('a student without courses needs no query', () {
-      expect(FirestoreTimetableDataSource.chunk(<String>[], 30), isEmpty);
+      expect(
+        FirestoreTimetableDataSource.chunk(
+          <String>[],
+          FirestoreTimetableDataSource.maxCoursesPerQuery,
+        ),
+        isEmpty,
+      );
     });
 
-    test('up to 30 courses fit in one query', () {
-      final ids = [for (var i = 0; i < 30; i++) 'c$i'];
+    test('up to 10 courses fit in one query', () {
+      final ids = [for (var i = 0; i < 10; i++) 'c$i'];
 
-      expect(FirestoreTimetableDataSource.chunk(ids, 30), [ids]);
+      expect(
+        FirestoreTimetableDataSource.chunk(
+          ids,
+          FirestoreTimetableDataSource.maxCoursesPerQuery,
+        ),
+        [ids],
+      );
     });
 
-    test('more courses are split into queries of at most 30, in order', () {
-      final ids = [for (var i = 0; i < 61; i++) 'c$i'];
+    test('more courses are split into queries of at most 10, in order', () {
+      final ids = [for (var i = 0; i < 25; i++) 'c$i'];
 
       final chunks = FirestoreTimetableDataSource.chunk(
         ids,
         FirestoreTimetableDataSource.maxCoursesPerQuery,
       );
 
-      expect([for (final chunk in chunks) chunk.length], [30, 30, 1]);
+      expect([for (final chunk in chunks) chunk.length], [10, 10, 5]);
       expect(chunks.expand((chunk) => chunk), ids);
     });
   });
