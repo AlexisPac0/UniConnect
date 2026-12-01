@@ -30,6 +30,11 @@ import 'package:uniconnect/features/profile/data/repositories/user_profile_repos
 import 'package:uniconnect/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:uniconnect/features/profile/domain/usecases/get_user_profile.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_controller.dart';
+import 'package:uniconnect/features/timetable/data/datasources/timetable_data_source.dart';
+import 'package:uniconnect/features/timetable/data/repositories/timetable_repository_impl.dart';
+import 'package:uniconnect/features/timetable/domain/repositories/timetable_repository.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_lecture_details.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
 
 /// Global service locator.
 ///
@@ -49,6 +54,7 @@ void configureDependencies() {
   _registerHomeFeature();
   _registerProfileFeature();
   _registerCoursesFeature();
+  _registerTimetableFeature();
 }
 
 void _registerCore() {
@@ -123,4 +129,16 @@ void _registerCoursesFeature() {
         deleteCourse: getIt(),
       ),
     );
+}
+
+void _registerTimetableFeature() {
+  getIt
+    ..registerLazySingleton<TimetableDataSource>(
+      () => FirestoreTimetableDataSource(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<TimetableRepository>(
+      () => TimetableRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton(() => GetStudentTimetable(getIt()))
+    ..registerLazySingleton(() => GetLectureDetails(getIt()));
 }
