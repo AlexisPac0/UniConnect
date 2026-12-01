@@ -34,7 +34,8 @@ test/                  # Mirrors lib/
 ```
 
 Features: `auth` (sign in, sign out), `profile` (user profile, session),
-`home` (reference feature, copy its structure).
+`home` (reference feature, copy its structure), `timetable` (student
+timetable, lecture details).
 
 ## Layer rules
 
@@ -87,6 +88,42 @@ error message).
   Firebase; the router then redirects to `/login`.
 - **Forced sign-out:** if the profile is missing or invalid, the user is
   signed out and the login screen shows why.
+
+## Student timetable
+
+```
+TimetablePage (day / week)
+      │
+      ▼
+TimetableCubit ──▶ GetStudentTimetable(studentId, DateRange)
+                            │
+                            ▼
+                  TimetableRepository ──▶ FirestoreTimetableDataSource
+                                           1. enrolments where studentId == uid
+                                           2. lectures where courseId in [≤ 30 ids]
+                                              and start ≤ startTime < end,
+                                              ordered by startTime
+                                              (one query per 30 courses,
+                                              in parallel, then merged)
+```
+
+The router opens `TimetablePage` for students only, with the id of the
+signed-in user; professors and admins still see a placeholder. The cubit
+loads the visible `DateRange` (a day, or a week from Monday, end excluded)
+on each change of period and keeps only the result of the last request.
+Each query carries the constraint the security rules check (`studentId ==
+uid`, `courseId`); the second one uses the composite index `lectures
+(courseId, startTime)`. Lectures copy the course code and name, the
+professor name and the room, so no other read is needed. Moved and cancelled
+lectures are kept and shown with a badge.
+
+Tapping a lecture opens `/timetable/lectures/:lectureId`, which reads
+`lectures/{id}` again (deep links work). A lecture that does not exist and
+one of another course both read as "not found": Firestore answers
+`permission-denied` to a student in both cases.
+
+The `Lecture` entity (`features/timetable/domain`) mirrors the `lectures`
+documents and is meant to be reused to schedule, move and cancel lectures.
 
 ## Design system
 
