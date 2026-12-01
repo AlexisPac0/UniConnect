@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
@@ -113,7 +115,7 @@ class TimetableView extends StatelessWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSpacing.md),
-            children: [for (final lecture in lectures) _card(lecture)],
+            children: [for (final lecture in lectures) _card(context, lecture)],
           ),
         ),
       TimetableLoaded(mode: TimetableMode.week, :final days, :final today) =>
@@ -125,7 +127,7 @@ class TimetableView extends StatelessWidget {
             children: [
               for (final (:day, :lectures) in days) ...[
                 _DayHeader(day: day, today: today),
-                for (final lecture in lectures) _card(lecture),
+                for (final lecture in lectures) _card(context, lecture),
               ],
             ],
           ),
@@ -133,8 +135,13 @@ class TimetableView extends StatelessWidget {
     };
   }
 
-  Widget _card(Lecture lecture) {
-    return LectureCard(key: ValueKey(lecture.id), lecture: lecture);
+  /// Tapping a lecture opens its details.
+  Widget _card(BuildContext context, Lecture lecture) {
+    return LectureCard(
+      key: ValueKey(lecture.id),
+      lecture: lecture,
+      onTap: () => context.push(AppRoutes.lectureDetailsPath(lecture.id)),
+    );
   }
 }
 

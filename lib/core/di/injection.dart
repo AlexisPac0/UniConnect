@@ -35,6 +35,7 @@ import 'package:uniconnect/features/timetable/data/repositories/timetable_reposi
 import 'package:uniconnect/features/timetable/domain/repositories/timetable_repository.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_lecture_details.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/lecture_details_cubit.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
 
 /// Global service locator.
@@ -147,5 +148,6 @@ void _registerTimetableFeature() {
     ..registerFactoryParam<TimetableCubit, String, void>(
       (studentId, _) =>
           TimetableCubit(getStudentTimetable: getIt(), studentId: studentId),
-    );
+    )
+    ..registerFactory(() => LectureDetailsCubit(getIt()));
 }

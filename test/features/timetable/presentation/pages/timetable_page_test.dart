@@ -2,8 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
@@ -271,6 +273,37 @@ void main() {
 
       verify(() => cubit.refresh()).called(1);
     });
+  });
+
+  testWidgets('tapping a lecture opens its details', (tester) async {
+    when(
+      () => cubit.state,
+    ).thenReturn(loaded(TimetableMode.week, [tMobileLecture, tMovedLecture]));
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => BlocProvider<TimetableCubit>.value(
+            value: cubit,
+            child: const TimetableView(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.lectureDetails,
+          builder: (_, state) =>
+              Text('Details of ${state.pathParameters['lectureId']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+    );
+
+    await tester.tap(find.text('Linear Algebra'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Details of l2'), findsOneWidget);
   });
 
   testWidgets('TimetablePage gets its cubit for the student and loads', (

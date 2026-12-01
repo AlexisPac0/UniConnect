@@ -19,7 +19,9 @@ import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dar
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/cubit/home_cubit.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/lecture_details_cubit.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/lecture_details_page.dart';
 import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
 
 class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
@@ -34,6 +36,9 @@ class MockCoursesCubit extends MockCubit<CoursesState>
 
 class MockTimetableCubit extends MockCubit<TimetableState>
     implements TimetableCubit {}
+
+class MockLectureDetailsCubit extends MockCubit<LectureDetailsState>
+    implements LectureDetailsCubit {}
 
 AppSession signedInAs(UserRole role) {
   return AppSession(
@@ -219,6 +224,7 @@ void main() {
   group('createAppRouter', () {
     late MockHomeCubit cubit;
     String? timetableStudentId;
+    late MockLectureDetailsCubit lectureDetailsCubit;
 
     setUpAll(() => registerFallbackValue(UserRole.student));
 
@@ -256,6 +262,14 @@ void main() {
         timetableStudentId = studentId;
         return timetableCubit;
       });
+
+      final lectureCubit = MockLectureDetailsCubit();
+      when(
+        () => lectureCubit.state,
+      ).thenReturn(const LectureDetailsNotFound('Not found'));
+      when(() => lectureCubit.load(any())).thenAnswer((_) async {});
+      getIt.registerFactory<LectureDetailsCubit>(() => lectureCubit);
+      lectureDetailsCubit = lectureCubit;
     });
 
     tearDown(() => getIt.reset());
@@ -362,7 +376,6 @@ void main() {
     // Each placeholder is opened with a role allowed to see it.
     final placeholders = {
       AppRoutes.timetable: ('Timetable', UserRole.professor),
-      AppRoutes.lectureDetailsPath('42'): ('Lecture 42', UserRole.student),
       AppRoutes.attendanceSession: ('Attendance session', UserRole.professor),
       AppRoutes.qrScan: ('Scan QR code', UserRole.student),
       AppRoutes.attendanceDashboard: (
@@ -413,6 +426,21 @@ void main() {
 
         expect(find.byType(TimetablePage), findsNothing);
         expect(find.widgetWithText(AppBar, 'Timetable'), findsOneWidget);
+      });
+    }
+
+    for (final role in UserRole.values) {
+      testWidgets('a ${role.name} opens the details of a lecture', (
+        tester,
+      ) async {
+        final router = await pumpRouter(tester, signedInAs(role));
+
+        router.go(AppRoutes.lectureDetailsPath('42'));
+        await tester.pumpAndSettle();
+
+        expect(currentPath(router), AppRoutes.lectureDetailsPath('42'));
+        expect(find.byType(LectureDetailsPage), findsOneWidget);
+        verify(() => lectureDetailsCubit.load('42')).called(1);
       });
     }
 
