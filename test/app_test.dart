@@ -49,6 +49,9 @@ class FakeAuthDataSource implements AuthDataSource {
   }
 
   @override
+  Future<void> sendPasswordResetEmail({required String email}) async {}
+
+  @override
   Future<AuthUser> signInWithEmail({
     required String email,
     required String password,

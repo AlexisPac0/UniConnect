@@ -5,9 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:uniconnect/features/auth/presentation/cubit/password_reset_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
+import 'package:uniconnect/features/auth/presentation/widgets/forgot_password_dialog.dart';
 
 class MockLoginCubit extends MockCubit<LoginState> implements LoginCubit {}
+
+class MockPasswordResetCubit extends MockCubit<PasswordResetState>
+    implements PasswordResetCubit {}
 
 void main() {
   late MockLoginCubit cubit;
@@ -151,5 +156,37 @@ void main() {
 
     expect(find.byType(LoginView), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('Forgot password opens the reset dialog with the email', (
+    tester,
+  ) async {
+    final resetCubit = MockPasswordResetCubit();
+    when(() => resetCubit.state).thenReturn(const PasswordResetInitial());
+    getIt.registerFactory<PasswordResetCubit>(() => resetCubit);
+    await pumpLoginView(tester, const LoginInitial());
+
+    await tester.enterText(emailField(), 'student@foi.hr');
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ForgotPasswordDialog), findsOneWidget);
+    final dialogEmail = find.descendant(
+      of: find.byType(ForgotPasswordDialog),
+      matching: find.byType(TextField),
+    );
+    expect(
+      tester.widget<TextField>(dialogEmail).controller!.text,
+      'student@foi.hr',
+    );
+  });
+
+  testWidgets('Forgot password is disabled while signing in', (tester) async {
+    await pumpLoginView(tester, const LoginSubmitting());
+
+    final button = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Forgot password?'),
+    );
+    expect(button.onPressed, isNull);
   });
 }

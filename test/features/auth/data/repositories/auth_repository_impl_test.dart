@@ -173,4 +173,64 @@ void main() {
       });
     }
   });
+
+  group('sendPasswordResetEmail', () {
+    void stubResetThrows(Object error) {
+      when(
+        () => dataSource.sendPasswordResetEmail(email: any(named: 'email')),
+      ).thenThrow(error);
+    }
+
+    Future<Result<void>> sendReset() {
+      return repository.sendPasswordResetEmail('student@foi.hr');
+    }
+
+    test('sends the email through the data source', () async {
+      when(
+        () => dataSource.sendPasswordResetEmail(email: 'student@foi.hr'),
+      ).thenAnswer((_) async {});
+
+      final result = await sendReset();
+
+      expect(result, isA<Success<void>>());
+      verify(
+        () => dataSource.sendPasswordResetEmail(email: 'student@foi.hr'),
+      ).called(1);
+    });
+
+    test('succeeds for an unknown email, to not reveal accounts', () async {
+      stubResetThrows(FirebaseAuthException(code: 'user-not-found'));
+
+      expect(await sendReset(), isA<Success<void>>());
+    });
+
+    final failures = <String, Matcher>{
+      'invalid-email': isA<InvalidEmailFailure>(),
+      'missing-email': isA<InvalidEmailFailure>(),
+      'too-many-requests': isA<TooManyAttemptsFailure>(),
+      'network-request-failed': isA<NetworkFailure>(),
+      'internal-error': isA<UnexpectedFailure>(),
+    };
+    failures.forEach((code, matcher) {
+      test('maps $code to a Failure', () async {
+        stubResetThrows(FirebaseAuthException(code: code));
+
+        final result = await sendReset();
+
+        expect(result, isA<Failure<void>>());
+        expect((result as Failure<void>).failure, matcher);
+      });
+    });
+
+    test('returns an UnexpectedFailure on any other error', () async {
+      final error = Exception('boom');
+      stubResetThrows(error);
+
+      final result = await sendReset();
+
+      final failure = (result as Failure<void>).failure;
+      expect(failure, isA<UnexpectedFailure>());
+      expect((failure as UnexpectedFailure).cause, same(error));
+    });
+  });
 }
