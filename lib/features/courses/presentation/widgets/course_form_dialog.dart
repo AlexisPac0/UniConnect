@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
 import 'package:uniconnect/features/courses/domain/entities/semester.dart';
 import 'package:uniconnect/features/courses/domain/usecases/create_course.dart';
+import 'package:uniconnect/features/courses/presentation/semester_labels.dart';
 
-/// Saves the [CourseParams] typed in a [CourseFormDialog]; returns the error
-/// message of a failure, or `null` on success.
+/// Saves the [CourseParams] typed in a [CourseFormDialog]; returns the
+/// translated message of a failure, or `null` on success.
 typedef CourseFormSubmit = Future<String?> Function(CourseParams values);
 
 /// Opens the course form: empty to create a course, filled with [course] to
@@ -87,24 +89,29 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
     }
   }
 
-  static String? _required(String? value) {
-    return value == null || value.trim().isEmpty ? 'Required' : null;
+  String? _required(String? value) {
+    return value == null || value.trim().isEmpty
+        ? context.l10n.courseFormRequired
+        : null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isEditing = widget.course != null;
     return AlertDialog(
-      title: Text(isEditing ? 'Edit course' : 'New course'),
+      title: Text(
+        isEditing ? l10n.courseFormEditTitle : l10n.courseFormNewTitle,
+      ),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _field(_name, 'Name', 'Mobile Application Development'),
+              _field(_name, l10n.courseFormNameLabel, l10n.courseFormNameHint),
               const SizedBox(height: AppSpacing.md),
-              _field(_code, 'Code', 'CS302'),
+              _field(_code, l10n.courseFormCodeLabel, l10n.courseFormCodeHint),
               const SizedBox(height: AppSpacing.md),
               _semesterField(),
               if (_error case final error?) ...[
@@ -122,12 +129,12 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
       ),
       actions: [
         AppButton(
-          label: 'Cancel',
+          label: l10n.commonCancel,
           variant: AppButtonVariant.text,
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
         ),
         AppButton(
-          label: isEditing ? 'Save' : 'Create',
+          label: isEditing ? l10n.courseFormSave : l10n.courseFormCreate,
           isLoading: _isSaving,
           onPressed: _submit,
         ),
@@ -151,6 +158,7 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
   /// The semesters around today, plus the semester of the edited course if
   /// it is older or was typed in another format.
   Widget _semesterField() {
+    final l10n = context.l10n;
     final semesters = Semesters.around(_today);
     final edited = widget.course?.semester;
     final options = [
@@ -159,13 +167,15 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
     ];
     return DropdownButtonFormField<String>(
       initialValue: _semester,
-      decoration: const InputDecoration(labelText: 'Semester'),
+      decoration: InputDecoration(labelText: l10n.courseFormSemesterLabel),
       items: [
         for (final semester in options)
           DropdownMenuItem(
             value: semester,
             child: Text(
-              semester == _currentSemester ? '$semester (current)' : semester,
+              semester == _currentSemester
+                  ? l10n.courseFormSemesterCurrent(l10n.semesterLabel(semester))
+                  : l10n.semesterLabel(semester),
             ),
           ),
       ],

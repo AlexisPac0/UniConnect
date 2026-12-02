@@ -29,13 +29,8 @@ class SignInWithEmail extends UseCase<AuthUser, SignInParams> {
   Future<Result<AuthUser>> call(SignInParams params) async {
     final email = params.email.trim();
     if (email.isEmpty || params.password.isEmpty) {
-      return const Failure(
-        InvalidCredentialsFailure('Please enter your email and password.'),
-      );
+      return const Failure(MissingCredentialsFailure());
     }
-    return _repository.signInWithEmail(
-      email: email,
-      password: params.password,
-    );
+    return _repository.signInWithEmail(email: email, password: params.password);
   }
 }

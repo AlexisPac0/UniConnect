@@ -5,6 +5,7 @@ import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
 import 'package:uniconnect/features/courses/domain/usecases/create_course.dart';
 import 'package:uniconnect/features/courses/presentation/widgets/course_form_dialog.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 void main() {
   final today = DateTime(2026, 11, 24);
@@ -16,6 +17,8 @@ void main() {
     final submitted = <CourseParams>[];
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.light,
         home: Scaffold(
           body: CourseFormDialog(
@@ -35,7 +38,7 @@ void main() {
   testWidgets('a new course starts in the current semester', (tester) async {
     await pumpDialog(tester);
 
-    expect(find.text('2026-FALL (current)'), findsOneWidget);
+    expect(find.text('Fall 2026 (current)'), findsOneWidget);
   });
 
   testWidgets('the semester is chosen in a list', (tester) async {
@@ -43,11 +46,11 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Web');
     await tester.enterText(find.widgetWithText(TextFormField, 'Code'), 'WEB1');
 
-    await tester.tap(find.text('2026-FALL (current)'));
+    await tester.tap(find.text('Fall 2026 (current)'));
     await tester.pumpAndSettle();
-    expect(find.text('2025-SPRING'), findsOneWidget);
-    expect(find.text('2027-FALL'), findsOneWidget);
-    await tester.tap(find.text('2027-SPRING').last);
+    expect(find.text('Spring 2025'), findsOneWidget);
+    expect(find.text('Fall 2027'), findsOneWidget);
+    await tester.tap(find.text('Spring 2027').last);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(AppButton, 'Create'));
     await tester.pump();

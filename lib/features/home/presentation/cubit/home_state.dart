@@ -20,11 +20,13 @@ final class HomeLoaded extends HomeState {
   List<Object?> get props => [items];
 }
 
+/// The content could not be loaded because of [failure]; the screen
+/// translates it.
 final class HomeError extends HomeState {
-  const HomeError(this.message);
+  const HomeError(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

@@ -128,17 +128,14 @@ void main() {
     ProfileNotFoundFailure(),
     InvalidRoleFailure(),
   ]) {
-    test(
-      '${failure.runtimeType}: signedOut with the failure message',
-      () async {
-        stubProfile(tUserId, Failure(failure));
-        controller.start();
+    test('${failure.runtimeType}: signedOut with the failure', () async {
+      stubProfile(tUserId, Failure(failure));
+      controller.start();
 
-        await emit(tAuthUser);
+      await emit(tAuthUser);
 
-        expect(session.state, SessionSignedOut(errorMessage: failure.message));
-      },
-    );
+      expect(session.state, SessionSignedOut(error: failure));
+    });
   }
 
   group('profile failure: forced sign-out', () {
@@ -157,10 +154,7 @@ void main() {
       await emit(tAuthUser);
 
       verify(() => signOut(const NoParams())).called(1);
-      expect(
-        stateWhenSigningOut,
-        SessionSignedOut(errorMessage: failure.message),
-      );
+      expect(stateWhenSigningOut, const SessionSignedOut(error: failure));
     });
 
     test('the message survives the null emitted by Firebase after', () async {
@@ -174,7 +168,7 @@ void main() {
       await emit(tAuthUser);
       await flush();
 
-      expect(session.state, SessionSignedOut(errorMessage: failure.message));
+      expect(session.state, const SessionSignedOut(error: failure));
       verify(() => signOut(const NoParams())).called(1);
     });
 
@@ -189,7 +183,7 @@ void main() {
       await emit(tAuthUser);
       await flush();
 
-      expect(session.state, SessionSignedOut(errorMessage: failure.message));
+      expect(session.state, const SessionSignedOut(error: failure));
       verify(() => signOut(const NoParams())).called(1);
       verify(() => getUserProfile(tUserId)).called(1);
     });
@@ -266,10 +260,7 @@ void main() {
 
     await emit(null);
 
-    expect(
-      session.state,
-      SessionSignedOut(errorMessage: const InvalidRoleFailure().message),
-    );
+    expect(session.state, const SessionSignedOut(error: InvalidRoleFailure()));
   });
 
   test('a new sign-in after a failure clears the error message', () async {
@@ -280,7 +271,7 @@ void main() {
 
     await emit(tOtherAuthUser);
 
-    expect(session.errorMessage, isNull);
+    expect(session.error, isNull);
     expect(session.role, UserRole.professor);
   });
 

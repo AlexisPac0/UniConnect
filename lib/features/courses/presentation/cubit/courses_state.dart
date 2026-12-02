@@ -11,14 +11,15 @@ final class CoursesLoading extends CoursesState {
   const CoursesLoading();
 }
 
-/// The list could not be loaded.
+/// The list could not be loaded because of [failure]; the screen
+/// translates it.
 final class CoursesLoadError extends CoursesState {
-  const CoursesLoadError(this.message);
+  const CoursesLoadError(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 final class CoursesLoaded extends CoursesState {

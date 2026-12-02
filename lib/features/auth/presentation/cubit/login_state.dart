@@ -23,12 +23,12 @@ final class LoginSuccess extends LoginState {
   const LoginSuccess();
 }
 
-/// The sign-in failed. [message] can be shown to the user.
+/// The sign-in failed because of [failure]; the screen translates it.
 final class LoginFailure extends LoginState {
-  const LoginFailure(this.message);
+  const LoginFailure(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

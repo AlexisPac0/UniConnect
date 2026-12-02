@@ -16,11 +16,12 @@ final class SignOutInProgress extends SignOutState {
   const SignOutInProgress();
 }
 
+/// The sign-out failed because of [failure]; the button translates it.
 final class SignOutError extends SignOutState {
-  const SignOutError(this.message);
+  const SignOutError(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
