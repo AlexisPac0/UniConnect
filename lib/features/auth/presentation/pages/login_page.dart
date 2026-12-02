@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:uniconnect/features/auth/presentation/widgets/forgot_password_dialog.dart';
 
 /// Login screen. Provides its [LoginCubit] from get_it.
 class LoginPage extends StatelessWidget {
@@ -136,8 +137,20 @@ class _LoginViewState extends State<LoginView> {
                             ),
                           ),
                         ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: isBusy
+                                ? null
+                                : () => showForgotPasswordDialog(
+                                    context,
+                                    initialEmail: _emailController.text,
+                                  ),
+                            child: const Text('Forgot password?'),
+                          ),
+                        ),
                         if (errorMessage != null) ...[
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 8),
                           Text(
                             errorMessage,
                             textAlign: TextAlign.center,

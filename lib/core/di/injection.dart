@@ -7,10 +7,12 @@ import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:uniconnect/features/auth/domain/repositories/auth_repository.dart';
+import 'package:uniconnect/features/auth/domain/usecases/send_password_reset_email.dart';
 import 'package:uniconnect/features/auth/domain/usecases/sign_in_with_email.dart';
 import 'package:uniconnect/features/auth/domain/usecases/sign_out.dart';
 import 'package:uniconnect/features/auth/domain/usecases/watch_auth_state.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:uniconnect/features/auth/presentation/cubit/password_reset_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/sign_out_cubit.dart';
 import 'package:uniconnect/features/courses/data/datasources/course_data_source.dart';
 import 'package:uniconnect/features/courses/data/repositories/course_repository_impl.dart';
@@ -69,8 +71,10 @@ void _registerAuthFeature() {
     ..registerLazySingleton(() => SignInWithEmail(getIt()))
     ..registerLazySingleton(() => SignOut(getIt()))
     ..registerLazySingleton(() => WatchAuthState(getIt()))
+    ..registerLazySingleton(() => SendPasswordResetEmail(getIt()))
     ..registerFactory(() => LoginCubit(getIt()))
-    ..registerFactory(() => SignOutCubit(getIt()));
+    ..registerFactory(() => SignOutCubit(getIt()))
+    ..registerFactory(() => PasswordResetCubit(getIt()));
 }
 
 void _registerHomeFeature() {

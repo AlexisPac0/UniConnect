@@ -72,6 +72,34 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<Result<void>> sendPasswordResetEmail(String email) async {
+    try {
+      await _dataSource.sendPasswordResetEmail(email: email);
+      return const Success<void>(null);
+    } on FirebaseAuthException catch (error) {
+      return switch (error.code) {
+        // Same answer as for a registered email: do not reveal accounts.
+        'user-not-found' => const Success<void>(null),
+        'invalid-email' || 'missing-email' => const Failure(
+          InvalidEmailFailure(),
+        ),
+        'too-many-requests' => const Failure(TooManyAttemptsFailure()),
+        'network-request-failed' => const Failure(NetworkFailure()),
+        _ => Failure(_resetEmailFailure(error)),
+      };
+    } catch (error) {
+      return Failure(_resetEmailFailure(error));
+    }
+  }
+
+  static AppFailure _resetEmailFailure(Object error) {
+    return UnexpectedFailure(
+      message: 'Could not send the reset email. Please try again.',
+      cause: error,
+    );
+  }
+
   AppFailure _mapFirebaseError(FirebaseAuthException error) {
     return switch (error.code) {
       'invalid-credential' ||
