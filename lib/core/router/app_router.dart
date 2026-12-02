@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uniconnect/core/dev/ui_gallery_page.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/role_access_policy.dart';
@@ -10,6 +11,8 @@ import 'package:uniconnect/core/widgets/splash_page.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
+import 'package:uniconnect/features/profile/presentation/session/session_failure_messages.dart';
+import 'package:uniconnect/features/settings/presentation/pages/settings_page.dart';
 
 /// Builds the router of the app.
 ///
@@ -20,13 +23,19 @@ GoRouter createAppRouter(AppSession session) {
     initialLocation: AppRoutes.splash,
     refreshListenable: session,
     redirect: (_, state) => redirectForSession(session, state.uri.path),
-    errorBuilder: (_, _) => const PlaceholderPage(title: 'Page not found'),
+    errorBuilder: (context, _) =>
+        PlaceholderPage(title: context.l10n.commonPageNotFound),
     routes: [
       GoRoute(path: AppRoutes.root, redirect: (_, _) => AppRoutes.login),
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashPage()),
       GoRoute(
         path: AppRoutes.login,
-        builder: (_, _) => LoginPage(sessionErrorMessage: session.errorMessage),
+        builder: (context, _) => LoginPage(
+          sessionErrorMessage: switch (session.error) {
+            final error? => context.l10n.sessionFailureMessage(error),
+            null => null,
+          },
+        ),
       ),
       GoRoute(
         path: AppRoutes.studentHome,
@@ -42,40 +51,47 @@ GoRouter createAppRouter(AppSession session) {
       ),
       GoRoute(
         path: AppRoutes.timetable,
-        builder: (_, _) => const PlaceholderPage(title: 'Timetable'),
+        builder: (context, _) =>
+            PlaceholderPage(title: context.l10n.timetableTitle),
       ),
       GoRoute(
         path: AppRoutes.lectureDetails,
-        builder: (_, state) => PlaceholderPage(
-          title: 'Lecture ${state.pathParameters['lectureId']}',
+        builder: (context, state) => PlaceholderPage(
+          title: context.l10n.lectureTitle(state.pathParameters['lectureId']!),
         ),
       ),
       GoRoute(
         path: AppRoutes.attendanceSession,
-        builder: (_, _) => const PlaceholderPage(title: 'Attendance session'),
+        builder: (context, _) =>
+            PlaceholderPage(title: context.l10n.attendanceSessionTitle),
       ),
       GoRoute(
         path: AppRoutes.qrScan,
-        builder: (_, _) => const PlaceholderPage(title: 'Scan QR code'),
+        builder: (context, _) =>
+            PlaceholderPage(title: context.l10n.attendanceScanTitle),
       ),
       GoRoute(
         path: AppRoutes.attendanceDashboard,
-        builder: (_, _) => const PlaceholderPage(title: 'Attendance dashboard'),
+        builder: (context, _) =>
+            PlaceholderPage(title: context.l10n.attendanceDashboardTitle),
       ),
       GoRoute(
         path: AppRoutes.myAttendance,
-        builder: (_, _) => const PlaceholderPage(title: 'My attendance'),
+        builder: (context, _) =>
+            PlaceholderPage(title: context.l10n.myAttendanceTitle),
       ),
       GoRoute(path: AppRoutes.courses, builder: (_, _) => const CoursesPage()),
       GoRoute(
         path: AppRoutes.courseMembers,
-        builder: (_, state) => PlaceholderPage(
-          title: 'Members of ${state.pathParameters['courseId']}',
+        builder: (context, state) => PlaceholderPage(
+          title: context.l10n.courseMembersTitle(
+            state.pathParameters['courseId']!,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (_, _) => const PlaceholderPage(title: 'Settings'),
+        builder: (_, _) => const SettingsPage(),
       ),
       if (kDebugMode)
         GoRoute(

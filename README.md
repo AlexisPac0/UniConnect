@@ -64,6 +64,7 @@ npm run test:rules   # only if firestore.rules changed
 
 - [Contributing](CONTRIBUTING.md): branches, commits, pull requests, adding a feature.
 - [Architecture](docs/architecture.md): layers, roles, session, tech stack.
+- [Test plan](docs/test-plan.md): test levels, critical scenarios, coverage target.
 - Specifications: [use cases](docs/specs/use-cases.md),
   [domain model](docs/specs/domain-model.md),
   [components](docs/specs/component-architecture.md),

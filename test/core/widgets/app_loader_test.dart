@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/app_loader.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 import '../../helpers/pump_themed.dart';
 
@@ -95,6 +96,8 @@ void main() {
     testWidgets('does not pulse when animations are disabled', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.light,
           home: const MediaQuery(
             data: MediaQueryData(disableAnimations: true),

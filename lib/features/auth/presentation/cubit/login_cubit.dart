@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/features/auth/domain/usecases/sign_in_with_email.dart';
 
@@ -27,7 +28,7 @@ class LoginCubit extends Cubit<LoginState> {
     if (isClosed) return;
     emit(switch (result) {
       Success() => const LoginSuccess(),
-      Failure(:final failure) => LoginFailure(failure.message),
+      Failure(:final failure) => LoginFailure(failure),
     });
   }
 }

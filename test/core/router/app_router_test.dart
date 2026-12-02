@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/locale_controller.dart';
 import 'package:uniconnect/core/router/app_router.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/session/app_feature.dart';
@@ -19,6 +20,11 @@ import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dar
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/cubit/home_cubit.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
+import 'package:uniconnect/features/profile/domain/failures/profile_failures.dart';
+import 'package:uniconnect/features/settings/presentation/pages/settings_page.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
+
+import '../../helpers/in_memory_locale_preference_store.dart';
 
 class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
 
@@ -201,9 +207,9 @@ void main() {
       );
     });
 
-    test('a signed-out error message does not change the redirect', () {
+    test('a signed-out error does not change the redirect', () {
       final session = AppSession(
-        const SessionSignedOut(errorMessage: 'Profile not found'),
+        const SessionSignedOut(error: ProfileNotFoundFailure()),
       );
 
       expect(redirectForSession(session, AppRoutes.timetable), AppRoutes.login);
@@ -233,7 +239,9 @@ void main() {
       final coursesCubit = MockCoursesCubit();
       when(() => coursesCubit.state).thenReturn(const CoursesLoaded([]));
       when(coursesCubit.load).thenAnswer((_) async {});
-      getIt.registerFactory<CoursesCubit>(() => coursesCubit);
+      getIt
+        ..registerFactory<CoursesCubit>(() => coursesCubit)
+        ..registerSingleton(LocaleController(InMemoryLocalePreferenceStore()));
     });
 
     tearDown(() => getIt.reset());
@@ -251,7 +259,13 @@ void main() {
     Future<GoRouter> pumpRouter(WidgetTester tester, AppSession session) async {
       final router = createAppRouter(session);
       addTearDown(router.dispose);
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
       await settle(tester, session);
       return router;
     }
@@ -286,15 +300,21 @@ void main() {
       expect(find.byType(LoginPage), findsOneWidget);
     });
 
-    testWidgets('passes the sign-out reason to the login screen', (
+    testWidgets('passes the translated sign-out reason to the login screen', (
       tester,
     ) async {
       await pumpRouter(
         tester,
-        AppSession(const SessionSignedOut(errorMessage: 'Profile not found.')),
+        AppSession(const SessionSignedOut(error: ProfileNotFoundFailure())),
       );
 
-      expect(find.text('Profile not found.'), findsOneWidget);
+      expect(
+        find.text(
+          'Your user profile could not be found. '
+          'Please contact an administrator.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a student cannot open the admin home', (tester) async {
@@ -352,7 +372,6 @@ void main() {
         'Members of MOB-101',
         UserRole.admin,
       ),
-      AppRoutes.settings: ('Settings', UserRole.student),
     };
     placeholders.forEach((path, entry) {
       final (title, role) = entry;
@@ -366,6 +385,18 @@ void main() {
         expect(find.byType(PlaceholderPage), findsOneWidget);
         expect(find.widgetWithText(AppBar, title), findsOneWidget);
       });
+    });
+
+    testWidgets('every role opens the settings screen', (tester) async {
+      for (final role in UserRole.values) {
+        final router = await pumpRouter(tester, signedInAs(role));
+
+        router.go(AppRoutes.settings);
+        await tester.pumpAndSettle();
+
+        expect(currentPath(router), AppRoutes.settings, reason: role.name);
+        expect(find.byType(SettingsPage), findsOneWidget, reason: role.name);
+      }
     });
 
     testWidgets('an admin opens the course management screen', (tester) async {

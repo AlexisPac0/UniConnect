@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
+import 'package:uniconnect/features/auth/presentation/auth_failure_messages.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
 
 /// Login screen. Provides its [LoginCubit] from get_it.
@@ -8,7 +10,7 @@ class LoginPage extends StatelessWidget {
   const LoginPage({super.key, this.sessionErrorMessage});
 
   /// Why the user was signed out (for example, a profile that could not be
-  /// loaded), shown until the next sign-in attempt.
+  /// loaded), already translated, shown until the next sign-in attempt.
   final String? sessionErrorMessage;
 
   @override
@@ -53,6 +55,7 @@ class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -66,7 +69,9 @@ class _LoginViewState extends State<LoginView> {
                   final isBusy =
                       state is LoginSubmitting || state is LoginSuccess;
                   final errorMessage = switch (state) {
-                    LoginFailure(:final message) => message,
+                    LoginFailure(:final failure) => l10n.signInFailureMessage(
+                      failure,
+                    ),
                     LoginInitial() => widget.sessionErrorMessage,
                     _ => null,
                   };
@@ -83,13 +88,13 @@ class _LoginViewState extends State<LoginView> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'UniConnect',
+                          l10n.appTitle,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.headlineMedium,
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Sign in to continue',
+                          l10n.loginSubtitle,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge,
                         ),
@@ -101,10 +106,10 @@ class _LoginViewState extends State<LoginView> {
                           textInputAction: TextInputAction.next,
                           autocorrect: false,
                           autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            prefixIcon: Icon(Icons.email_outlined),
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: l10n.loginEmailLabel,
+                            prefixIcon: const Icon(Icons.email_outlined),
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -118,13 +123,13 @@ class _LoginViewState extends State<LoginView> {
                           autofillHints: const [AutofillHints.password],
                           onSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: l10n.loginPasswordLabel,
                             prefixIcon: const Icon(Icons.lock_outline),
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
                               tooltip: _obscurePassword
-                                  ? 'Show password'
-                                  : 'Hide password',
+                                  ? l10n.loginShowPassword
+                                  : l10n.loginHidePassword,
                               icon: Icon(
                                 _obscurePassword
                                     ? Icons.visibility_outlined
@@ -156,7 +161,7 @@ class _LoginViewState extends State<LoginView> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text('Sign in'),
+                              : Text(l10n.loginSubmit),
                         ),
                       ],
                     ),

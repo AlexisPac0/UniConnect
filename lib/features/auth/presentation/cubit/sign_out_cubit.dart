@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/usecase/usecase.dart';
 import 'package:uniconnect/features/auth/domain/usecases/sign_out.dart';
@@ -24,7 +25,7 @@ class SignOutCubit extends Cubit<SignOutState> {
     if (isClosed) return;
     emit(switch (result) {
       Success() => const SignOutIdle(),
-      Failure(:final failure) => SignOutError(failure.message),
+      Failure(:final failure) => SignOutError(failure),
     });
   }
 }

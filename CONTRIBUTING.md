@@ -48,6 +48,8 @@ git push -u origin feature/SCRUM-<number>-<short-description>
 - UI: never hardcode colours, text styles or spacing. Use the theme
   (`context.colors`, `context.textStyles`, `context.semanticColors`),
   `AppSpacing` / `AppRadius` / `AppSizes` and the widgets of `core/widgets`.
+- Never hardcode a text shown to the user (labels, tooltips, errors,
+  snackbars, semantics labels): use `context.l10n`, see below.
 - Tests mirror `lib/` in `test/`: every use case, repository and cubit has
   unit tests, every page a widget test with a mocked cubit.
 
@@ -66,6 +68,37 @@ Copy the structure of `lib/features/home` (the reference feature):
 5. Route: add the path to `AppRoutes` and replace the `PlaceholderPage` in
    `core/router/app_router.dart`.
 6. Tests for each layer, plus router tests for new routes.
+
+## Translations
+
+Texts live in `lib/l10n/app_en.arb` (template) and `lib/l10n/app_hr.arb`.
+To add one:
+
+1. Add the key to `app_en.arb` with an `@key` description (required), and
+   the same key to `app_hr.arb`. Keys are camelCase, prefixed by feature or
+   screen: `coursesEmptyTitle`, `settingsLanguageTitle` (ARB keys must be
+   Dart identifiers, so no dots).
+2. Run `flutter pub get` (or `flutter gen-l10n`): it regenerates
+   `lib/l10n/app_localizations*.dart`. Commit the generated files.
+3. Use it: `Text(context.l10n.coursesEmptyTitle)` (import
+   `core/l10n/l10n.dart`).
+
+Values go in placeholders, never concatenated: `"coursesDeleted": "{code}
+deleted."` and `l10n.coursesDeleted(code)`. Counts use plurals; Croatian
+needs the `one`, `few` and `other` forms:
+
+```json
+"lectureCount": "{count, plural, =0{No lectures} one{{count} lecture} other{{count} lectures}}",
+"lectureCount": "{count, plural, =0{Nema predavanja} one{{count} predavanje} few{{count} predavanja} other{{count} predavanja}}"
+```
+
+Format dates and numbers with the active locale:
+`DateFormat.yMMMd(context.l10n.localeName)`, or with a `DateTime` /
+`int` placeholder and its `format` in the ARB file.
+
+A new failure type gets its message in the feature's
+`presentation/*_failure_messages.dart`. `test/l10n/arb_consistency_test.dart`
+fails if the two files do not have the same keys and placeholders.
 
 ## Main branch protection (admin, not enabled yet)
 

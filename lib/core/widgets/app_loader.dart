@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 
 /// Diameter of an [AppLoader].
@@ -14,14 +15,15 @@ class AppLoader extends StatelessWidget {
     super.key,
     this.size = AppLoaderSize.medium,
     this.message,
-    this.semanticsLabel = 'Loading',
+    this.semanticsLabel,
   });
 
   final AppLoaderSize size;
   final String? message;
 
-  /// Read by screen readers when there is no [message].
-  final String semanticsLabel;
+  /// Read by screen readers when there is no [message]; defaults to the
+  /// translated "Loading".
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,9 @@ class AppLoader extends StatelessWidget {
       dimension: dimension,
       child: CircularProgressIndicator(
         strokeWidth: size == AppLoaderSize.small ? 2 : 4,
-        semanticsLabel: message == null ? semanticsLabel : null,
+        semanticsLabel: message == null
+            ? semanticsLabel ?? context.l10n.commonLoading
+            : null,
       ),
     );
 
