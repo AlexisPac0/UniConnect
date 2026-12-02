@@ -64,6 +64,7 @@ void main() {
 
     expect(result.isFailure, isTrue);
     final failure = (result as Failure<AuthUser>).failure;
+    expect(failure, const MissingCredentialsFailure());
     expect(failure, isA<InvalidCredentialsFailure>());
     verifyNoMoreInteractions(repository);
   });

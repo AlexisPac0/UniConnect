@@ -3,11 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:uniconnect/core/dev/ui_gallery_page.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 void main() {
   Future<void> pumpGallery(WidgetTester tester, ThemeMode mode) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: mode,

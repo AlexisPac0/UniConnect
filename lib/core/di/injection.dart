@@ -2,6 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uniconnect/core/l10n/locale_controller.dart';
+import 'package:uniconnect/core/l10n/locale_preference_store.dart';
 import 'package:uniconnect/core/router/app_router.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
@@ -54,6 +57,13 @@ void configureDependencies() {
 void _registerCore() {
   getIt
     ..registerLazySingleton(AppSession.new)
+    ..registerLazySingleton<LocalePreferenceStore>(
+      () => SharedPreferencesLocalePreferenceStore(SharedPreferencesAsync()),
+    )
+    ..registerLazySingleton(
+      () => LocaleController(getIt()),
+      dispose: (controller) => controller.dispose(),
+    )
     ..registerLazySingleton<GoRouter>(() => createAppRouter(getIt()));
 }
 

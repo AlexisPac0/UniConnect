@@ -8,6 +8,8 @@
 | State management | `flutter_bloc` (Cubit) |
 | Navigation | `go_router` |
 | Dependency injection | `get_it` |
+| Localization | `flutter_localizations` + gen-l10n (ARB), English and Croatian |
+| Local settings | `shared_preferences` |
 | Backend | Firebase Auth, Cloud Firestore (Cloud Functions and Messaging planned) |
 | Tests | `flutter_test`, `mocktail`, `bloc_test` |
 
@@ -22,10 +24,12 @@ lib/
 │   ├── session/   # AppSession, UserRole, RoleAccessPolicy
 │   ├── result/    # Result<T>: Success / Failure
 │   ├── error/     # AppFailure
+│   ├── l10n/      # Language choice (LocaleController), context.l10n, failure messages
 │   ├── usecase/   # UseCase<T, Params>
 │   ├── theme/     # Design system (colours, typography, spacing)
 │   ├── widgets/   # Shared widgets (AppButton, AppCard, ...)
 │   └── dev/       # Debug-only UI gallery
+├── l10n/          # app_en.arb, app_hr.arb + generated AppLocalizations
 └── features/<feature>/
     ├── domain/        # Pure Dart: entities, repository interfaces, use cases
     ├── data/          # Repository implementations, data sources, models
@@ -34,7 +38,8 @@ test/                  # Mirrors lib/
 ```
 
 Features: `auth` (sign in, sign out), `profile` (user profile, session),
-`home` (reference feature, copy its structure).
+`home` (reference feature, copy its structure), `courses` (course
+management), `settings` (language).
 
 ## Layer rules
 
@@ -44,7 +49,10 @@ Features: `auth` (sign in, sign out), `profile` (user profile, session),
 3. **presentation** depends on `domain` only, never on `data`.
 4. Only `core/di` and `core/router` wire features together.
 5. Errors are values: repositories catch every exception and return a
-   `Failure` holding an `AppFailure`. No exception reaches the UI.
+   `Failure` holding an `AppFailure`. No exception reaches the UI. Cubit
+   states keep the `AppFailure`; the view translates its type (see
+   "Languages"). `AppFailure.message` is an English description for
+   developers, never shown.
 6. Navigation uses the `AppRoutes` constants. Screens not built yet show
    `PlaceholderPage`.
 
@@ -87,6 +95,18 @@ error message).
   Firebase; the router then redirects to `/login`.
 - **Forced sign-out:** if the profile is missing or invalid, the user is
   signed out and the login screen shows why.
+
+## Languages
+
+The app is in English and Croatian. All texts come from
+`lib/l10n/app_<locale>.arb` (see "Translations" in CONTRIBUTING.md).
+
+The language is, in this order: the one picked in Settings (saved with
+`shared_preferences`), the device language if it is `hr` or `en`, then
+English (`resolveAppLocale` in `core/l10n/locale_resolution.dart`).
+`LocaleController` holds the choice; `MaterialApp` listens to it, so the
+whole app switches at once, without a restart. "System default" clears the
+saved choice.
 
 ## Design system
 

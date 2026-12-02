@@ -64,15 +64,15 @@ void main() {
     );
 
     blocTest<CoursesCubit, CoursesState>(
-      'emits the error message when loading fails',
+      'emits the failure when loading fails',
       setUp: () => when(
         () => getCourses(any()),
       ).thenAnswer((_) async => const Failure(NetworkFailure())),
       build: buildCubit,
       act: (cubit) => cubit.load(),
-      expect: () => [
-        const CoursesLoading(),
-        CoursesLoadError(const NetworkFailure().message),
+      expect: () => const [
+        CoursesLoading(),
+        CoursesLoadError(NetworkFailure()),
       ],
     );
   });
@@ -100,7 +100,7 @@ void main() {
       seed: () => loaded,
       act: (cubit) async => expect(
         await cubit.create(tTypedDatabases),
-        const CourseCodeTakenFailure().message,
+        const CourseCodeTakenFailure(),
       ),
       expect: () => <CoursesState>[],
     );
@@ -141,10 +141,8 @@ void main() {
       ).thenAnswer((_) async => const Failure<void>(PermissionFailure())),
       build: buildCubit,
       seed: () => loaded,
-      act: (cubit) async => expect(
-        await cubit.delete(tAlgorithms),
-        const PermissionFailure().message,
-      ),
+      act: (cubit) async =>
+          expect(await cubit.delete(tAlgorithms), const PermissionFailure()),
       expect: () => <CoursesState>[],
     );
   });

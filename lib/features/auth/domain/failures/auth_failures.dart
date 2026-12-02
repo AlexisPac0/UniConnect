@@ -10,10 +10,18 @@ class InvalidCredentialsFailure extends AppFailure {
   ]);
 }
 
+/// The email or the password was left empty, so the backend was not called.
+class MissingCredentialsFailure extends InvalidCredentialsFailure {
+  const MissingCredentialsFailure([
+    super.message = 'Please enter your email and password.',
+  ]);
+}
+
 /// The account exists but was disabled by an administrator.
 class UserDisabledFailure extends AppFailure {
   const UserDisabledFailure([
-    super.message = 'This account has been disabled. Contact your administrator.',
+    super.message =
+        'This account has been disabled. Contact your administrator.',
   ]);
 }
 

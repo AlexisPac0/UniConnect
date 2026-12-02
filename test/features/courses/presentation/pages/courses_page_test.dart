@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/courses/domain/entities/semester.dart';
+import 'package:uniconnect/features/courses/domain/failures/course_failures.dart';
 import 'package:uniconnect/features/courses/domain/usecases/create_course.dart';
 import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dart';
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 import '../../fixtures.dart';
 
@@ -32,6 +35,8 @@ void main() {
     when(() => cubit.state).thenReturn(state);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.light,
         home: BlocProvider<CoursesCubit>.value(
           value: cubit,
@@ -49,9 +54,12 @@ void main() {
   });
 
   testWidgets('a load error can be retried', (tester) async {
-    await pumpView(tester, const CoursesLoadError('Offline'));
+    await pumpView(tester, const CoursesLoadError(NetworkFailure()));
 
-    expect(find.text('Offline'), findsOneWidget);
+    expect(
+      find.text('Please check your internet connection and try again.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Retry'));
 
     verify(() => cubit.load()).called(1);
@@ -67,7 +75,7 @@ void main() {
     await pumpView(tester, const CoursesLoaded([tAlgorithms, tMobile]));
 
     expect(find.text('Algorithms'), findsOneWidget);
-    expect(find.text('ALG201 · 2026-FALL'), findsOneWidget);
+    expect(find.text('ALG201 · Fall 2026'), findsOneWidget);
     expect(find.text('Mobile Development'), findsOneWidget);
   });
 
@@ -123,7 +131,7 @@ void main() {
     ) async {
       when(
         () => cubit.create(any()),
-      ).thenAnswer((_) async => 'A course with this code already exists.');
+      ).thenAnswer((_) async => const CourseCodeTakenFailure());
       await openForm(tester);
       await fillForm(tester);
 
@@ -185,7 +193,7 @@ void main() {
     testWidgets('shows the error when deleting fails', (tester) async {
       when(
         () => cubit.delete(any()),
-      ).thenAnswer((_) async => 'You are not allowed to perform this action.');
+      ).thenAnswer((_) async => const PermissionFailure());
       await askToDelete(tester);
 
       await tester.tap(find.widgetWithText(AppButton, 'Delete'));
