@@ -14,6 +14,7 @@ void main() {
       UserRole.professor,
       UserRole.admin,
     },
+    AppFeature.lectureScheduling: {UserRole.professor},
     AppFeature.attendanceCheckIn: {UserRole.student},
     AppFeature.myAttendance: {UserRole.student},
     AppFeature.attendanceSession: {UserRole.professor},

@@ -5,6 +5,9 @@ enum AppFeature {
   /// Timetable and lecture details (UC5, UC3, UC4).
   timetable,
 
+  /// Schedule a lecture of a course one teaches (UC3).
+  lectureScheduling,
+
   /// Check-in by scanning the QR code of a lecture (UC10).
   attendanceCheckIn,
 

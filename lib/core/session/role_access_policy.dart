@@ -20,6 +20,7 @@ class RoleAccessPolicy {
       },
       UserRole.professor => const {
         AppFeature.timetable,
+        AppFeature.lectureScheduling,
         AppFeature.attendanceSession,
         AppFeature.attendanceDashboard,
         AppFeature.settings,
