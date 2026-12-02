@@ -6,6 +6,7 @@ import 'package:uniconnect/features/courses/data/models/course_model.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
 import 'package:uniconnect/features/courses/domain/failures/course_failures.dart';
 import 'package:uniconnect/features/courses/domain/repositories/course_repository.dart';
+import 'package:uniconnect/features/profile/domain/entities/user_profile.dart';
 
 /// [CourseRepository] backed by a [CourseDataSource].
 ///
@@ -53,6 +54,7 @@ class CourseRepositoryImpl implements CourseRepository {
           name: course.name,
           code: course.code,
           semester: course.semester,
+          professorIds: course.professorIds,
         ),
       );
       return model.toEntity();
@@ -62,6 +64,33 @@ class CourseRepositoryImpl implements CourseRepository {
   @override
   Future<Result<void>> deleteCourse(String id) {
     return _guard('delete the course', () => _dataSource.deleteCourse(id));
+  }
+
+  @override
+  Future<Result<List<UserProfile>>> getProfessors() {
+    return _guard('load professors', () async {
+      final models = await _dataSource.getProfessors();
+      return [for (final model in models) model.toEntity()];
+    });
+  }
+
+  @override
+  Future<Result<Course>> setProfessor({
+    required String courseId,
+    required String professorId,
+    required bool assigned,
+  }) {
+    return _guard(
+      assigned ? 'assign the professor' : 'remove the professor',
+      () async {
+        final model = await _dataSource.setProfessor(
+          courseId: courseId,
+          professorId: professorId,
+          assigned: assigned,
+        );
+        return model.toEntity();
+      },
+    );
   }
 
   /// Runs [action], converting its errors into a `Failure`. [what] completes

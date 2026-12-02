@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uniconnect/features/courses/data/models/course_model.dart';
+import 'package:uniconnect/features/profile/data/models/user_profile_model.dart';
 
 /// Thrown when another course already uses the code.
 class CourseCodeTakenException implements Exception {
@@ -27,10 +28,21 @@ abstract interface class CourseDataSource {
   Future<CourseModel> updateCourse(CourseModel course);
 
   Future<void> deleteCourse(String id);
+
+  /// All professor profiles, sorted by display name.
+  Future<List<UserProfileModel>> getProfessors();
+
+  /// Adds or removes [professorId] from [courseId] and returns the updated
+  /// course.
+  Future<CourseModel> setProfessor({
+    required String courseId,
+    required String professorId,
+    required bool assigned,
+  });
 }
 
-/// [CourseDataSource] on the Firestore collections `courses` and
-/// `enrolments` (see docs/specs/firestore-data-model.md).
+/// [CourseDataSource] on the Firestore collections `courses`, `enrolments`
+/// and `users` (see docs/specs/firestore-data-model.md).
 ///
 /// The code is checked with a query before writing: two administrators
 /// saving the same code at the same moment could still both succeed.
@@ -39,6 +51,7 @@ class FirestoreCourseDataSource implements CourseDataSource {
 
   static const String collection = 'courses';
   static const String enrolments = 'enrolments';
+  static const String users = 'users';
 
   final FirebaseFirestore _firestore;
 
@@ -109,6 +122,45 @@ class FirestoreCourseDataSource implements CourseDataSource {
       batch.delete(enrolment.reference);
     }
     await batch.commit();
+  }
+
+  @override
+  Future<List<UserProfileModel>> getProfessors() async {
+    final snapshot = await _firestore
+        .collection(users)
+        .where('role', isEqualTo: 'professor')
+        .get();
+    final professors =
+        [
+          for (final document in snapshot.docs)
+            UserProfileModel.fromMap(document.id, document.data()),
+        ]..sort(
+          (a, b) => a.displayName.toLowerCase().compareTo(
+            b.displayName.toLowerCase(),
+          ),
+        );
+    return professors;
+  }
+
+  @override
+  Future<CourseModel> setProfessor({
+    required String courseId,
+    required String professorId,
+    required bool assigned,
+  }) async {
+    final reference = _courses.doc(courseId);
+    await reference.update({
+      'professorIds': assigned
+          ? FieldValue.arrayUnion([professorId])
+          : FieldValue.arrayRemove([professorId]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    final snapshot = await reference.get();
+    final data = snapshot.data();
+    if (!snapshot.exists || data == null) {
+      throw StateError('Course "$courseId" no longer exists.');
+    }
+    return CourseModel.fromMap(snapshot.id, data);
   }
 
   Future<void> _checkCodeIsFree(String code, {String? exceptId}) async {
