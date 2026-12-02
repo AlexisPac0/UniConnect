@@ -26,6 +26,7 @@ class WelcomeItemCard extends StatelessWidget {
   static IconData _iconFor(WelcomeAction action) {
     return switch (action) {
       WelcomeAction.timetable => Icons.calendar_month_outlined,
+      WelcomeAction.scheduleLecture => Icons.edit_calendar_outlined,
       WelcomeAction.scanAttendance => Icons.qr_code_scanner,
       WelcomeAction.myAttendance => Icons.fact_check_outlined,
       WelcomeAction.startAttendanceSession => Icons.qr_code_2,
