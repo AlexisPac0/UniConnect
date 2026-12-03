@@ -6,6 +6,7 @@ import 'package:uniconnect/features/courses/data/models/course_model.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
 import 'package:uniconnect/features/courses/domain/failures/course_failures.dart';
 import 'package:uniconnect/features/courses/domain/repositories/course_repository.dart';
+import 'package:uniconnect/features/profile/domain/entities/user_profile.dart';
 
 /// [CourseRepository] backed by a [CourseDataSource].
 ///
@@ -53,6 +54,7 @@ class CourseRepositoryImpl implements CourseRepository {
           name: course.name,
           code: course.code,
           semester: course.semester,
+          professorIds: course.professorIds,
         ),
       );
       return model.toEntity();
@@ -62,6 +64,65 @@ class CourseRepositoryImpl implements CourseRepository {
   @override
   Future<Result<void>> deleteCourse(String id) {
     return _guard('delete the course', () => _dataSource.deleteCourse(id));
+  }
+
+  @override
+  Future<Result<List<UserProfile>>> getProfessors() {
+    return _guard('load professors', () async {
+      final models = await _dataSource.getProfessors();
+      return [for (final model in models) model.toEntity()];
+    });
+  }
+
+  @override
+  Future<Result<List<UserProfile>>> getStudents() {
+    return _guard('load students', () async {
+      final models = await _dataSource.getStudents();
+      return [for (final model in models) model.toEntity()];
+    });
+  }
+
+  @override
+  Future<Result<List<String>>> getEnrolledStudentIds(String courseId) {
+    return _guard(
+      'load enrolled students',
+      () => _dataSource.getEnrolledStudentIds(courseId),
+    );
+  }
+
+  @override
+  Future<Result<Course>> setProfessor({
+    required String courseId,
+    required String professorId,
+    required bool assigned,
+  }) {
+    return _guard(
+      assigned ? 'assign the professor' : 'remove the professor',
+      () async {
+        final model = await _dataSource.setProfessor(
+          courseId: courseId,
+          professorId: professorId,
+          assigned: assigned,
+        );
+        return model.toEntity();
+      },
+    );
+  }
+
+  @override
+  Future<Result<void>> setStudent({
+    required String courseId,
+    required String studentId,
+    required bool assigned,
+  }) {
+    return _guard(
+      assigned ? 'enrol the student' : 'remove the student',
+      () => _dataSource.setStudent(
+        courseId: courseId,
+        studentId: studentId,
+        assigned: assigned,
+      ),
+    );
   }
 
   /// Runs [action], converting its errors into a `Failure`. [what] completes
