@@ -18,9 +18,13 @@ import 'package:uniconnect/features/courses/domain/repositories/course_repositor
 import 'package:uniconnect/features/courses/domain/usecases/create_course.dart';
 import 'package:uniconnect/features/courses/domain/usecases/delete_course.dart';
 import 'package:uniconnect/features/courses/domain/usecases/get_courses.dart';
+import 'package:uniconnect/features/courses/domain/usecases/get_enrolled_student_ids.dart';
 import 'package:uniconnect/features/courses/domain/usecases/get_professors.dart';
+import 'package:uniconnect/features/courses/domain/usecases/get_students.dart';
 import 'package:uniconnect/features/courses/domain/usecases/set_course_professor.dart';
+import 'package:uniconnect/features/courses/domain/usecases/set_course_student.dart';
 import 'package:uniconnect/features/courses/domain/usecases/update_course.dart';
+import 'package:uniconnect/features/courses/presentation/cubit/course_students_cubit.dart';
 import 'package:uniconnect/features/courses/presentation/cubit/course_teachers_cubit.dart';
 import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dart';
 import 'package:uniconnect/features/home/data/datasources/home_data_source.dart';
@@ -119,7 +123,10 @@ void _registerCoursesFeature() {
     ..registerLazySingleton(() => UpdateCourse(getIt()))
     ..registerLazySingleton(() => DeleteCourse(getIt()))
     ..registerLazySingleton(() => GetProfessors(getIt()))
+    ..registerLazySingleton(() => GetStudents(getIt()))
+    ..registerLazySingleton(() => GetEnrolledStudentIds(getIt()))
     ..registerLazySingleton(() => SetCourseProfessor(getIt()))
+    ..registerLazySingleton(() => SetCourseStudent(getIt()))
     ..registerFactory(
       () => CoursesCubit(
         getCourses: getIt(),
@@ -132,6 +139,14 @@ void _registerCoursesFeature() {
       (courseId, _) => CourseTeachersCubit(
         getProfessors: getIt(),
         setCourseProfessor: getIt(),
+        courseId: courseId,
+      ),
+    )
+    ..registerFactoryParam<CourseStudentsCubit, String, void>(
+      (courseId, _) => CourseStudentsCubit(
+        getStudents: getIt(),
+        getEnrolledStudentIds: getIt(),
+        setCourseStudent: getIt(),
         courseId: courseId,
       ),
     );

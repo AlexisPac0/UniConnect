@@ -32,11 +32,24 @@ abstract interface class CourseDataSource {
   /// All professor profiles, sorted by display name.
   Future<List<UserProfileModel>> getProfessors();
 
+  /// All student profiles, sorted by display name.
+  Future<List<UserProfileModel>> getStudents();
+
+  /// Student ids currently enrolled in [courseId].
+  Future<List<String>> getEnrolledStudentIds(String courseId);
+
   /// Adds or removes [professorId] from [courseId] and returns the updated
   /// course.
   Future<CourseModel> setProfessor({
     required String courseId,
     required String professorId,
+    required bool assigned,
+  });
+
+  /// Creates or removes the student's enrolment for a course.
+  Future<void> setStudent({
+    required String courseId,
+    required String studentId,
     required bool assigned,
   });
 }
@@ -143,6 +156,41 @@ class FirestoreCourseDataSource implements CourseDataSource {
   }
 
   @override
+  Future<List<UserProfileModel>> getStudents() async {
+    final snapshot = await _firestore
+        .collection(users)
+        .where('role', isEqualTo: 'student')
+        .get();
+    final students =
+        [
+          for (final document in snapshot.docs)
+            UserProfileModel.fromMap(document.id, document.data()),
+        ]..sort(
+          (a, b) => a.displayName.toLowerCase().compareTo(
+            b.displayName.toLowerCase(),
+          ),
+        );
+    return students;
+  }
+
+  @override
+  Future<List<String>> getEnrolledStudentIds(String courseId) async {
+    final snapshot = await _firestore
+        .collection(enrolments)
+        .where('courseId', isEqualTo: courseId)
+        .get();
+    return [
+      for (final document in snapshot.docs)
+        if (document.data()['studentId'] case final String studentId)
+          studentId
+        else
+          throw FormatException(
+            'Invalid enrolment "${document.id}": missing studentId.',
+          ),
+    ];
+  }
+
+  @override
   Future<CourseModel> setProfessor({
     required String courseId,
     required String professorId,
@@ -161,6 +209,68 @@ class FirestoreCourseDataSource implements CourseDataSource {
       throw StateError('Course "$courseId" no longer exists.');
     }
     return CourseModel.fromMap(snapshot.id, data);
+  }
+
+  @override
+  Future<void> setStudent({
+    required String courseId,
+    required String studentId,
+    required bool assigned,
+  }) async {
+    final courseReference = _courses.doc(courseId);
+    final studentReference = _firestore.collection(users).doc(studentId);
+    final enrolmentId = '${studentId}_$courseId';
+    final enrolmentReference = _firestore
+        .collection(enrolments)
+        .doc(enrolmentId);
+
+    await _firestore.runTransaction((transaction) async {
+      final courseSnapshot = await transaction.get(courseReference);
+      final enrolmentSnapshot = await transaction.get(enrolmentReference);
+      if (!courseSnapshot.exists) {
+        throw StateError('Course "$courseId" no longer exists.');
+      }
+
+      if (assigned && !enrolmentSnapshot.exists) {
+        final studentSnapshot = await transaction.get(studentReference);
+        final studentData = studentSnapshot.data();
+        if (!studentSnapshot.exists ||
+            studentData == null ||
+            studentData['role'] != 'student' ||
+            studentData['displayName'] is! String ||
+            studentData['email'] is! String) {
+          throw StateError('Student "$studentId" no longer exists.');
+        }
+        final courseData = courseSnapshot.data()!;
+        transaction
+          ..set(enrolmentReference, {
+            'id': enrolmentId,
+            'studentId': studentId,
+            'courseId': courseId,
+            'studentName': studentData['displayName'],
+            'studentEmail': studentData['email'],
+            'courseCode': courseData['code'],
+            'courseName': courseData['name'],
+            'enrolledAt': FieldValue.serverTimestamp(),
+          })
+          ..update(courseReference, {
+            'studentCount': FieldValue.increment(1),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+      } else if (!assigned && enrolmentSnapshot.exists) {
+        final courseData = courseSnapshot.data()!;
+        final studentCount = courseData['studentCount'];
+        if (studentCount is! int) {
+          throw FormatException('Invalid studentCount for course "$courseId".');
+        }
+        transaction
+          ..delete(enrolmentReference)
+          ..update(courseReference, {
+            'studentCount': studentCount > 0 ? studentCount - 1 : 0,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+      }
+    });
   }
 
   Future<void> _checkCodeIsFree(String code, {String? exceptId}) async {

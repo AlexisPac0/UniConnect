@@ -75,6 +75,22 @@ class CourseRepositoryImpl implements CourseRepository {
   }
 
   @override
+  Future<Result<List<UserProfile>>> getStudents() {
+    return _guard('load students', () async {
+      final models = await _dataSource.getStudents();
+      return [for (final model in models) model.toEntity()];
+    });
+  }
+
+  @override
+  Future<Result<List<String>>> getEnrolledStudentIds(String courseId) {
+    return _guard(
+      'load enrolled students',
+      () => _dataSource.getEnrolledStudentIds(courseId),
+    );
+  }
+
+  @override
   Future<Result<Course>> setProfessor({
     required String courseId,
     required String professorId,
@@ -90,6 +106,22 @@ class CourseRepositoryImpl implements CourseRepository {
         );
         return model.toEntity();
       },
+    );
+  }
+
+  @override
+  Future<Result<void>> setStudent({
+    required String courseId,
+    required String studentId,
+    required bool assigned,
+  }) {
+    return _guard(
+      assigned ? 'enrol the student' : 'remove the student',
+      () => _dataSource.setStudent(
+        courseId: courseId,
+        studentId: studentId,
+        assigned: assigned,
+      ),
     );
   }
 

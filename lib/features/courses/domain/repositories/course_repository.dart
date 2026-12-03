@@ -25,10 +25,23 @@ abstract interface class CourseRepository {
   /// Lists professor profiles available for course assignment.
   Future<Result<List<UserProfile>>> getProfessors();
 
+  /// Lists student profiles available for course enrolment.
+  Future<Result<List<UserProfile>>> getStudents();
+
+  /// Lists the ids of students currently enrolled in [courseId].
+  Future<Result<List<String>>> getEnrolledStudentIds(String courseId);
+
   /// Adds or removes a professor from a course.
   Future<Result<Course>> setProfessor({
     required String courseId,
     required String professorId,
+    required bool assigned,
+  });
+
+  /// Adds or removes a student's enrolment for a course.
+  Future<Result<void>> setStudent({
+    required String courseId,
+    required String studentId,
     required bool assigned,
   });
 }
