@@ -58,3 +58,4 @@ service-account*.json
 .env.*
 latest
 node_modules
+/functions/lib/
