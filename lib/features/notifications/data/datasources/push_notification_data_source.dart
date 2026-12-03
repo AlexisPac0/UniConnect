@@ -34,9 +34,11 @@ class FirebasePushNotificationDataSource implements PushNotificationDataSource {
   }
 
   @override
+  // ignore: deprecated_member_use
   Future<String?> getToken() => _messaging.getToken();
 
   @override
+  // ignore: deprecated_member_use
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   @override
@@ -47,5 +49,5 @@ class FirebasePushNotificationDataSource implements PushNotificationDataSource {
 
   @override
   Stream<Map<String, dynamic>> get onMessageOpenedAppData =>
-      _messaging.onMessageOpenedApp.map((message) => message.data);
+      FirebaseMessaging.onMessageOpenedApp.map((message) => message.data);
 }
