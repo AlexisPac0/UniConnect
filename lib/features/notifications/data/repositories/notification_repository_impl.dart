@@ -53,6 +53,22 @@ class NotificationRepositoryImpl implements NotificationRepository {
   }
 
   @override
+  Future<Result<void>> unregisterDeviceToken(String userId) async {
+    try {
+      final token = await _pushDataSource.getToken();
+      if (token == null || token.trim().isEmpty) {
+        return const Success<void>(null);
+      }
+      await _tokenDataSource.removeToken(userId, token);
+      return const Success<void>(null);
+    } on FirebaseException catch (error) {
+      return Failure<void>(_mapFirebaseException(error));
+    } catch (error) {
+      return Failure<void>(UnexpectedFailure(cause: error));
+    }
+  }
+
+  @override
   Stream<String> watchTokenRefresh() => _pushDataSource.onTokenRefresh;
 
   @override

@@ -4,6 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 abstract interface class FcmTokenDataSource {
   /// Adds [token] to `users/{userId}.fcmTokens` if not already present.
   Future<void> addToken(String userId, String token);
+
+  /// Removes [token] from `users/{userId}.fcmTokens` if present.
+  Future<void> removeToken(String userId, String token);
 }
 
 /// [FcmTokenDataSource] writing to `users/{userId}` in Cloud Firestore.
@@ -21,6 +24,14 @@ class FirestoreFcmTokenDataSource implements FcmTokenDataSource {
   Future<void> addToken(String userId, String token) async {
     await _firestore.collection(collection).doc(userId).update(<String, Object>{
       'fcmTokens': FieldValue.arrayUnion(<String>[token]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> removeToken(String userId, String token) async {
+    await _firestore.collection(collection).doc(userId).update(<String, Object>{
+      'fcmTokens': FieldValue.arrayRemove(<String>[token]),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

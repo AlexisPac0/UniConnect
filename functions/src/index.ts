@@ -11,7 +11,11 @@ import {
 initializeApp();
 
 export const onLectureUpdated = onDocumentUpdated(
-  'lectures/{lectureId}',
+  {
+    document: 'lectures/{lectureId}',
+    // Deploy in the same European region as Firestore to avoid cross-region latency.
+    region: 'europe-west1',
+  },
   async (event) => {
     const before = event.data?.before.data() as LectureData | undefined;
     const after = event.data?.after.data() as LectureData | undefined;

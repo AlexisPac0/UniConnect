@@ -39,4 +39,38 @@ void main() {
 
     expect(result, const Failure<void>(failure));
   });
+
+  test('runs onBeforeSignOut before signing out', () async {
+    final events = <String>[];
+    when(() => repository.signOut()).thenAnswer((_) async {
+      events.add('signOut');
+      return const Success<void>(null);
+    });
+
+    final useCaseWithCleanup = SignOut(
+      repository,
+      onBeforeSignOut: () async => events.add('cleanup'),
+    );
+
+    final result = await useCaseWithCleanup(const NoParams());
+
+    expect(result, const Success<void>(null));
+    expect(events, ['cleanup', 'signOut']);
+  });
+
+  test('still signs out when onBeforeSignOut throws', () async {
+    when(
+      () => repository.signOut(),
+    ).thenAnswer((_) async => const Success<void>(null));
+
+    final useCaseWithCleanup = SignOut(
+      repository,
+      onBeforeSignOut: () async => throw Exception('offline'),
+    );
+
+    final result = await useCaseWithCleanup(const NoParams());
+
+    expect(result, const Success<void>(null));
+    verify(() => repository.signOut()).called(1);
+  });
 }

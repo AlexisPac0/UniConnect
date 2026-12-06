@@ -18,6 +18,9 @@ abstract interface class NotificationRepository {
     required String token,
   });
 
+  /// Removes the current device's FCM token from `users/{userId}.fcmTokens`.
+  Future<Result<void>> unregisterDeviceToken(String userId);
+
   /// Emits new FCM tokens whenever the platform rotates the device token.
   Stream<String> watchTokenRefresh();
 

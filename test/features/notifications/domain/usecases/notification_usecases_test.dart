@@ -7,6 +7,7 @@ import 'package:uniconnect/features/notifications/domain/repositories/notificati
 import 'package:uniconnect/features/notifications/domain/usecases/get_initial_lecture_notification.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/register_fcm_token.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/save_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/unregister_fcm_token.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/watch_fcm_token_refresh.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/watch_lecture_notification_taps.dart';
 
@@ -46,6 +47,18 @@ void main() {
     verify(
       () => repository.saveDeviceToken(userId: 'user-1', token: 'tok-2'),
     ).called(1);
+  });
+
+  test('UnregisterFcmToken delegates to repository', () async {
+    when(
+      () => repository.unregisterDeviceToken('user-1'),
+    ).thenAnswer((_) async => const Success<void>(null));
+
+    final useCase = UnregisterFcmToken(repository);
+    final result = await useCase('user-1');
+
+    expect(result, const Success<void>(null));
+    verify(() => repository.unregisterDeviceToken('user-1')).called(1);
   });
 
   test('WatchFcmTokenRefresh forwards token stream', () async {

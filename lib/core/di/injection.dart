@@ -33,6 +33,7 @@ import 'package:uniconnect/features/notifications/domain/repositories/notificati
 import 'package:uniconnect/features/notifications/domain/usecases/get_initial_lecture_notification.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/register_fcm_token.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/save_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/unregister_fcm_token.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/watch_fcm_token_refresh.dart';
 import 'package:uniconnect/features/notifications/domain/usecases/watch_lecture_notification_taps.dart';
 import 'package:uniconnect/features/notifications/presentation/controllers/notification_controller.dart';
@@ -79,7 +80,17 @@ void _registerAuthFeature() {
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt()))
     ..registerLazySingleton(() => SignInWithEmail(getIt()))
-    ..registerLazySingleton(() => SignOut(getIt()))
+    ..registerLazySingleton(
+      () => SignOut(
+        getIt(),
+        onBeforeSignOut: () async {
+          final state = getIt<AppSession>().state;
+          if (state is SessionSignedIn) {
+            await getIt<UnregisterFcmToken>()(state.userId);
+          }
+        },
+      ),
+    )
     ..registerLazySingleton(() => WatchAuthState(getIt()))
     ..registerFactory(() => LoginCubit(getIt()))
     ..registerFactory(() => SignOutCubit(getIt()));
@@ -153,6 +164,7 @@ void _registerNotificationsFeature() {
     )
     ..registerLazySingleton(() => RegisterFcmToken(getIt()))
     ..registerLazySingleton(() => SaveFcmToken(getIt()))
+    ..registerLazySingleton(() => UnregisterFcmToken(getIt()))
     ..registerLazySingleton(() => WatchFcmTokenRefresh(getIt()))
     ..registerLazySingleton(() => GetInitialLectureNotification(getIt()))
     ..registerLazySingleton(() => WatchLectureNotificationTaps(getIt()))

@@ -76,6 +76,49 @@ void main() {
     });
   });
 
+  group('unregisterDeviceToken', () {
+    test('removes token from Firestore when available', () async {
+      when(
+        () => pushDataSource.getToken(),
+      ).thenAnswer((_) async => 'fcm-token-123');
+      when(
+        () => tokenDataSource.removeToken('user-1', 'fcm-token-123'),
+      ).thenAnswer((_) async {});
+
+      final result = await repository.unregisterDeviceToken('user-1');
+
+      expect(result, const Success<void>(null));
+      verify(
+        () => tokenDataSource.removeToken('user-1', 'fcm-token-123'),
+      ).called(1);
+    });
+
+    test('does nothing when no token is present', () async {
+      when(() => pushDataSource.getToken()).thenAnswer((_) async => null);
+
+      final result = await repository.unregisterDeviceToken('user-1');
+
+      expect(result, const Success<void>(null));
+      verifyNever(() => tokenDataSource.removeToken(any(), any()));
+    });
+
+    test('maps FirebaseException to Failure', () async {
+      when(
+        () => pushDataSource.getToken(),
+      ).thenAnswer((_) async => 'fcm-token-123');
+      when(
+        () => tokenDataSource.removeToken('user-1', 'fcm-token-123'),
+      ).thenThrow(
+        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+      );
+
+      final result = await repository.unregisterDeviceToken('user-1');
+
+      expect(result, isA<Failure<void>>());
+      expect((result as Failure<void>).failure, isA<PermissionFailure>());
+    });
+  });
+
   group('notification taps', () {
     test('getInitialLectureId extracts non-empty lectureId', () async {
       when(() => pushDataSource.getInitialMessageData()).thenAnswer(
