@@ -69,16 +69,14 @@ class CourseRepositoryImpl implements CourseRepository {
   @override
   Future<Result<List<UserProfile>>> getProfessors() {
     return _guard('load professors', () async {
-      final models = await _dataSource.getProfessors();
-      return [for (final model in models) model.toEntity()];
+      return _dataSource.getProfessors();
     });
   }
 
   @override
   Future<Result<List<UserProfile>>> getStudents() {
     return _guard('load students', () async {
-      final models = await _dataSource.getStudents();
-      return [for (final model in models) model.toEntity()];
+      return _dataSource.getStudents();
     });
   }
 

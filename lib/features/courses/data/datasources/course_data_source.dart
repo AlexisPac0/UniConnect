@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/courses/data/models/course_model.dart';
-import 'package:uniconnect/features/profile/data/models/user_profile_model.dart';
+import 'package:uniconnect/features/profile/domain/entities/user_profile.dart';
 
 /// Thrown when another course already uses the code.
 class CourseCodeTakenException implements Exception {
@@ -30,10 +31,10 @@ abstract interface class CourseDataSource {
   Future<void> deleteCourse(String id);
 
   /// All professor profiles, sorted by display name.
-  Future<List<UserProfileModel>> getProfessors();
+  Future<List<UserProfile>> getProfessors();
 
   /// All student profiles, sorted by display name.
-  Future<List<UserProfileModel>> getStudents();
+  Future<List<UserProfile>> getStudents();
 
   /// Student ids currently enrolled in [courseId].
   Future<List<String>> getEnrolledStudentIds(String courseId);
@@ -138,7 +139,7 @@ class FirestoreCourseDataSource implements CourseDataSource {
   }
 
   @override
-  Future<List<UserProfileModel>> getProfessors() async {
+  Future<List<UserProfile>> getProfessors() async {
     final snapshot = await _firestore
         .collection(users)
         .where('role', isEqualTo: 'professor')
@@ -146,7 +147,7 @@ class FirestoreCourseDataSource implements CourseDataSource {
     final professors =
         [
           for (final document in snapshot.docs)
-            UserProfileModel.fromMap(document.id, document.data()),
+            _userProfileFromMap(document.id, document.data()),
         ]..sort(
           (a, b) => a.displayName.toLowerCase().compareTo(
             b.displayName.toLowerCase(),
@@ -156,7 +157,7 @@ class FirestoreCourseDataSource implements CourseDataSource {
   }
 
   @override
-  Future<List<UserProfileModel>> getStudents() async {
+  Future<List<UserProfile>> getStudents() async {
     final snapshot = await _firestore
         .collection(users)
         .where('role', isEqualTo: 'student')
@@ -164,7 +165,7 @@ class FirestoreCourseDataSource implements CourseDataSource {
     final students =
         [
           for (final document in snapshot.docs)
-            UserProfileModel.fromMap(document.id, document.data()),
+            _userProfileFromMap(document.id, document.data()),
         ]..sort(
           (a, b) => a.displayName.toLowerCase().compareTo(
             b.displayName.toLowerCase(),
@@ -291,5 +292,33 @@ class FirestoreCourseDataSource implements CourseDataSource {
         .where('courseId', isEqualTo: courseId)
         .get();
     return snapshot.docs;
+  }
+
+  UserProfile _userProfileFromMap(String id, Map<String, dynamic> map) {
+    final role = switch (map['role']) {
+      'student' => UserRole.student,
+      'professor' => UserRole.professor,
+      'admin' => UserRole.admin,
+      _ => throw FormatException('Invalid user role for "$id".'),
+    };
+    final email = map['email'];
+    final displayName = map['displayName'];
+    final studentNumber = map['studentNumber'];
+    final department = map['department'];
+    if (email is! String ||
+        displayName is! String ||
+        studentNumber is! String? ||
+        department is! String?) {
+      throw FormatException('Invalid user profile "$id": $map');
+    }
+
+    return UserProfile(
+      id: id,
+      email: email,
+      displayName: displayName,
+      role: role,
+      studentNumber: studentNumber,
+      department: department,
+    );
   }
 }

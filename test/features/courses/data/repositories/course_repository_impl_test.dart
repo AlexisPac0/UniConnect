@@ -9,7 +9,6 @@ import 'package:uniconnect/features/courses/data/models/course_model.dart';
 import 'package:uniconnect/features/courses/data/repositories/course_repository_impl.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
 import 'package:uniconnect/features/courses/domain/failures/course_failures.dart';
-import 'package:uniconnect/features/profile/data/models/user_profile_model.dart';
 import 'package:uniconnect/features/profile/domain/entities/user_profile.dart';
 
 import '../../fixtures.dart';
@@ -26,23 +25,11 @@ void main() {
     code: 'ALG201',
     semester: '2026-FALL',
   );
-  const professorModel = UserProfileModel(
-    id: 'prof-1',
-    email: 'prof@example.com',
-    displayName: 'Professor One',
-    role: UserRole.professor,
-  );
   const professor = UserProfile(
     id: 'prof-1',
     email: 'prof@example.com',
     displayName: 'Professor One',
     role: UserRole.professor,
-  );
-  const studentModel = UserProfileModel(
-    id: 'student-1',
-    email: 'student@example.com',
-    displayName: 'Student One',
-    role: UserRole.student,
   );
   const student = UserProfile(
     id: 'student-1',
@@ -107,18 +94,14 @@ void main() {
     expect(await repository.deleteCourse('c1'), const Success<void>(null));
   });
 
-  test('getProfessors maps the user profiles to entities', () async {
-    when(
-      () => dataSource.getProfessors(),
-    ).thenAnswer((_) async => [professorModel]);
+  test('getProfessors returns profile entities', () async {
+    when(() => dataSource.getProfessors()).thenAnswer((_) async => [professor]);
 
     expect(await repository.getProfessors(), const Success([professor]));
   });
 
-  test('getStudents maps the user profiles to entities', () async {
-    when(
-      () => dataSource.getStudents(),
-    ).thenAnswer((_) async => [studentModel]);
+  test('getStudents returns profile entities', () async {
+    when(() => dataSource.getStudents()).thenAnswer((_) async => [student]);
 
     expect(await repository.getStudents(), const Success([student]));
   });
