@@ -1,0 +1,15 @@
+name: timetable_view_core
+description: >-
+  Contract of a UniConnect timetable view: the TimetableLayout interface and
+  the models it needs. Knows nothing about the app or Firebase.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.9.2
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter

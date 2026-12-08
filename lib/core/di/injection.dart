@@ -4,6 +4,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timetable_grid_view/timetable_grid_view.dart';
+import 'package:timetable_list_view/timetable_list_view.dart';
+import 'package:timetable_view_core/timetable_view_core.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
 import 'package:uniconnect/core/l10n/locale_preference_store.dart';
 import 'package:uniconnect/core/router/app_router.dart';
@@ -92,6 +95,7 @@ void configureDependencies() {
   _registerProfileFeature();
   _registerCoursesFeature();
   _registerTimetableFeature();
+  _registerTimetableViews();
   _registerNotificationsFeature();
 }
 
@@ -251,6 +255,17 @@ void _registerTimetableFeature() {
         session: getIt(),
       ),
     );
+}
+
+/// The views of the timetable screen, in the order of its view picker; the
+/// first one is the default. This is the only place that knows the view
+/// packages: to add a view, add its package to `pubspec.yaml` and its
+/// layout to this list (see "Timetable views" in docs/architecture.md).
+void _registerTimetableViews() {
+  getIt.registerLazySingleton(
+    () =>
+        TimetableLayouts(const [ListTimetableLayout(), GridTimetableLayout()]),
+  );
 }
 
 void _registerNotificationsFeature() {

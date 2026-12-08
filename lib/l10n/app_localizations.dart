@@ -542,6 +542,12 @@ abstract class AppLocalizations {
   /// **'Next week'**
   String get timetableNextWeek;
 
+  /// Tooltip of the timetable button picking a view (list, grid).
+  ///
+  /// In en, this message translates to:
+  /// **'Change view'**
+  String get timetableChangeView;
+
   /// Empty timetable, day view.
   ///
   /// In en, this message translates to:

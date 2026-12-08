@@ -9,6 +9,13 @@ version: 1.0.0+1
 environment:
   sdk: ^3.9.2
 
+# Local packages, resolved together with the app (one pubspec.lock): see
+# "Timetable views" in docs/architecture.md.
+workspace:
+  - packages/timetable_view_core
+  - packages/timetable_list_view
+  - packages/timetable_grid_view
+
 dependencies:
   cloud_firestore: ^7.1.0
   cloud_functions: ^7.0.1
@@ -25,6 +32,9 @@ dependencies:
   go_router: ^17.2.3
   intl: any
   shared_preferences: ^2.5.6
+  timetable_grid_view: ^0.1.0
+  timetable_list_view: ^0.1.0
+  timetable_view_core: ^0.1.0
 
 dev_dependencies:
   bloc_test: ^10.0.0

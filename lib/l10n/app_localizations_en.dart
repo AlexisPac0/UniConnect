@@ -265,6 +265,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetableNextWeek => 'Next week';
 
   @override
+  String get timetableChangeView => 'Change view';
+
+  @override
   String get timetableEmptyDay => 'No lectures this day';
 
   @override

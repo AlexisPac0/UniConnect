@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:timetable_view_core/timetable_view_core.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/l10n/l10n.dart';
@@ -14,8 +15,11 @@ import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit
 import 'package:uniconnect/features/timetable/presentation/timetable_failure_messages.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_card.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_formatting.dart';
+import 'package:uniconnect/features/timetable/presentation/widgets/lecture_status_badge.dart';
+import 'package:uniconnect/features/timetable/presentation/widgets/lecture_timetable_entry.dart';
 
-/// Provides the signed-in user's timetable cubit from get_it.
+/// Provides the signed-in user's timetable cubit from get_it, and the
+/// registered timetable views.
 class TimetablePage extends StatelessWidget {
   const TimetablePage({
     super.key,
@@ -37,17 +41,44 @@ class TimetablePage extends StatelessWidget {
     return BlocProvider<TimetableCubit>(
       create: (_) =>
           getIt<TimetableCubit>(param1: studentId, param2: role)..load(),
-      child: TimetableView(role: role),
+      child: TimetableView(role: role, layouts: getIt<TimetableLayouts>()),
     );
   }
 }
 
 /// UI of the timetable. Reads the [TimetableCubit] from the widget tree,
 /// which makes it easy to test with a mocked cubit.
-class TimetableView extends StatelessWidget {
-  const TimetableView({super.key, this.role = UserRole.student});
+///
+/// The lectures are drawn by the [TimetableLayout] the user picks among
+/// [layouts] (the first one by default). This screen only knows the
+/// `timetable_view_core` interface: it gives each view the lecture cards and
+/// the actions of the user through a [TimetableLayoutDelegate].
+class TimetableView extends StatefulWidget {
+  const TimetableView({
+    super.key,
+    this.role = UserRole.student,
+    required this.layouts,
+  });
 
   final UserRole role;
+
+  /// The views registered in `core/di/injection.dart`.
+  final TimetableLayouts layouts;
+
+  @override
+  State<TimetableView> createState() => _TimetableViewState();
+}
+
+class _TimetableViewState extends State<TimetableView> {
+  late TimetableLayout _layout = widget.layouts.defaultLayout;
+
+  UserRole get role => widget.role;
+
+  @override
+  void didUpdateWidget(TimetableView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _layout = widget.layouts.byId(_layout.id);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +88,12 @@ class TimetableView extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.timetableTitle),
         actions: [
+          if (widget.layouts.all.length > 1)
+            _LayoutPicker(
+              layouts: widget.layouts,
+              selected: _layout,
+              onSelected: (layout) => setState(() => _layout = layout),
+            ),
           IconButton(
             tooltip: l10n.timetableToday,
             icon: const Icon(Icons.today_outlined),
@@ -147,35 +184,17 @@ class TimetableView extends StatelessWidget {
           ),
         ),
       ),
-      TimetableLoaded(mode: TimetableMode.day, :final lectures) =>
-        RefreshIndicator(
-          onRefresh: cubit.refresh,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              if (state.actionFailure case final failure?)
-                _ActionError(failure: failure),
-              for (final lecture in lectures) _card(context, lecture, state),
-            ],
+      TimetableLoaded() => RefreshIndicator(
+        onRefresh: cubit.refresh,
+        child: _layout.build(
+          context,
+          state.toLayoutData(),
+          _LectureLayoutDelegate(
+            state: state,
+            buildCard: (context, lecture) => _card(context, lecture, state),
           ),
         ),
-      TimetableLoaded(mode: TimetableMode.week, :final days, :final today) =>
-        RefreshIndicator(
-          onRefresh: cubit.refresh,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              if (state.actionFailure case final failure?)
-                _ActionError(failure: failure),
-              for (final (:day, :lectures) in days) ...[
-                _DayHeader(day: day, today: today),
-                for (final lecture in lectures) _card(context, lecture, state),
-              ],
-            ],
-          ),
-        ),
+      ),
     };
   }
 
@@ -512,31 +531,94 @@ class _PeriodNavigator extends StatelessWidget {
   }
 }
 
-class _DayHeader extends StatelessWidget {
-  const _DayHeader({required this.day, required this.today});
+/// The button of the app bar to pick a timetable view.
+class _LayoutPicker extends StatelessWidget {
+  const _LayoutPicker({
+    required this.layouts,
+    required this.selected,
+    required this.onSelected,
+  });
 
-  final DateTime day;
-  final DateTime today;
+  final TimetableLayouts layouts;
+  final TimetableLayout selected;
+  final ValueChanged<TimetableLayout> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xs,
-        AppSpacing.md,
-        AppSpacing.xs,
-        AppSpacing.xs,
-      ),
-      child: Semantics(
-        header: true,
-        child: Text(
-          context.dayLabel(day, today: today),
-          style: context.textStyles.titleSmall?.copyWith(
-            color: context.colors.primary,
+    final locale = Localizations.localeOf(context);
+    return PopupMenuButton<String>(
+      tooltip: context.l10n.timetableChangeView,
+      icon: Icon(selected.icon),
+      initialValue: selected.id,
+      onSelected: (id) => onSelected(layouts.byId(id)),
+      itemBuilder: (context) => [
+        for (final layout in layouts.all)
+          PopupMenuItem<String>(
+            value: layout.id,
+            child: Semantics(
+              selected: layout.id == selected.id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(layout.icon),
+                  const SizedBox(width: AppSpacing.md),
+                  Text(layout.label.resolve(locale)),
+                  if (layout.id == selected.id) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    Icon(Icons.check, color: context.colors.primary),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+      ],
     );
+  }
+}
+
+/// What the timetable views get from the app: the lecture cards with the
+/// actions of the user, the texts and the navigation to a lecture.
+class _LectureLayoutDelegate implements TimetableLayoutDelegate {
+  _LectureLayoutDelegate({required this.state, required this.buildCard});
+
+  final TimetableLoaded state;
+  final Widget Function(BuildContext context, Lecture lecture) buildCard;
+
+  late final Map<String, Lecture> _lectures = {
+    for (final lecture in state.lectures) lecture.id: lecture,
+  };
+
+  @override
+  Widget buildEntry(BuildContext context, TimetableEntry entry) {
+    return buildCard(context, _lectures[entry.id]!);
+  }
+
+  @override
+  Widget? buildBanner(BuildContext context) {
+    return switch (state.actionFailure) {
+      final failure? => _ActionError(failure: failure),
+      null => null,
+    };
+  }
+
+  @override
+  String dayLabel(BuildContext context, DateTime day) {
+    return context.dayLabel(day, today: state.today);
+  }
+
+  @override
+  String timeRangeLabel(BuildContext context, DateTime start, DateTime end) {
+    return context.timeRange(start, end);
+  }
+
+  @override
+  String statusLabel(BuildContext context, TimetableEntryStatus status) {
+    return context.l10n.lectureStatusLabel(status.lectureStatus);
+  }
+
+  @override
+  void openEntry(BuildContext context, TimetableEntry entry) {
+    context.push(AppRoutes.lectureDetailsPath(entry.id));
   }
 }
 

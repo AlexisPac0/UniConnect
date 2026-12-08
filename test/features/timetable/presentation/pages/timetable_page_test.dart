@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timetable_grid_view/timetable_grid_view.dart';
+import 'package:timetable_list_view/timetable_list_view.dart';
+import 'package:timetable_view_core/timetable_view_core.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
@@ -24,6 +27,12 @@ class MockTimetableCubit extends MockCubit<TimetableState>
 
 void main() {
   late MockTimetableCubit cubit;
+
+  final layouts = TimetableLayouts(const [ListTimetableLayout()]);
+  final bothLayouts = TimetableLayouts(const [
+    ListTimetableLayout(),
+    GridTimetableLayout(),
+  ]);
 
   final wednesday = DateTime(2026, 12, 2);
 
@@ -60,6 +69,7 @@ void main() {
     bool use24HourFormat = false,
     Locale locale = const Locale('en'),
     UserRole role = UserRole.student,
+    TimetableLayouts? views,
   }) async {
     when(() => cubit.state).thenReturn(state);
     await tester.pumpWidget(
@@ -76,7 +86,7 @@ void main() {
         ),
         home: BlocProvider<TimetableCubit>.value(
           value: cubit,
-          child: TimetableView(role: role),
+          child: TimetableView(role: role, layouts: views ?? layouts),
         ),
       ),
     );
@@ -317,7 +327,7 @@ void main() {
           path: '/',
           builder: (_, _) => BlocProvider<TimetableCubit>.value(
             value: cubit,
-            child: const TimetableView(),
+            child: TimetableView(layouts: layouts),
           ),
         ),
         GoRoute(
@@ -348,6 +358,7 @@ void main() {
   ) async {
     String? studentId;
     UserRole? role;
+    getIt.registerSingleton(layouts);
     getIt.registerFactoryParam<TimetableCubit, String, UserRole>((
       id,
       userRole,
@@ -457,5 +468,131 @@ void main() {
       () => cubit.cancel(lecture: tLecture, reason: 'Room unavailable'),
     ).called(1);
     expect(tester.takeException(), isNull);
+  });
+
+  group('views', () {
+    testWidgets('with a single view, there is no view picker', (tester) async {
+      await pumpView(tester, loaded(TimetableMode.day, [tMobileLecture]));
+
+      expect(find.byTooltip('Change view'), findsNothing);
+    });
+
+    testWidgets('the list is the default view', (tester) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.week, [tMobileLecture]),
+        views: bothLayouts,
+      );
+
+      expect(find.byTooltip('Change view'), findsOneWidget);
+      expect(find.byType(LectureCard), findsOneWidget);
+    });
+
+    testWidgets('the app bar switches to the grid and back', (tester) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.week, [tMobileLecture, tCancelledLecture]),
+        views: bothLayouts,
+      );
+
+      await tester.tap(find.byTooltip('Change view'));
+      await tester.pumpAndSettle();
+      expect(find.text('List'), findsOneWidget);
+      await tester.tap(find.text('Grid'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LectureCard), findsNothing);
+      expect(find.byKey(const ValueKey('grid-entry-l1')), findsOneWidget);
+      expect(find.text('Mon'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^Mobile Application Development, .*Cancelled$'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byTooltip('Change view'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('List'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LectureCard), findsNWidgets(2));
+    });
+
+    testWidgets('the picker is translated in Croatian', (tester) async {
+      await pumpView(
+        tester,
+        loaded(TimetableMode.day, [tMobileLecture]),
+        views: bothLayouts,
+        locale: const Locale('hr'),
+      );
+
+      await tester.tap(find.byTooltip('Promijeni prikaz'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Popis'), findsOneWidget);
+      expect(find.text('Mreža'), findsOneWidget);
+    });
+
+    testWidgets('the grid also shows the error of a failed action', (
+      tester,
+    ) async {
+      await pumpView(
+        tester,
+        TimetableLoaded(
+          mode: TimetableMode.day,
+          date: wednesday,
+          today: wednesday,
+          lectures: [tMobileLecture],
+          actionFailure: const NetworkFailure(),
+        ),
+        views: TimetableLayouts(const [GridTimetableLayout()]),
+      );
+
+      expect(
+        find.text('Please check your internet connection and try again.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tapping a lecture of the grid opens its details', (
+      tester,
+    ) async {
+      when(
+        () => cubit.state,
+      ).thenReturn(loaded(TimetableMode.day, [tMobileLecture]));
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<TimetableCubit>.value(
+              value: cubit,
+              child: TimetableView(
+                layouts: TimetableLayouts(const [GridTimetableLayout()]),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.lectureDetails,
+            builder: (_, state) =>
+                Text('Details of ${state.pathParameters['lectureId']}'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.light,
+          routerConfig: router,
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('grid-entry-l1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Details of l1'), findsOneWidget);
+    });
   });
 }
