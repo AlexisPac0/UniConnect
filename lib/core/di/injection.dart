@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uniconnect/core/router/app_router.dart';
@@ -34,6 +35,17 @@ import 'package:uniconnect/features/home/data/repositories/home_repository_impl.
 import 'package:uniconnect/features/home/domain/repositories/home_repository.dart';
 import 'package:uniconnect/features/home/domain/usecases/get_welcome_items.dart';
 import 'package:uniconnect/features/home/presentation/cubit/home_cubit.dart';
+import 'package:uniconnect/features/notifications/data/datasources/fcm_token_data_source.dart';
+import 'package:uniconnect/features/notifications/data/datasources/push_notification_data_source.dart';
+import 'package:uniconnect/features/notifications/data/repositories/notification_repository_impl.dart';
+import 'package:uniconnect/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/get_initial_lecture_notification.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/register_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/save_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/unregister_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/watch_fcm_token_refresh.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/watch_lecture_notification_taps.dart';
+import 'package:uniconnect/features/notifications/presentation/controllers/notification_controller.dart';
 import 'package:uniconnect/features/profile/data/datasources/user_profile_data_source.dart';
 import 'package:uniconnect/features/profile/data/repositories/user_profile_repository_impl.dart';
 import 'package:uniconnect/features/profile/domain/repositories/user_profile_repository.dart';
@@ -66,6 +78,7 @@ void configureDependencies() {
   _registerProfileFeature();
   _registerCoursesFeature();
   _registerTimetableFeature();
+  _registerNotificationsFeature();
 }
 
 void _registerCore() {
@@ -84,7 +97,17 @@ void _registerAuthFeature() {
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt()))
     ..registerLazySingleton(() => SignInWithEmail(getIt()))
-    ..registerLazySingleton(() => SignOut(getIt()))
+    ..registerLazySingleton(
+      () => SignOut(
+        getIt(),
+        onBeforeSignOut: () async {
+          final state = getIt<AppSession>().state;
+          if (state is SessionSignedIn) {
+            await getIt<UnregisterFcmToken>()(state.userId);
+          }
+        },
+      ),
+    )
     ..registerLazySingleton(() => WatchAuthState(getIt()))
     ..registerLazySingleton(() => SendPasswordResetEmail(getIt()))
     ..registerFactory(() => LoginCubit(getIt()))
@@ -181,4 +204,38 @@ void _registerTimetableFeature() {
           TimetableCubit(getStudentTimetable: getIt(), studentId: studentId),
     )
     ..registerFactory(() => LectureDetailsCubit(getIt()));
+}
+
+void _registerNotificationsFeature() {
+  getIt
+    ..registerLazySingleton<PushNotificationDataSource>(
+      () => FirebasePushNotificationDataSource(FirebaseMessaging.instance),
+    )
+    ..registerLazySingleton<FcmTokenDataSource>(
+      () => FirestoreFcmTokenDataSource(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<NotificationRepository>(
+      () => NotificationRepositoryImpl(
+        pushDataSource: getIt(),
+        tokenDataSource: getIt(),
+      ),
+    )
+    ..registerLazySingleton(() => RegisterFcmToken(getIt()))
+    ..registerLazySingleton(() => SaveFcmToken(getIt()))
+    ..registerLazySingleton(() => UnregisterFcmToken(getIt()))
+    ..registerLazySingleton(() => WatchFcmTokenRefresh(getIt()))
+    ..registerLazySingleton(() => GetInitialLectureNotification(getIt()))
+    ..registerLazySingleton(() => WatchLectureNotificationTaps(getIt()))
+    ..registerLazySingleton(
+      () => NotificationController(
+        session: getIt(),
+        router: getIt(),
+        registerFcmToken: getIt(),
+        saveFcmToken: getIt(),
+        watchFcmTokenRefresh: getIt(),
+        getInitialLectureNotification: getIt(),
+        watchLectureNotificationTaps: getIt(),
+      ),
+      dispose: (controller) => controller.dispose(),
+    );
 }

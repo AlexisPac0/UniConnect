@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uniconnect/app.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/features/notifications/presentation/controllers/notification_controller.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_controller.dart';
 
 Future<void> main() async {
@@ -13,5 +14,6 @@ Future<void> main() async {
   await Firebase.initializeApp();
   configureDependencies();
   getIt<SessionController>().start();
+  getIt<NotificationController>().start();
   runApp(UniConnectApp(router: getIt<GoRouter>()));
 }
