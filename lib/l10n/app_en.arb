@@ -166,6 +166,8 @@
   "@timetablePreviousWeek": {"description": "Tooltip of the timetable navigation."},
   "timetableNextWeek": "Next week",
   "@timetableNextWeek": {"description": "Tooltip of the timetable navigation."},
+  "timetableChangeView": "Change view",
+  "@timetableChangeView": {"description": "Tooltip of the timetable button picking a view (list, grid)."},
   "timetableEmptyDay": "No lectures this day",
   "@timetableEmptyDay": {"description": "Empty timetable, day view."},
   "timetableEmptyWeek": "No lectures this week",

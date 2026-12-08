@@ -263,6 +263,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get timetableNextWeek => 'Sljedeći tjedan';
 
   @override
+  String get timetableChangeView => 'Promijeni prikaz';
+
+  @override
   String get timetableEmptyDay => 'Nema predavanja ovaj dan';
 
   @override

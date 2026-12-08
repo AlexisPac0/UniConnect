@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timetable_list_view/timetable_list_view.dart';
+import 'package:timetable_view_core/timetable_view_core.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
 import 'package:uniconnect/core/router/app_router.dart';
@@ -268,6 +270,7 @@ void main() {
         ),
       );
       when(timetableCubit.load).thenAnswer((_) async {});
+      getIt.registerSingleton(TimetableLayouts(const [ListTimetableLayout()]));
       getIt.registerFactoryParam<TimetableCubit, String, UserRole>((
         userId,
         role,

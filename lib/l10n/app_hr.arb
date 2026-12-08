@@ -83,6 +83,7 @@
   "timetableNextDay": "Sljedeći dan",
   "timetablePreviousWeek": "Prethodni tjedan",
   "timetableNextWeek": "Sljedeći tjedan",
+  "timetableChangeView": "Promijeni prikaz",
   "timetableEmptyDay": "Nema predavanja ovaj dan",
   "timetableEmptyWeek": "Nema predavanja ovaj tjedan",
   "timetableEmptyMessage": "Ovdje će se prikazati predavanja kolegija na koje ste upisani.",

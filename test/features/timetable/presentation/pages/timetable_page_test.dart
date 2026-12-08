@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timetable_list_view/timetable_list_view.dart';
+import 'package:timetable_view_core/timetable_view_core.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
@@ -24,6 +26,8 @@ class MockTimetableCubit extends MockCubit<TimetableState>
 
 void main() {
   late MockTimetableCubit cubit;
+
+  final layouts = TimetableLayouts(const [ListTimetableLayout()]);
 
   final wednesday = DateTime(2026, 12, 2);
 
@@ -76,7 +80,7 @@ void main() {
         ),
         home: BlocProvider<TimetableCubit>.value(
           value: cubit,
-          child: TimetableView(role: role),
+          child: TimetableView(role: role, layouts: layouts),
         ),
       ),
     );
@@ -317,7 +321,7 @@ void main() {
           path: '/',
           builder: (_, _) => BlocProvider<TimetableCubit>.value(
             value: cubit,
-            child: const TimetableView(),
+            child: TimetableView(layouts: layouts),
           ),
         ),
         GoRoute(
@@ -348,6 +352,7 @@ void main() {
   ) async {
     String? studentId;
     UserRole? role;
+    getIt.registerSingleton(layouts);
     getIt.registerFactoryParam<TimetableCubit, String, UserRole>((
       id,
       userRole,

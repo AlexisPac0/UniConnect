@@ -1,0 +1,16 @@
+name: timetable_list_view
+description: >-
+  UniConnect timetable view listing the lectures of the day, or of the week
+  grouped by day.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.9.2
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  timetable_view_core: ^0.1.0
