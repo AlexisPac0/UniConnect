@@ -19,6 +19,10 @@ import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dar
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/cubit/home_cubit.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/lecture_details_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/lecture_details_page.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
 
 class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
 
@@ -29,6 +33,12 @@ class MockSignOutCubit extends MockCubit<SignOutState>
 
 class MockCoursesCubit extends MockCubit<CoursesState>
     implements CoursesCubit {}
+
+class MockTimetableCubit extends MockCubit<TimetableState>
+    implements TimetableCubit {}
+
+class MockLectureDetailsCubit extends MockCubit<LectureDetailsState>
+    implements LectureDetailsCubit {}
 
 AppSession signedInAs(UserRole role) {
   return AppSession(
@@ -214,6 +224,8 @@ void main() {
 
   group('createAppRouter', () {
     late MockHomeCubit cubit;
+    String? timetableStudentId;
+    late MockLectureDetailsCubit lectureDetailsCubit;
 
     setUpAll(() => registerFallbackValue(UserRole.student));
 
@@ -235,6 +247,30 @@ void main() {
       when(() => coursesCubit.state).thenReturn(const CoursesLoaded([]));
       when(coursesCubit.load).thenAnswer((_) async {});
       getIt.registerFactory<CoursesCubit>(() => coursesCubit);
+
+      final timetableCubit = MockTimetableCubit();
+      final today = DateTime(2026, 12, 2);
+      when(() => timetableCubit.state).thenReturn(
+        TimetableLoaded(
+          mode: TimetableMode.day,
+          date: today,
+          today: today,
+          lectures: const [],
+        ),
+      );
+      when(timetableCubit.load).thenAnswer((_) async {});
+      getIt.registerFactoryParam<TimetableCubit, String, void>((studentId, _) {
+        timetableStudentId = studentId;
+        return timetableCubit;
+      });
+
+      final lectureCubit = MockLectureDetailsCubit();
+      when(
+        () => lectureCubit.state,
+      ).thenReturn(const LectureDetailsNotFound('Not found'));
+      when(() => lectureCubit.load(any())).thenAnswer((_) async {});
+      getIt.registerFactory<LectureDetailsCubit>(() => lectureCubit);
+      lectureDetailsCubit = lectureCubit;
     });
 
     tearDown(() => getIt.reset());
@@ -340,8 +376,7 @@ void main() {
 
     // Each placeholder is opened with a role allowed to see it.
     final placeholders = {
-      AppRoutes.timetable: ('Timetable', UserRole.student),
-      AppRoutes.lectureDetailsPath('42'): ('Lecture 42', UserRole.student),
+      AppRoutes.timetable: ('Timetable', UserRole.professor),
       AppRoutes.attendanceSession: ('Attendance session', UserRole.professor),
       AppRoutes.qrScan: ('Scan QR code', UserRole.student),
       AppRoutes.attendanceDashboard: (
@@ -368,6 +403,47 @@ void main() {
         expect(find.widgetWithText(AppBar, title), findsOneWidget);
       });
     });
+
+    testWidgets('a student opens their own timetable', (tester) async {
+      final router = await pumpRouter(tester, signedInAs(UserRole.student));
+
+      router.go(AppRoutes.timetable);
+      await tester.pumpAndSettle();
+
+      expect(currentPath(router), AppRoutes.timetable);
+      expect(find.byType(TimetablePage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+      expect(timetableStudentId, 'user-1');
+    });
+
+    for (final role in [UserRole.professor, UserRole.admin]) {
+      testWidgets('a ${role.name} still sees the timetable placeholder', (
+        tester,
+      ) async {
+        final router = await pumpRouter(tester, signedInAs(role));
+
+        router.go(AppRoutes.timetable);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TimetablePage), findsNothing);
+        expect(find.widgetWithText(AppBar, 'Timetable'), findsOneWidget);
+      });
+    }
+
+    for (final role in UserRole.values) {
+      testWidgets('a ${role.name} opens the details of a lecture', (
+        tester,
+      ) async {
+        final router = await pumpRouter(tester, signedInAs(role));
+
+        router.go(AppRoutes.lectureDetailsPath('42'));
+        await tester.pumpAndSettle();
+
+        expect(currentPath(router), AppRoutes.lectureDetailsPath('42'));
+        expect(find.byType(LectureDetailsPage), findsOneWidget);
+        verify(() => lectureDetailsCubit.load('42')).called(1);
+      });
+    }
 
     testWidgets('an admin opens the course management screen', (tester) async {
       final router = await pumpRouter(tester, signedInAs(UserRole.admin));

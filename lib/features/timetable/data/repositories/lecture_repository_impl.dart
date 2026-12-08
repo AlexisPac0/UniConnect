@@ -62,6 +62,7 @@ class LectureRepositoryImpl implements LectureRepository {
           room: room,
           startTime: startTime,
           endTime: endTime,
+          status: LectureStatus.scheduled,
         ),
       );
       return Success(created.toEntity());

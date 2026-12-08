@@ -41,13 +41,15 @@ class FirestoreLectureDataSource implements LectureDataSource {
   @override
   Future<LectureModel> createLecture(LectureModel lecture) async {
     final reference = _firestore.collection(lectures).doc();
+    final fields = lecture.toMap();
     final now = FieldValue.serverTimestamp();
     await reference.set({
       'id': reference.id,
-      ...lecture.toMap(),
+      ...fields,
       'createdAt': now,
       'updatedAt': now,
     });
-    return lecture.withId(reference.id);
+    // The server timestamps are not known yet: they stay null.
+    return LectureModel.fromMap(reference.id, fields);
   }
 }

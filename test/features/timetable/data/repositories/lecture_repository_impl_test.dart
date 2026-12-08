@@ -35,6 +35,7 @@ void main() {
         room: '',
         startTime: DateTime(2026),
         endTime: DateTime(2026),
+        status: LectureStatus.scheduled,
       ),
     );
   });
@@ -48,7 +49,11 @@ void main() {
     test('returns the courses of the data source', () async {
       when(() => dataSource.getTaughtCourses('prof-1')).thenAnswer(
         (_) async => const [
-          TaughtCourseModel(id: 'course-2', code: 'CS101', name: 'Programming 1'),
+          TaughtCourseModel(
+            id: 'course-2',
+            code: 'CS101',
+            name: 'Programming 1',
+          ),
           TaughtCourseModel(
             id: 'course-1',
             code: 'CS302',
@@ -70,7 +75,10 @@ void main() {
     }
 
     test('maps unavailable to a NetworkFailure', () async {
-      expect(await loadFailure(firebaseError('unavailable')), isA<NetworkFailure>());
+      expect(
+        await loadFailure(firebaseError('unavailable')),
+        isA<NetworkFailure>(),
+      );
     });
 
     test('maps other Firebase errors to an UnexpectedFailure', () async {
@@ -103,10 +111,10 @@ void main() {
 
     test('writes the lecture and returns it with its new id', () async {
       when(() => dataSource.createLecture(any())).thenAnswer(
-        (invocation) async =>
-            (invocation.positionalArguments.single as LectureModel).withId(
-              'lecture-1',
-            ),
+        (invocation) async => LectureModel.fromMap(
+          'lecture-1',
+          (invocation.positionalArguments.single as LectureModel).toMap(),
+        ),
       );
 
       final result = await schedule();
