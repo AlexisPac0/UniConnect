@@ -8,6 +8,7 @@ import 'package:uniconnect/core/l10n/locale_controller.dart';
 import 'package:uniconnect/core/l10n/locale_preference_store.dart';
 import 'package:uniconnect/core/router/app_router.dart';
 import 'package:uniconnect/core/session/app_session.dart';
+import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:uniconnect/features/auth/domain/repositories/auth_repository.dart';
@@ -60,9 +61,13 @@ import 'package:uniconnect/features/timetable/data/repositories/lecture_reposito
 import 'package:uniconnect/features/timetable/data/repositories/timetable_repository_impl.dart';
 import 'package:uniconnect/features/timetable/domain/repositories/lecture_repository.dart';
 import 'package:uniconnect/features/timetable/domain/repositories/timetable_repository.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/cancel_lecture.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_lecture_details.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_professor_lectures.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_student_lectures.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_taught_courses.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/move_lecture.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/schedule_lecture.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/lecture_details_cubit.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/schedule_lecture_cubit.dart';
@@ -215,10 +220,20 @@ void _registerTimetableFeature() {
       () => TimetableRepositoryImpl(getIt()),
     )
     ..registerLazySingleton(() => GetStudentTimetable(getIt()))
+    ..registerLazySingleton(() => GetStudentLectures(getIt()))
+    ..registerLazySingleton(() => GetProfessorLectures(getIt()))
     ..registerLazySingleton(() => GetLectureDetails(getIt()))
-    ..registerFactoryParam<TimetableCubit, String, void>(
-      (studentId, _) =>
-          TimetableCubit(getStudentTimetable: getIt(), studentId: studentId),
+    ..registerLazySingleton(() => MoveLecture(getIt()))
+    ..registerLazySingleton(() => CancelLecture(getIt()))
+    ..registerFactoryParam<TimetableCubit, String, UserRole>(
+      (userId, role) => TimetableCubit(
+        getStudentTimetable: getIt(),
+        getProfessorLectures: getIt(),
+        moveLecture: getIt(),
+        cancelLecture: getIt(),
+        userId: userId,
+        role: role,
+      ),
     )
     ..registerFactory(() => LectureDetailsCubit(getIt()))
     ..registerLazySingleton<LectureDataSource>(

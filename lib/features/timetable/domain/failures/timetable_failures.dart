@@ -30,6 +30,20 @@ class LectureEndsBeforeStartFailure extends InvalidLectureFailure {
   ]);
 }
 
+/// A lecture that has already been cancelled cannot be changed again.
+class LectureAlreadyCancelledFailure extends InvalidLectureFailure {
+  const LectureAlreadyCancelledFailure([
+    super.message = 'This lecture is already cancelled.',
+  ]);
+}
+
+/// The requested move would not change the lecture.
+class LectureUnchangedFailure extends InvalidLectureFailure {
+  const LectureUnchangedFailure([
+    super.message = 'Change the room, date, or time to continue.',
+  ]);
+}
+
 /// The professor does not teach the course of the lecture. Firestore refuses
 /// the write (see the `lectures` rules in firestore.rules).
 class NotCourseProfessorFailure extends AppFailure {

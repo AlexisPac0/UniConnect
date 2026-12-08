@@ -231,6 +231,7 @@ void main() {
   group('createAppRouter', () {
     late MockHomeCubit cubit;
     String? timetableStudentId;
+    UserRole? timetableRole;
     late MockLectureDetailsCubit lectureDetailsCubit;
 
     setUpAll(() => registerFallbackValue(UserRole.student));
@@ -267,8 +268,12 @@ void main() {
         ),
       );
       when(timetableCubit.load).thenAnswer((_) async {});
-      getIt.registerFactoryParam<TimetableCubit, String, void>((studentId, _) {
-        timetableStudentId = studentId;
+      getIt.registerFactoryParam<TimetableCubit, String, UserRole>((
+        userId,
+        role,
+      ) {
+        timetableStudentId = userId;
+        timetableRole = role;
         return timetableCubit;
       });
 
@@ -394,7 +399,6 @@ void main() {
 
     // Each placeholder is opened with a role allowed to see it.
     final placeholders = {
-      AppRoutes.timetable: ('Timetable', UserRole.professor),
       AppRoutes.attendanceSession: ('Attendance session', UserRole.professor),
       AppRoutes.qrScan: ('Scan QR code', UserRole.student),
       AppRoutes.attendanceDashboard: (
@@ -443,21 +447,32 @@ void main() {
       expect(find.byType(TimetablePage), findsOneWidget);
       expect(find.byType(PlaceholderPage), findsNothing);
       expect(timetableStudentId, 'user-1');
+      expect(timetableRole, UserRole.student);
     });
 
-    for (final role in [UserRole.professor, UserRole.admin]) {
-      testWidgets('a ${role.name} still sees the timetable placeholder', (
-        tester,
-      ) async {
-        final router = await pumpRouter(tester, signedInAs(role));
+    testWidgets('a professor opens their own timetable', (tester) async {
+      final router = await pumpRouter(tester, signedInAs(UserRole.professor));
 
-        router.go(AppRoutes.timetable);
-        await tester.pumpAndSettle();
+      router.go(AppRoutes.timetable);
+      await tester.pumpAndSettle();
 
-        expect(find.byType(TimetablePage), findsNothing);
-        expect(find.widgetWithText(AppBar, 'Timetable'), findsOneWidget);
-      });
-    }
+      expect(currentPath(router), AppRoutes.timetable);
+      expect(find.byType(TimetablePage), findsOneWidget);
+      expect(timetableStudentId, 'user-1');
+      expect(timetableRole, UserRole.professor);
+    });
+
+    testWidgets('an admin still sees the timetable placeholder', (
+      tester,
+    ) async {
+      final router = await pumpRouter(tester, signedInAs(UserRole.admin));
+
+      router.go(AppRoutes.timetable);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TimetablePage), findsNothing);
+      expect(find.widgetWithText(AppBar, 'Timetable'), findsOneWidget);
+    });
 
     for (final role in UserRole.values) {
       testWidgets('a ${role.name} opens the details of a lecture', (

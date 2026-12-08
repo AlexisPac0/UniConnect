@@ -5,17 +5,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
+import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/cancel_lecture.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_professor_lectures.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/move_lecture.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
 
 import '../../fixtures.dart';
 
 class MockGetStudentTimetable extends Mock implements GetStudentTimetable {}
 
+class MockGetProfessorLectures extends Mock implements GetProfessorLectures {}
+
+class MockMoveLecture extends Mock implements MoveLecture {}
+
+class MockCancelLecture extends Mock implements CancelLecture {}
+
 void main() {
   late MockGetStudentTimetable getStudentTimetable;
+  late MockGetProfessorLectures getProfessorLectures;
+  late MockMoveLecture moveLecture;
+  late MockCancelLecture cancelLecture;
 
   /// Midnight of Wednesday 2 December 2026, the day of [tNow].
   final wednesday = DateTime(2026, 12, 2);
@@ -24,18 +37,43 @@ void main() {
     registerFallbackValue(
       StudentTimetableParams(studentId: tStudentId, range: tToday),
     );
+    registerFallbackValue(
+      MoveLectureParams(
+        lecture: tMobileLecture,
+        room: 'Room 4',
+        startTime: tStart,
+        endTime: tEnd,
+      ),
+    );
+    registerFallbackValue(CancelLectureParams(lecture: tMobileLecture));
   });
 
   setUp(() {
     getStudentTimetable = MockGetStudentTimetable();
+    getProfessorLectures = MockGetProfessorLectures();
+    moveLecture = MockMoveLecture();
+    cancelLecture = MockCancelLecture();
     when(
       () => getStudentTimetable(any()),
     ).thenAnswer((_) async => const Success(<Lecture>[]));
+    when(
+      () => getProfessorLectures(any()),
+    ).thenAnswer((_) async => const Success(<Lecture>[]));
+    when(
+      () => moveLecture(any()),
+    ).thenAnswer((_) async => Success(tMobileLecture));
+    when(
+      () => cancelLecture(any()),
+    ).thenAnswer((_) async => Success(tCancelledLecture));
   });
 
   TimetableCubit buildCubit() => TimetableCubit(
     getStudentTimetable: getStudentTimetable,
-    studentId: tStudentId,
+    getProfessorLectures: getProfessorLectures,
+    moveLecture: moveLecture,
+    cancelLecture: cancelLecture,
+    userId: tStudentId,
+    role: UserRole.student,
     now: () => tNow,
   );
 
@@ -291,4 +329,72 @@ void main() {
     expect(days.last.lectures, [tCancelledLecture]);
     expect(loaded(TimetableMode.week, wednesday).days, isEmpty);
   });
+
+  blocTest<TimetableCubit, TimetableState>(
+    'loads and filters the selected range for a professor',
+    setUp: () => when(() => getProfessorLectures('prof-1')).thenAnswer(
+      (_) async =>
+          Success([tMobileLecture, tMovedLecture, tLecture, tCancelledLecture]),
+    ),
+    build: () => TimetableCubit(
+      getStudentTimetable: getStudentTimetable,
+      getProfessorLectures: getProfessorLectures,
+      moveLecture: moveLecture,
+      cancelLecture: cancelLecture,
+      userId: 'prof-1',
+      role: UserRole.professor,
+      now: () => tNow,
+    ),
+    act: (cubit) => cubit.setMode(TimetableMode.week),
+    expect: () => [
+      loading(TimetableMode.week, wednesday),
+      TimetableLoaded(
+        mode: TimetableMode.week,
+        date: wednesday,
+        today: wednesday,
+        lectures: [tMobileLecture, tMovedLecture, tLecture, tCancelledLecture],
+      ),
+    ],
+    verify: (_) {
+      verify(() => getProfessorLectures('prof-1')).called(1);
+      verifyNever(() => getStudentTimetable(any()));
+    },
+  );
+
+  blocTest<TimetableCubit, TimetableState>(
+    'moving a lecture refreshes the current period after success',
+    build: () => TimetableCubit(
+      getStudentTimetable: getStudentTimetable,
+      getProfessorLectures: getProfessorLectures,
+      moveLecture: moveLecture,
+      cancelLecture: cancelLecture,
+      userId: 'prof-1',
+      role: UserRole.professor,
+      now: () => tNow,
+    ),
+    seed: () => loaded(TimetableMode.day, wednesday),
+    act: (cubit) async => expect(
+      await cubit.move(
+        lecture: tMobileLecture,
+        room: 'Room 4',
+        startTime: tStart,
+        endTime: tEnd,
+      ),
+      isTrue,
+    ),
+    expect: () => [
+      TimetableLoaded(
+        mode: TimetableMode.day,
+        date: wednesday,
+        today: wednesday,
+        lectures: const [],
+        updatingLectureId: tMobileLecture.id,
+      ),
+      loaded(TimetableMode.day, wednesday),
+    ],
+    verify: (_) {
+      verify(() => moveLecture(any())).called(1);
+      verify(() => getProfessorLectures('prof-1')).called(1);
+    },
+  );
 }

@@ -57,7 +57,8 @@ GoRouter createAppRouter(AppSession session) {
         builder: (context, _) => switch (session.state) {
           SessionSignedIn(role: UserRole.student, :final userId) =>
             TimetablePage(studentId: userId),
-          // The professor and admin timetables are not built yet.
+          SessionSignedIn(role: UserRole.professor, :final userId) =>
+            TimetablePage.forUser(userId: userId, role: UserRole.professor),
           _ => PlaceholderPage(title: context.l10n.timetableTitle),
         },
       ),

@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
+import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
@@ -38,6 +39,8 @@ void main() {
     when(() => cubit.goToToday()).thenAnswer((_) async {});
   });
 
+  tearDown(() => getIt.reset());
+
   TimetableLoaded loaded(
     TimetableMode mode,
     List<Lecture> lectures, {
@@ -56,6 +59,7 @@ void main() {
     TimetableState state, {
     bool use24HourFormat = false,
     Locale locale = const Locale('en'),
+    UserRole role = UserRole.student,
   }) async {
     when(() => cubit.state).thenReturn(state);
     await tester.pumpWidget(
@@ -72,7 +76,7 @@ void main() {
         ),
         home: BlocProvider<TimetableCubit>.value(
           value: cubit,
-          child: const TimetableView(),
+          child: TimetableView(role: role),
         ),
       ),
     );
@@ -343,11 +347,15 @@ void main() {
     tester,
   ) async {
     String? studentId;
-    getIt.registerFactoryParam<TimetableCubit, String, void>((id, _) {
+    UserRole? role;
+    getIt.registerFactoryParam<TimetableCubit, String, UserRole>((
+      id,
+      userRole,
+    ) {
       studentId = id;
+      role = userRole;
       return cubit;
     });
-    addTearDown(getIt.reset);
     when(() => cubit.state).thenReturn(loaded(TimetableMode.day, []));
 
     await tester.pumpWidget(
@@ -359,7 +367,95 @@ void main() {
     );
 
     expect(studentId, tStudentId);
+    expect(role, UserRole.student);
     verify(() => cubit.load()).called(1);
     expect(find.byType(TimetableView), findsOneWidget);
+  });
+
+  testWidgets('students see moved and cancelled lecture notices', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      loaded(TimetableMode.week, [tMovedLecture, tCancelledLecture]),
+    );
+
+    expect(find.text('This lecture was moved'), findsOneWidget);
+    expect(find.text('This lecture is cancelled'), findsOneWidget);
+    expect(find.text('The professor is at a conference.'), findsOneWidget);
+    expect(find.textContaining('Room A1'), findsOneWidget);
+    expect(find.text('Move / edit'), findsNothing);
+    expect(find.text('Cancel lecture'), findsNothing);
+  });
+
+  testWidgets('professors can act on lectures that are not cancelled', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      loaded(TimetableMode.week, [tLecture]),
+      role: UserRole.professor,
+    );
+
+    expect(find.text('Move / edit'), findsOneWidget);
+    expect(find.text('Cancel lecture'), findsOneWidget);
+  });
+
+  testWidgets('move dialog submits through the provided timetable cubit', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      loaded(TimetableMode.day, [tLecture]),
+      role: UserRole.professor,
+    );
+    when(
+      () => cubit.move(
+        lecture: tLecture,
+        room: 'Room 4',
+        startTime: tStart,
+        endTime: tEnd,
+      ),
+    ).thenAnswer((_) async => true);
+
+    await tester.tap(find.text('Move / edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Room 4');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => cubit.move(
+        lecture: tLecture,
+        room: 'Room 4',
+        startTime: tStart,
+        endTime: tEnd,
+      ),
+    ).called(1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cancel dialog submits its reason through the provided cubit', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      loaded(TimetableMode.day, [tLecture]),
+      role: UserRole.professor,
+    );
+    when(
+      () => cubit.cancel(lecture: tLecture, reason: 'Room unavailable'),
+    ).thenAnswer((_) async => true);
+
+    await tester.tap(find.text('Cancel lecture'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Room unavailable');
+    await tester.tap(find.text('Cancel lecture').last);
+    await tester.pumpAndSettle();
+
+    verify(
+      () => cubit.cancel(lecture: tLecture, reason: 'Room unavailable'),
+    ).called(1);
+    expect(tester.takeException(), isNull);
   });
 }
