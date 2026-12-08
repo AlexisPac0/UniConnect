@@ -34,7 +34,8 @@ lib/
     ├── domain/        # Pure Dart: entities, repository interfaces, use cases
     ├── data/          # Repository implementations, data sources, models
     └── presentation/  # Pages, widgets, cubits
-test/                  # Mirrors lib/
+packages/              # Timetable views (see "Timetable views")
+test/                  # Mirrors lib/, plus test/packages/ for packages/
 ```
 
 Features: `auth` (sign in, sign out), `profile` (user profile, session),
@@ -146,6 +147,54 @@ one of another course both read as "not found": Firestore answers
 
 The `Lecture` entity (`features/timetable/domain`) mirrors the `lectures`
 documents and is meant to be reused to schedule, move and cancel lectures.
+
+## Timetable views
+
+The timetable screen can show its lectures in several views (list, grid),
+picked with the button of its app bar. It depends only on an interface, and
+each view lives in its own package of the pub workspace (`workspace:` in the
+root `pubspec.yaml`, one shared `pubspec.lock`):
+
+```
+packages/timetable_view_core   TimetableLayout (id, icon, en/hr label, build),
+        ▲         ▲            TimetableLayoutData, TimetableEntry,
+        │         │            TimetableLayoutDelegate, TimetableLayouts
+        │         │
+timetable_list_view   timetable_grid_view      (each knows only the core)
+        ▲         ▲
+        └── lib/core/di/injection.dart ──▶ TimetableLayouts([list, grid])
+                                │
+                                ▼
+                TimetablePage / TimetableView  (knows only the core)
+```
+
+- `timetable_view_core` knows nothing of the app or Firebase. A view gets a
+  `TimetableLayoutData` (the period and its `TimetableEntry`s) and a
+  `TimetableLayoutDelegate`, through which the app gives what belongs to it:
+  the `LectureCard` with the professor actions, the error banner, the
+  translated labels, and opening a lecture.
+- The first registered view is the default one (the list).
+- `test/architecture/timetable_views_test.dart` fails if a package imports
+  the app, Firebase or another view, or if a file of `lib/` other than
+  `core/di/injection.dart` imports a view package.
+
+To add a view:
+
+1. Create `packages/timetable_<name>_view` with a `pubspec.yaml` holding
+   `resolution: workspace`, `environment: sdk: ^3.9.2` and a dependency on
+   `timetable_view_core: ^0.1.0` (plus Flutter packages if needed).
+2. Implement `TimetableLayout`: a unique `id`, an `icon`, a
+   `TimetableLayoutLabel(en: ..., hr: ...)` and `build`. Use the colours and
+   text styles of `Theme.of(context)` and `TimetableSpacing`; make its main
+   vertical scroll view `AlwaysScrollableScrollPhysics` (pull to refresh).
+3. Add the package to `workspace:` and `dependencies:` of the root
+   `pubspec.yaml`, run `flutter pub get`.
+4. Add the layout to the list of `_registerTimetableViews` in
+   `lib/core/di/injection.dart`.
+5. Add its tests to `test/packages/timetable_<name>_view/`
+   (`test/packages/helpers/fake_layout_delegate.dart` replaces the app).
+
+The screen and the other views do not change.
 
 ## Design system
 
