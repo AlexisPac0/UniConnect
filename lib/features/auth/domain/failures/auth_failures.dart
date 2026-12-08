@@ -10,6 +10,13 @@ class InvalidCredentialsFailure extends AppFailure {
   ]);
 }
 
+/// The email address is missing or badly formatted.
+class InvalidEmailFailure extends AppFailure {
+  const InvalidEmailFailure([
+    super.message = 'Please enter a valid email address.',
+  ]);
+}
+
 /// The account exists but was disabled by an administrator.
 class UserDisabledFailure extends AppFailure {
   const UserDisabledFailure([
