@@ -16,7 +16,7 @@ class SendPasswordResetEmail extends UseCase<void, String> {
   Future<Result<void>> call(String email) async {
     final trimmed = email.trim();
     if (trimmed.isEmpty) {
-      return const Failure(InvalidEmailFailure('Please enter your email.'));
+      return const Failure(MissingEmailFailure());
     }
     return _repository.sendPasswordResetEmail(trimmed);
   }

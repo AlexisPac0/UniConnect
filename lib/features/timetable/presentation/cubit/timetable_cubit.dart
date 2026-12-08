@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
@@ -93,7 +94,7 @@ class TimetableCubit extends Cubit<TimetableState> {
         mode: mode,
         date: date,
         today: today,
-        message: failure.message,
+        failure: failure,
       ),
     });
   }

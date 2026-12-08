@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 import 'package:uniconnect/features/timetable/domain/failures/timetable_failures.dart';
@@ -20,9 +21,9 @@ class LectureDetailsCubit extends Cubit<LectureDetailsState> {
     if (isClosed) return;
     emit(switch (result) {
       Success(:final value) => LectureDetailsLoaded(value),
-      Failure(failure: final LectureNotFoundFailure failure) =>
-        LectureDetailsNotFound(failure.message),
-      Failure(:final failure) => LectureDetailsError(failure.message),
+      Failure(failure: LectureNotFoundFailure()) =>
+        const LectureDetailsNotFound(),
+      Failure(:final failure) => LectureDetailsError(failure),
     });
   }
 }

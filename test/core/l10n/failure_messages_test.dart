@@ -9,6 +9,8 @@ import 'package:uniconnect/features/courses/domain/failures/course_failures.dart
 import 'package:uniconnect/features/courses/presentation/course_failure_messages.dart';
 import 'package:uniconnect/features/profile/domain/failures/profile_failures.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_failure_messages.dart';
+import 'package:uniconnect/features/timetable/domain/failures/timetable_failures.dart';
+import 'package:uniconnect/features/timetable/presentation/timetable_failure_messages.dart';
 
 class OtherFailure extends AppFailure {
   const OtherFailure() : super('Something else');
@@ -25,6 +27,7 @@ void main() {
       expect(en.failureMessage(const NetworkFailure()), en.errorNetwork);
       expect(en.failureMessage(const NotFoundFailure()), en.errorNotFound);
       expect(en.failureMessage(const PermissionFailure()), en.errorPermission);
+      expect(en.failureMessage(const SignedOutFailure()), en.errorSignedOut);
       expect(en.failureMessage(const UnexpectedFailure()), en.errorUnexpected);
     });
 
@@ -75,6 +78,29 @@ void main() {
     expect(
       en.signOutFailureMessage(const UnexpectedFailure()),
       en.authErrorSignOut,
+    );
+  });
+
+  test('password reset failures', () {
+    expect(
+      en.passwordResetFailureMessage(const MissingEmailFailure()),
+      en.authErrorMissingEmail,
+    );
+    expect(
+      hr.passwordResetFailureMessage(const InvalidEmailFailure()),
+      hr.authErrorInvalidEmail,
+    );
+    expect(
+      en.passwordResetFailureMessage(const TooManyAttemptsFailure()),
+      en.authErrorTooManyAttempts,
+    );
+    expect(
+      en.passwordResetFailureMessage(const NetworkFailure()),
+      en.errorNetwork,
+    );
+    expect(
+      en.passwordResetFailureMessage(const UnexpectedFailure()),
+      en.authErrorPasswordReset,
     );
   });
 
@@ -136,6 +162,82 @@ void main() {
       expect(
         en.courseFailureMessage(failure, CourseAction.delete),
         en.coursesErrorDelete,
+      );
+      expect(
+        en.courseFailureMessage(failure, CourseAction.loadTeachers),
+        en.courseTeachersErrorLoad,
+      );
+      expect(
+        en.courseFailureMessage(failure, CourseAction.updateTeachers),
+        en.courseTeachersErrorUpdate,
+      );
+      expect(
+        en.courseFailureMessage(failure, CourseAction.loadStudents),
+        en.courseStudentsErrorLoad,
+      );
+      expect(
+        en.courseFailureMessage(failure, CourseAction.updateStudents),
+        en.courseStudentsErrorUpdate,
+      );
+    });
+  });
+
+  group('timetable failures', () {
+    test('timetable-specific types', () {
+      expect(
+        en.timetableFailureMessage(
+          const LectureNotFoundFailure(),
+          TimetableAction.loadLecture,
+        ),
+        en.lectureErrorNotFound,
+      );
+      expect(
+        en.timetableFailureMessage(
+          const MissingRoomFailure(),
+          TimetableAction.schedule,
+        ),
+        en.scheduleLectureRoomRequired,
+      );
+      expect(
+        hr.timetableFailureMessage(
+          const LectureEndsBeforeStartFailure(),
+          TimetableAction.schedule,
+        ),
+        hr.scheduleLectureErrorEndBeforeStart,
+      );
+      expect(
+        en.timetableFailureMessage(
+          const NotCourseProfessorFailure(),
+          TimetableAction.schedule,
+        ),
+        en.scheduleLectureErrorNotProfessor,
+      );
+      expect(
+        en.timetableFailureMessage(
+          const SignedOutFailure(),
+          TimetableAction.loadCourses,
+        ),
+        en.errorSignedOut,
+      );
+    });
+
+    test('an unexpected failure says which action failed', () {
+      const failure = UnexpectedFailure();
+      expect(
+        en.timetableFailureMessage(failure, TimetableAction.loadTimetable),
+        en.timetableErrorLoad,
+      );
+      expect(
+        en.timetableFailureMessage(failure, TimetableAction.loadLecture),
+        en.lectureErrorLoad,
+      );
+      expect(
+        en.timetableFailureMessage(failure, TimetableAction.loadCourses),
+        en.scheduleLectureErrorLoadCourses,
+      );
+      expect(
+        en.timetableFailureMessage(failure, TimetableAction.schedule),
+        en.scheduleLectureErrorSchedule,
       );
     });
   });

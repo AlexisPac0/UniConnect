@@ -31,6 +31,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonPageNotFound => 'Page not found';
 
   @override
+  String get commonDone => 'Done';
+
+  @override
   String get errorTitle => 'Something went wrong';
 
   @override
@@ -45,6 +48,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnexpected => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorSignedOut => 'Please sign in again.';
 
   @override
   String get loginSubtitle => 'Sign in to continue';
@@ -63,6 +69,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubmit => 'Sign in';
+
+  @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get passwordResetTitle => 'Reset your password';
+
+  @override
+  String get passwordResetMessage =>
+      'Enter your email and we will send you a link to choose a new password.';
+
+  @override
+  String get passwordResetSend => 'Send link';
+
+  @override
+  String get passwordResetSentTitle => 'Check your inbox';
+
+  @override
+  String passwordResetSentMessage(String email) {
+    return 'If an account exists for $email, you will receive an email with a link to reset your password.';
+  }
+
+  @override
+  String get passwordResetBackToSignIn => 'Back to sign in';
 
   @override
   String get authErrorInvalidCredentials => 'Incorrect email or password.';
@@ -84,6 +114,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorSignOut => 'Could not log you out. Please try again.';
+
+  @override
+  String get authErrorMissingEmail => 'Please enter your email.';
+
+  @override
+  String get authErrorInvalidEmail => 'Please enter a valid email address.';
+
+  @override
+  String get authErrorPasswordReset =>
+      'Could not send the reset email. Please try again.';
 
   @override
   String get logoutAction => 'Log out';
@@ -154,6 +194,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'See your upcoming lectures and update sessions.';
 
   @override
+  String get homeItemProfessorScheduleLectureTitle => 'Schedule a lecture';
+
+  @override
+  String get homeItemProfessorScheduleLectureDescription =>
+      'Add a lecture of one of your courses to the timetable.';
+
+  @override
   String get homeItemProfessorSessionTitle => 'Start an attendance session';
 
   @override
@@ -192,9 +239,164 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timetableTitle => 'Timetable';
 
   @override
-  String lectureTitle(String lectureId) {
-    return 'Lecture $lectureId';
+  String get timetableToday => 'Today';
+
+  @override
+  String timetableTodayLabel(String date) {
+    return 'Today · $date';
   }
+
+  @override
+  String get timetableDay => 'Day';
+
+  @override
+  String get timetableWeek => 'Week';
+
+  @override
+  String get timetablePreviousDay => 'Previous day';
+
+  @override
+  String get timetableNextDay => 'Next day';
+
+  @override
+  String get timetablePreviousWeek => 'Previous week';
+
+  @override
+  String get timetableNextWeek => 'Next week';
+
+  @override
+  String get timetableEmptyDay => 'No lectures this day';
+
+  @override
+  String get timetableEmptyWeek => 'No lectures this week';
+
+  @override
+  String get timetableEmptyMessage =>
+      'The lectures of the courses you are enrolled in will appear here.';
+
+  @override
+  String get timetableErrorLoad =>
+      'Could not load your timetable. Please try again.';
+
+  @override
+  String get lectureStatusScheduled => 'Scheduled';
+
+  @override
+  String get lectureStatusMoved => 'Moved';
+
+  @override
+  String get lectureStatusCancelled => 'Cancelled';
+
+  @override
+  String get lectureDetailsTitle => 'Lecture';
+
+  @override
+  String get lectureNotFoundTitle => 'Lecture not found';
+
+  @override
+  String get lectureErrorNotFound =>
+      'This lecture could not be found. It may have been removed, or it is not part of your courses.';
+
+  @override
+  String get lectureErrorLoad =>
+      'Could not load this lecture. Please try again.';
+
+  @override
+  String get lectureCancelledTitle => 'This lecture is cancelled';
+
+  @override
+  String get lectureCancelledNoReason => 'No reason was given.';
+
+  @override
+  String get lectureMovedTitle => 'This lecture was moved';
+
+  @override
+  String lectureMovedPrevious(String date) {
+    return 'Previously: $date';
+  }
+
+  @override
+  String lectureMovedPreviousTimeAndRoom(String time, String room) {
+    return '$time · $room';
+  }
+
+  @override
+  String get lectureMovedUnknown => 'Its previous time and room are not known.';
+
+  @override
+  String get lectureDateLabel => 'Date';
+
+  @override
+  String get lectureTimeLabel => 'Time';
+
+  @override
+  String get lectureRoomLabel => 'Room';
+
+  @override
+  String get lectureProfessorLabel => 'Professor';
+
+  @override
+  String get scheduleLectureTitle => 'Schedule a lecture';
+
+  @override
+  String get scheduleLectureNoCoursesTitle => 'No course to schedule';
+
+  @override
+  String get scheduleLectureNoCoursesMessage =>
+      'You do not teach any course yet. Ask an administrator to add you as a professor of a course.';
+
+  @override
+  String get scheduleLectureCourseLabel => 'Course';
+
+  @override
+  String get scheduleLectureCourseRequired => 'Please choose a course.';
+
+  @override
+  String get scheduleLectureTitleLabel => 'Title (optional)';
+
+  @override
+  String get scheduleLectureTitleHint => 'e.g. Introduction to Flutter';
+
+  @override
+  String get scheduleLectureRoomHint => 'e.g. Amphi Turing';
+
+  @override
+  String get scheduleLectureRoomRequired => 'Please enter a room.';
+
+  @override
+  String get scheduleLectureStartsAt => 'Starts at';
+
+  @override
+  String get scheduleLectureEndsAt => 'Ends at';
+
+  @override
+  String get scheduleLectureSubmit => 'Schedule lecture';
+
+  @override
+  String get scheduleLectureSuccessTitle => 'Lecture scheduled';
+
+  @override
+  String get scheduleLectureSuccessMessage =>
+      'Students enrolled in this course will see it in their timetable.';
+
+  @override
+  String get scheduleLectureAnother => 'Schedule another lecture';
+
+  @override
+  String get scheduleLectureErrorEndBeforeStart =>
+      'The lecture must end after it starts.';
+
+  @override
+  String get scheduleLectureErrorNotProfessor =>
+      'You can only schedule lectures for the courses you teach.';
+
+  @override
+  String get scheduleLectureErrorLoadCourses =>
+      'Could not load your courses. Please try again.';
+
+  @override
+  String get scheduleLectureErrorSchedule =>
+      'Could not schedule the lecture. Please try again.';
 
   @override
   String get attendanceSessionTitle => 'Attendance session';
@@ -233,6 +435,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String coursesDeleteTooltip(String code) {
     return 'Delete $code';
+  }
+
+  @override
+  String coursesManageTeachersTooltip(String code) {
+    return 'Manage teachers for $code';
+  }
+
+  @override
+  String coursesManageStudentsTooltip(String code) {
+    return 'Manage students for $code';
   }
 
   @override
@@ -281,6 +493,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coursesErrorCodeTaken => 'A course with this code already exists.';
+
+  @override
+  String courseTeachersTitle(String code) {
+    return 'Teachers · $code';
+  }
+
+  @override
+  String get courseTeachersSearch => 'Search teachers by name or email';
+
+  @override
+  String get courseTeachersEmptyTitle => 'No teachers found';
+
+  @override
+  String get courseTeachersEmptyMessage =>
+      'There are no professor accounts to assign.';
+
+  @override
+  String get courseTeachersErrorLoad =>
+      'Could not load the professors. Please try again.';
+
+  @override
+  String get courseTeachersErrorUpdate =>
+      'Could not update the teachers of the course. Please try again.';
+
+  @override
+  String courseStudentsTitle(String code) {
+    return 'Students · $code';
+  }
+
+  @override
+  String get courseStudentsSearch => 'Search students by name or email';
+
+  @override
+  String get courseStudentsEmptyTitle => 'No students found';
+
+  @override
+  String get courseStudentsEmptyMessage =>
+      'There are no student accounts to enrol.';
+
+  @override
+  String get courseStudentsErrorLoad =>
+      'Could not load the students. Please try again.';
+
+  @override
+  String get courseStudentsErrorUpdate =>
+      'Could not update the enrolments of the course. Please try again.';
+
+  @override
+  String get courseMembersNoMatchTitle => 'No matches';
+
+  @override
+  String get courseMembersNoMatchMessage => 'Try a different name or email.';
 
   @override
   String get courseFormNewTitle => 'New course';

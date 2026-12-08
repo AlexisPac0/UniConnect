@@ -130,10 +130,7 @@ void main() {
     seed: () =>
         const CourseStudentsLoaded(students: [student], enrolledStudentIds: {}),
     act: (cubit) async {
-      expect(
-        await cubit.setAssigned(student, true),
-        const PermissionFailure().message,
-      );
+      expect(await cubit.setAssigned(student, true), const PermissionFailure());
     },
     expect: () => [
       const CourseStudentsLoaded(
@@ -144,7 +141,7 @@ void main() {
       const CourseStudentsLoaded(
         students: [student],
         enrolledStudentIds: {},
-        errorMessage: 'You are not allowed to perform this action.',
+        failure: PermissionFailure(),
       ),
     ],
   );

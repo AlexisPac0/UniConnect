@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/features/auth/domain/usecases/send_password_reset_email.dart';
 
@@ -22,7 +23,7 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
     if (isClosed) return;
     emit(switch (result) {
       Success() => PasswordResetSent(email.trim()),
-      Failure(:final failure) => PasswordResetFailure(failure.message),
+      Failure(:final failure) => PasswordResetFailure(failure),
     });
   }
 }

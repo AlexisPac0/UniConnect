@@ -15,6 +15,16 @@ extension AuthFailureMessages on AppLocalizations {
     };
   }
 
+  String passwordResetFailureMessage(AppFailure failure) {
+    return switch (failure) {
+      // Before its parent type, InvalidEmailFailure.
+      MissingEmailFailure() => authErrorMissingEmail,
+      InvalidEmailFailure() => authErrorInvalidEmail,
+      TooManyAttemptsFailure() => authErrorTooManyAttempts,
+      _ => failureMessage(failure, unexpected: authErrorPasswordReset),
+    };
+  }
+
   String signOutFailureMessage(AppFailure failure) {
     return failureMessage(failure, unexpected: authErrorSignOut);
   }

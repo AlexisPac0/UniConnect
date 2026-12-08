@@ -82,7 +82,7 @@ void main() {
     );
 
     blocTest<ScheduleLectureCubit, ScheduleLectureState>(
-      'emits a load failure with the failure message',
+      'emits a load failure with the failure',
       setUp: () => when(
         () => getTaughtCourses('prof-1'),
       ).thenAnswer((_) async => const Failure(NetworkFailure())),
@@ -90,7 +90,7 @@ void main() {
       act: (cubit) => cubit.load(),
       expect: () => [
         const ScheduleLectureLoading(),
-        ScheduleLectureLoadFailure(const NetworkFailure().message),
+        const ScheduleLectureLoadFailure(NetworkFailure()),
       ],
     );
 
@@ -99,7 +99,7 @@ void main() {
       setUp: () => session = AppSession(const SessionSignedOut()),
       build: buildCubit,
       act: (cubit) => cubit.load(),
-      expect: () => const [ScheduleLectureLoadFailure('Please sign in again.')],
+      expect: () => const [ScheduleLectureLoadFailure(SignedOutFailure())],
       verify: (_) => verifyNever(() => getTaughtCourses(any())),
     );
   });
@@ -123,7 +123,7 @@ void main() {
     );
 
     blocTest<ScheduleLectureCubit, ScheduleLectureState>(
-      'shows the failure message on the form',
+      'shows the failure on the form',
       setUp: () => when(
         () => scheduleLecture(tParams),
       ).thenAnswer((_) async => const Failure(NotCourseProfessorFailure())),
@@ -132,9 +132,9 @@ void main() {
       act: submit,
       expect: () => [
         const ScheduleLectureReady(courses: [tCourse], isSubmitting: true),
-        ScheduleLectureReady(
-          courses: const [tCourse],
-          errorMessage: const NotCourseProfessorFailure().message,
+        const ScheduleLectureReady(
+          courses: [tCourse],
+          failure: NotCourseProfessorFailure(),
         ),
       ],
     );
@@ -145,7 +145,7 @@ void main() {
         () => scheduleLecture(tParams),
       ).thenAnswer((_) async => Success(tLecture)),
       build: buildCubit,
-      seed: () => ready.withError('Please enter a room.'),
+      seed: () => ready.withError(const MissingRoomFailure()),
       act: submit,
       expect: () => [
         const ScheduleLectureReady(courses: [tCourse], isSubmitting: true),
@@ -175,6 +175,8 @@ void main() {
     seed: () =>
         ScheduleLectureSuccess(lecture: tLecture, courses: const [tCourse]),
     act: (cubit) => cubit.scheduleAnother(),
-    expect: () => const [ScheduleLectureReady(courses: [tCourse])],
+    expect: () => const [
+      ScheduleLectureReady(courses: [tCourse]),
+    ],
   );
 }

@@ -24,6 +24,7 @@ extension FailureMessages on AppLocalizations {
       NetworkFailure() => errorNetwork,
       NotFoundFailure() => errorNotFound,
       PermissionFailure() => errorPermission,
+      SignedOutFailure() => errorSignedOut,
       _ => unexpected ?? errorUnexpected,
     };
   }

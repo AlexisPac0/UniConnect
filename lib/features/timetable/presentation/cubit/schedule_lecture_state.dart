@@ -12,36 +12,38 @@ final class ScheduleLectureLoading extends ScheduleLectureState {
   const ScheduleLectureLoading();
 }
 
-/// The courses could not be loaded.
+/// The courses could not be loaded because of [failure]; the screen
+/// translates it.
 final class ScheduleLectureLoadFailure extends ScheduleLectureState {
-  const ScheduleLectureLoadFailure(this.message);
+  const ScheduleLectureLoadFailure(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
-/// The form is shown. [errorMessage] explains why the last attempt failed.
+/// The form is shown. [failure] explains why the last attempt failed; the
+/// screen translates it.
 final class ScheduleLectureReady extends ScheduleLectureState {
   const ScheduleLectureReady({
     required this.courses,
     this.isSubmitting = false,
-    this.errorMessage,
+    this.failure,
   });
 
   /// Courses taught by the professor. Empty when they teach none yet.
   final List<TaughtCourse> courses;
 
   final bool isSubmitting;
-  final String? errorMessage;
+  final AppFailure? failure;
 
-  ScheduleLectureReady withError(String message) {
-    return ScheduleLectureReady(courses: courses, errorMessage: message);
+  ScheduleLectureReady withError(AppFailure failure) {
+    return ScheduleLectureReady(courses: courses, failure: failure);
   }
 
   @override
-  List<Object?> get props => [courses, isSubmitting, errorMessage];
+  List<Object?> get props => [courses, isSubmitting, failure];
 }
 
 /// The [lecture] has been scheduled.

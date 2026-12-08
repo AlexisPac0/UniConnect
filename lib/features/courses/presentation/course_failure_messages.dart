@@ -4,7 +4,16 @@ import 'package:uniconnect/features/courses/domain/failures/course_failures.dart
 
 /// What the administrator was doing when a course action failed; it picks
 /// the message of an unexpected error.
-enum CourseAction { load, create, save, delete }
+enum CourseAction {
+  load,
+  create,
+  save,
+  delete,
+  loadTeachers,
+  updateTeachers,
+  loadStudents,
+  updateStudents,
+}
 
 /// Localized messages of the failures of the courses feature.
 extension CourseFailureMessages on AppLocalizations {
@@ -20,6 +29,10 @@ extension CourseFailureMessages on AppLocalizations {
           CourseAction.create => coursesErrorCreate,
           CourseAction.save => coursesErrorSave,
           CourseAction.delete => coursesErrorDelete,
+          CourseAction.loadTeachers => courseTeachersErrorLoad,
+          CourseAction.updateTeachers => courseTeachersErrorUpdate,
+          CourseAction.loadStudents => courseStudentsErrorLoad,
+          CourseAction.updateStudents => courseStudentsErrorUpdate,
         },
       ),
     };

@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Page not found'**
   String get commonPageNotFound;
 
+  /// Button closing a dialog or a finished flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
   /// Title above an error message, with a retry button.
   ///
   /// In en, this message translates to:
@@ -169,6 +175,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get errorUnexpected;
+
+  /// Error when the session ended before an action.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again.'**
+  String get errorSignedOut;
 
   /// Subtitle of the login screen, below the app name.
   ///
@@ -206,6 +218,48 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get loginSubmit;
 
+  /// Login link opening the password reset dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get loginForgotPassword;
+
+  /// Title of the password reset dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get passwordResetTitle;
+
+  /// Explanation in the password reset dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we will send you a link to choose a new password.'**
+  String get passwordResetMessage;
+
+  /// Button sending the password reset email.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get passwordResetSend;
+
+  /// Title once the password reset email is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox'**
+  String get passwordResetSentTitle;
+
+  /// Message once the password reset email is sent; does not reveal whether the account exists.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for {email}, you will receive an email with a link to reset your password.'**
+  String passwordResetSentMessage(String email);
+
+  /// Button closing the password reset dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get passwordResetBackToSignIn;
+
   /// Sign-in failed: wrong email or password (deliberately does not say which).
   ///
   /// In en, this message translates to:
@@ -241,6 +295,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not log you out. Please try again.'**
   String get authErrorSignOut;
+
+  /// Password reset error: the email is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email.'**
+  String get authErrorMissingEmail;
+
+  /// Password reset error: the email is badly formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get authErrorInvalidEmail;
+
+  /// Password reset error, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the reset email. Please try again.'**
+  String get authErrorPasswordReset;
 
   /// Tooltip of the log out button, and confirm button of the log out dialog.
   ///
@@ -344,6 +416,18 @@ abstract class AppLocalizations {
   /// **'See your upcoming lectures and update sessions.'**
   String get homeItemProfessorTimetableDescription;
 
+  /// Professor home shortcut to schedule a lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a lecture'**
+  String get homeItemProfessorScheduleLectureTitle;
+
+  /// Description of the schedule lecture shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a lecture of one of your courses to the timetable.'**
+  String get homeItemProfessorScheduleLectureDescription;
+
   /// Professor home shortcut to open an attendance session.
   ///
   /// In en, this message translates to:
@@ -410,11 +494,293 @@ abstract class AppLocalizations {
   /// **'Timetable'**
   String get timetableTitle;
 
-  /// Title of the screen of one lecture.
+  /// Timetable button going back to today.
   ///
   /// In en, this message translates to:
-  /// **'Lecture {lectureId}'**
-  String lectureTitle(String lectureId);
+  /// **'Today'**
+  String get timetableToday;
+
+  /// Label of the current day in the timetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {date}'**
+  String timetableTodayLabel(String date);
+
+  /// Timetable view showing one day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get timetableDay;
+
+  /// Timetable view showing one week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get timetableWeek;
+
+  /// Tooltip of the timetable navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get timetablePreviousDay;
+
+  /// Tooltip of the timetable navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get timetableNextDay;
+
+  /// Tooltip of the timetable navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get timetablePreviousWeek;
+
+  /// Tooltip of the timetable navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get timetableNextWeek;
+
+  /// Empty timetable, day view.
+  ///
+  /// In en, this message translates to:
+  /// **'No lectures this day'**
+  String get timetableEmptyDay;
+
+  /// Empty timetable, week view.
+  ///
+  /// In en, this message translates to:
+  /// **'No lectures this week'**
+  String get timetableEmptyWeek;
+
+  /// Message of an empty timetable.
+  ///
+  /// In en, this message translates to:
+  /// **'The lectures of the courses you are enrolled in will appear here.'**
+  String get timetableEmptyMessage;
+
+  /// Timetable error, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your timetable. Please try again.'**
+  String get timetableErrorLoad;
+
+  /// Status badge of a lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get lectureStatusScheduled;
+
+  /// Status badge of a lecture that was moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get lectureStatusMoved;
+
+  /// Status badge of a cancelled lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get lectureStatusCancelled;
+
+  /// Title of the lecture details screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture'**
+  String get lectureDetailsTitle;
+
+  /// Title when a lecture cannot be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture not found'**
+  String get lectureNotFoundTitle;
+
+  /// Message when a lecture does not exist or is not visible to the user.
+  ///
+  /// In en, this message translates to:
+  /// **'This lecture could not be found. It may have been removed, or it is not part of your courses.'**
+  String get lectureErrorNotFound;
+
+  /// Lecture details error, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this lecture. Please try again.'**
+  String get lectureErrorLoad;
+
+  /// Notice on a cancelled lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'This lecture is cancelled'**
+  String get lectureCancelledTitle;
+
+  /// Cancelled lecture without a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason was given.'**
+  String get lectureCancelledNoReason;
+
+  /// Notice on a moved lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'This lecture was moved'**
+  String get lectureMovedTitle;
+
+  /// Former date of a moved lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously: {date}'**
+  String lectureMovedPrevious(String date);
+
+  /// Former time and room of a moved lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {room}'**
+  String lectureMovedPreviousTimeAndRoom(String time, String room);
+
+  /// Moved lecture whose former details are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Its previous time and room are not known.'**
+  String get lectureMovedUnknown;
+
+  /// Label of the date of a lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get lectureDateLabel;
+
+  /// Label of the time of a lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get lectureTimeLabel;
+
+  /// Label of the room of a lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get lectureRoomLabel;
+
+  /// Label of the professor of a lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Professor'**
+  String get lectureProfessorLabel;
+
+  /// Title of the schedule lecture screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a lecture'**
+  String get scheduleLectureTitle;
+
+  /// The professor teaches no course.
+  ///
+  /// In en, this message translates to:
+  /// **'No course to schedule'**
+  String get scheduleLectureNoCoursesTitle;
+
+  /// The professor teaches no course.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not teach any course yet. Ask an administrator to add you as a professor of a course.'**
+  String get scheduleLectureNoCoursesMessage;
+
+  /// Course field of the schedule lecture form.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get scheduleLectureCourseLabel;
+
+  /// No course chosen in the schedule lecture form.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a course.'**
+  String get scheduleLectureCourseRequired;
+
+  /// Title field of the schedule lecture form.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get scheduleLectureTitleLabel;
+
+  /// Example of a lecture title.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Introduction to Flutter'**
+  String get scheduleLectureTitleHint;
+
+  /// Example of a room.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Amphi Turing'**
+  String get scheduleLectureRoomHint;
+
+  /// No room typed in the schedule lecture form.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a room.'**
+  String get scheduleLectureRoomRequired;
+
+  /// Start time field of the schedule lecture form.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get scheduleLectureStartsAt;
+
+  /// End time field of the schedule lecture form.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends at'**
+  String get scheduleLectureEndsAt;
+
+  /// Button of the schedule lecture form.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule lecture'**
+  String get scheduleLectureSubmit;
+
+  /// Title once a lecture is scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture scheduled'**
+  String get scheduleLectureSuccessTitle;
+
+  /// Message once a lecture is scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Students enrolled in this course will see it in their timetable.'**
+  String get scheduleLectureSuccessMessage;
+
+  /// Button showing the empty form again.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule another lecture'**
+  String get scheduleLectureAnother;
+
+  /// The end time is not after the start time.
+  ///
+  /// In en, this message translates to:
+  /// **'The lecture must end after it starts.'**
+  String get scheduleLectureErrorEndBeforeStart;
+
+  /// The professor does not teach the course.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only schedule lectures for the courses you teach.'**
+  String get scheduleLectureErrorNotProfessor;
+
+  /// Schedule lecture error while loading the courses, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your courses. Please try again.'**
+  String get scheduleLectureErrorLoadCourses;
+
+  /// Schedule lecture error, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not schedule the lecture. Please try again.'**
+  String get scheduleLectureErrorSchedule;
 
   /// Title of the screen where a professor opens attendance and shows the QR code.
   ///
@@ -481,6 +847,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete {code}'**
   String coursesDeleteTooltip(String code);
+
+  /// Tooltip of the button opening the teachers of a course.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage teachers for {code}'**
+  String coursesManageTeachersTooltip(String code);
+
+  /// Tooltip of the button opening the students of a course.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage students for {code}'**
+  String coursesManageStudentsTooltip(String code);
 
   /// Title of the screen listing the professors and students of a course.
   ///
@@ -553,6 +931,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A course with this code already exists.'**
   String get coursesErrorCodeTaken;
+
+  /// Title of the dialog assigning professors to a course.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers · {code}'**
+  String courseTeachersTitle(String code);
+
+  /// Search field of the teachers dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Search teachers by name or email'**
+  String get courseTeachersSearch;
+
+  /// No professor account exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No teachers found'**
+  String get courseTeachersEmptyTitle;
+
+  /// No professor account exists.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no professor accounts to assign.'**
+  String get courseTeachersEmptyMessage;
+
+  /// Teachers dialog error while loading, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the professors. Please try again.'**
+  String get courseTeachersErrorLoad;
+
+  /// Teachers dialog error while assigning or removing, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the teachers of the course. Please try again.'**
+  String get courseTeachersErrorUpdate;
+
+  /// Title of the dialog enrolling students in a course.
+  ///
+  /// In en, this message translates to:
+  /// **'Students · {code}'**
+  String courseStudentsTitle(String code);
+
+  /// Search field of the students dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Search students by name or email'**
+  String get courseStudentsSearch;
+
+  /// No student account exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No students found'**
+  String get courseStudentsEmptyTitle;
+
+  /// No student account exists.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no student accounts to enrol.'**
+  String get courseStudentsEmptyMessage;
+
+  /// Students dialog error while loading, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the students. Please try again.'**
+  String get courseStudentsErrorLoad;
+
+  /// Students dialog error while enrolling or removing, unexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the enrolments of the course. Please try again.'**
+  String get courseStudentsErrorUpdate;
+
+  /// The search of the teachers or students dialog finds nobody.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get courseMembersNoMatchTitle;
+
+  /// The search of the teachers or students dialog finds nobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different name or email.'**
+  String get courseMembersNoMatchMessage;
 
   /// Title of the form creating a course.
   ///

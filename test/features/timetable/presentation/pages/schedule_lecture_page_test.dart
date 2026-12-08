@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
+import 'package:uniconnect/features/timetable/domain/failures/timetable_failures.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/schedule_lecture_cubit.dart';
 import 'package:uniconnect/features/timetable/presentation/pages/schedule_lecture_page.dart';
 import 'package:uniconnect/l10n/app_localizations.dart';
@@ -67,10 +69,13 @@ void main() {
   testWidgets('shows the load error with a retry button', (tester) async {
     await pumpView(
       tester,
-      const ScheduleLectureLoadFailure('Could not load your courses.'),
+      const ScheduleLectureLoadFailure(UnexpectedFailure()),
     );
 
-    expect(find.text('Could not load your courses.'), findsOneWidget);
+    expect(
+      find.text('Could not load your courses. Please try again.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Retry'));
 
@@ -146,7 +151,7 @@ void main() {
       tester,
       const ScheduleLectureReady(
         courses: [tCourse],
-        errorMessage: 'The lecture must end after it starts.',
+        failure: LectureEndsBeforeStartFailure(),
       ),
     );
 

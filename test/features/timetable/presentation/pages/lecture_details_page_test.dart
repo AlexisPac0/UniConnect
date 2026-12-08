@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
@@ -48,15 +49,21 @@ void main() {
   testWidgets('says when the lecture is not found, without retry', (
     tester,
   ) async {
-    await pumpView(tester, const LectureDetailsNotFound('Gone.'));
+    await pumpView(tester, const LectureDetailsNotFound());
 
     expect(find.text('Lecture not found'), findsOneWidget);
-    expect(find.text('Gone.'), findsOneWidget);
+    expect(
+      find.text(
+        'This lecture could not be found. It may have been removed, or it is '
+        'not part of your courses.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Retry'), findsNothing);
   });
 
   testWidgets('an error can be retried', (tester) async {
-    await pumpView(tester, const LectureDetailsError('Offline'));
+    await pumpView(tester, const LectureDetailsError(NetworkFailure()));
 
     expect(find.byType(ErrorState), findsOneWidget);
     await tester.tap(find.text('Retry'));

@@ -273,9 +273,7 @@ void main() {
       });
 
       final lectureCubit = MockLectureDetailsCubit();
-      when(
-        () => lectureCubit.state,
-      ).thenReturn(const LectureDetailsNotFound('Not found'));
+      when(() => lectureCubit.state).thenReturn(const LectureDetailsNotFound());
       when(() => lectureCubit.load(any())).thenAnswer((_) async {});
       getIt.registerFactory<LectureDetailsCubit>(() => lectureCubit);
       lectureDetailsCubit = lectureCubit;

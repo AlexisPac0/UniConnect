@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 
-/// Dates and times of the timetable, in the format of the device locale
-/// ([MaterialLocalizations]) and its 12/24-hour setting.
+/// Dates and times of the timetable, in the format of the app language
+/// ([MaterialLocalizations]) and the 12/24-hour setting of the device.
 extension LectureFormatting on BuildContext {
   MaterialLocalizations get _localizations => MaterialLocalizations.of(this);
 
@@ -13,7 +14,9 @@ extension LectureFormatting on BuildContext {
   /// `Wed, Dec 2`, prefixed with `Today · ` when [date] is [today].
   String dayLabel(DateTime date, {required DateTime today}) {
     final label = _localizations.formatMediumDate(date);
-    return DateUtils.isSameDay(date, today) ? 'Today · $label' : label;
+    return DateUtils.isSameDay(date, today)
+        ? l10n.timetableTodayLabel(label)
+        : label;
   }
 
   /// `Wednesday, December 2, 2026`.

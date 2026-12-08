@@ -24,6 +24,11 @@ class InvalidEmailFailure extends AppFailure {
   ]);
 }
 
+/// The email address was left empty, so the backend was not called.
+class MissingEmailFailure extends InvalidEmailFailure {
+  const MissingEmailFailure([super.message = 'Please enter your email.']);
+}
+
 /// The account exists but was disabled by an administrator.
 class UserDisabledFailure extends AppFailure {
   const UserDisabledFailure([

@@ -151,7 +151,7 @@ class _LoginViewState extends State<LoginView> {
                                     context,
                                     initialEmail: _emailController.text,
                                   ),
-                            child: const Text('Forgot password?'),
+                            child: Text(l10n.loginForgotPassword),
                           ),
                         ),
                         if (errorMessage != null) ...[

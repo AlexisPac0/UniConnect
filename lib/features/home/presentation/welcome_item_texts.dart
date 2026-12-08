@@ -23,6 +23,10 @@ extension WelcomeItemTexts on AppLocalizations {
         title: homeItemProfessorTimetableTitle,
         description: homeItemProfessorTimetableDescription,
       ),
+      'professor-schedule-lecture' => (
+        title: homeItemProfessorScheduleLectureTitle,
+        description: homeItemProfessorScheduleLectureDescription,
+      ),
       'professor-session' => (
         title: homeItemProfessorSessionTitle,
         description: homeItemProfessorSessionDescription,

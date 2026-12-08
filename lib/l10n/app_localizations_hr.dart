@@ -30,6 +30,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get commonPageNotFound => 'Stranica nije pronađena';
 
   @override
+  String get commonDone => 'Gotovo';
+
+  @override
   String get errorTitle => 'Nešto je pošlo po zlu';
 
   @override
@@ -43,6 +46,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get errorUnexpected => 'Nešto je pošlo po zlu. Pokušajte ponovno.';
+
+  @override
+  String get errorSignedOut => 'Ponovno se prijavite.';
 
   @override
   String get loginSubtitle => 'Prijavite se za nastavak';
@@ -61,6 +67,30 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get loginSubmit => 'Prijava';
+
+  @override
+  String get loginForgotPassword => 'Zaboravljena lozinka?';
+
+  @override
+  String get passwordResetTitle => 'Ponovno postavljanje lozinke';
+
+  @override
+  String get passwordResetMessage =>
+      'Unesite adresu e-pošte i poslat ćemo vam poveznicu za odabir nove lozinke.';
+
+  @override
+  String get passwordResetSend => 'Pošalji poveznicu';
+
+  @override
+  String get passwordResetSentTitle => 'Provjerite pretinac e-pošte';
+
+  @override
+  String passwordResetSentMessage(String email) {
+    return 'Ako postoji račun za $email, primit ćete e-poruku s poveznicom za ponovno postavljanje lozinke.';
+  }
+
+  @override
+  String get passwordResetBackToSignIn => 'Natrag na prijavu';
 
   @override
   String get authErrorInvalidCredentials =>
@@ -82,6 +112,16 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get authErrorSignOut => 'Odjava nije uspjela. Pokušajte ponovno.';
+
+  @override
+  String get authErrorMissingEmail => 'Unesite adresu e-pošte.';
+
+  @override
+  String get authErrorInvalidEmail => 'Unesite valjanu adresu e-pošte.';
+
+  @override
+  String get authErrorPasswordReset =>
+      'Slanje e-poruke za ponovno postavljanje lozinke nije uspjelo. Pokušajte ponovno.';
 
   @override
   String get logoutAction => 'Odjava';
@@ -152,6 +192,13 @@ class AppLocalizationsHr extends AppLocalizations {
       'Pregledajte nadolazeća predavanja i ažurirajte termine.';
 
   @override
+  String get homeItemProfessorScheduleLectureTitle => 'Zakaži predavanje';
+
+  @override
+  String get homeItemProfessorScheduleLectureDescription =>
+      'Dodajte predavanje jednog od svojih kolegija u raspored.';
+
+  @override
   String get homeItemProfessorSessionTitle => 'Pokreni evidenciju prisutnosti';
 
   @override
@@ -190,9 +237,165 @@ class AppLocalizationsHr extends AppLocalizations {
   String get timetableTitle => 'Raspored';
 
   @override
-  String lectureTitle(String lectureId) {
-    return 'Predavanje $lectureId';
+  String get timetableToday => 'Danas';
+
+  @override
+  String timetableTodayLabel(String date) {
+    return 'Danas · $date';
   }
+
+  @override
+  String get timetableDay => 'Dan';
+
+  @override
+  String get timetableWeek => 'Tjedan';
+
+  @override
+  String get timetablePreviousDay => 'Prethodni dan';
+
+  @override
+  String get timetableNextDay => 'Sljedeći dan';
+
+  @override
+  String get timetablePreviousWeek => 'Prethodni tjedan';
+
+  @override
+  String get timetableNextWeek => 'Sljedeći tjedan';
+
+  @override
+  String get timetableEmptyDay => 'Nema predavanja ovaj dan';
+
+  @override
+  String get timetableEmptyWeek => 'Nema predavanja ovaj tjedan';
+
+  @override
+  String get timetableEmptyMessage =>
+      'Ovdje će se prikazati predavanja kolegija na koje ste upisani.';
+
+  @override
+  String get timetableErrorLoad =>
+      'Učitavanje rasporeda nije uspjelo. Pokušajte ponovno.';
+
+  @override
+  String get lectureStatusScheduled => 'Zakazano';
+
+  @override
+  String get lectureStatusMoved => 'Premješteno';
+
+  @override
+  String get lectureStatusCancelled => 'Otkazano';
+
+  @override
+  String get lectureDetailsTitle => 'Predavanje';
+
+  @override
+  String get lectureNotFoundTitle => 'Predavanje nije pronađeno';
+
+  @override
+  String get lectureErrorNotFound =>
+      'Predavanje nije pronađeno. Možda je uklonjeno ili nije dio vaših kolegija.';
+
+  @override
+  String get lectureErrorLoad =>
+      'Učitavanje predavanja nije uspjelo. Pokušajte ponovno.';
+
+  @override
+  String get lectureCancelledTitle => 'Ovo je predavanje otkazano';
+
+  @override
+  String get lectureCancelledNoReason => 'Razlog nije naveden.';
+
+  @override
+  String get lectureMovedTitle => 'Ovo je predavanje premješteno';
+
+  @override
+  String lectureMovedPrevious(String date) {
+    return 'Prije: $date';
+  }
+
+  @override
+  String lectureMovedPreviousTimeAndRoom(String time, String room) {
+    return '$time · $room';
+  }
+
+  @override
+  String get lectureMovedUnknown =>
+      'Prethodno vrijeme i predavaonica nisu poznati.';
+
+  @override
+  String get lectureDateLabel => 'Datum';
+
+  @override
+  String get lectureTimeLabel => 'Vrijeme';
+
+  @override
+  String get lectureRoomLabel => 'Predavaonica';
+
+  @override
+  String get lectureProfessorLabel => 'Profesor';
+
+  @override
+  String get scheduleLectureTitle => 'Zakaži predavanje';
+
+  @override
+  String get scheduleLectureNoCoursesTitle => 'Nema kolegija za zakazivanje';
+
+  @override
+  String get scheduleLectureNoCoursesMessage =>
+      'Još ne predajete nijedan kolegij. Zamolite administratora da vas doda kao profesora na kolegij.';
+
+  @override
+  String get scheduleLectureCourseLabel => 'Kolegij';
+
+  @override
+  String get scheduleLectureCourseRequired => 'Odaberite kolegij.';
+
+  @override
+  String get scheduleLectureTitleLabel => 'Naslov (neobavezno)';
+
+  @override
+  String get scheduleLectureTitleHint => 'npr. Uvod u Flutter';
+
+  @override
+  String get scheduleLectureRoomHint => 'npr. Predavaonica A1';
+
+  @override
+  String get scheduleLectureRoomRequired => 'Unesite predavaonicu.';
+
+  @override
+  String get scheduleLectureStartsAt => 'Početak';
+
+  @override
+  String get scheduleLectureEndsAt => 'Završetak';
+
+  @override
+  String get scheduleLectureSubmit => 'Zakaži predavanje';
+
+  @override
+  String get scheduleLectureSuccessTitle => 'Predavanje je zakazano';
+
+  @override
+  String get scheduleLectureSuccessMessage =>
+      'Studenti upisani na ovaj kolegij vidjet će ga u svojem rasporedu.';
+
+  @override
+  String get scheduleLectureAnother => 'Zakaži još jedno predavanje';
+
+  @override
+  String get scheduleLectureErrorEndBeforeStart =>
+      'Predavanje mora završiti nakon početka.';
+
+  @override
+  String get scheduleLectureErrorNotProfessor =>
+      'Predavanja možete zakazati samo za kolegije koje predajete.';
+
+  @override
+  String get scheduleLectureErrorLoadCourses =>
+      'Učitavanje vaših kolegija nije uspjelo. Pokušajte ponovno.';
+
+  @override
+  String get scheduleLectureErrorSchedule =>
+      'Zakazivanje predavanja nije uspjelo. Pokušajte ponovno.';
 
   @override
   String get attendanceSessionTitle => 'Evidencija prisutnosti';
@@ -231,6 +434,16 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String coursesDeleteTooltip(String code) {
     return 'Izbriši $code';
+  }
+
+  @override
+  String coursesManageTeachersTooltip(String code) {
+    return 'Upravljaj nastavnicima kolegija $code';
+  }
+
+  @override
+  String coursesManageStudentsTooltip(String code) {
+    return 'Upravljaj studentima kolegija $code';
   }
 
   @override
@@ -280,6 +493,58 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get coursesErrorCodeTaken => 'Kolegij s tom šifrom već postoji.';
+
+  @override
+  String courseTeachersTitle(String code) {
+    return 'Nastavnici · $code';
+  }
+
+  @override
+  String get courseTeachersSearch => 'Pretraži nastavnike po imenu ili e-pošti';
+
+  @override
+  String get courseTeachersEmptyTitle => 'Nema nastavnika';
+
+  @override
+  String get courseTeachersEmptyMessage =>
+      'Nema profesorskih računa za dodjelu.';
+
+  @override
+  String get courseTeachersErrorLoad =>
+      'Učitavanje profesora nije uspjelo. Pokušajte ponovno.';
+
+  @override
+  String get courseTeachersErrorUpdate =>
+      'Ažuriranje nastavnika kolegija nije uspjelo. Pokušajte ponovno.';
+
+  @override
+  String courseStudentsTitle(String code) {
+    return 'Studenti · $code';
+  }
+
+  @override
+  String get courseStudentsSearch => 'Pretraži studente po imenu ili e-pošti';
+
+  @override
+  String get courseStudentsEmptyTitle => 'Nema studenata';
+
+  @override
+  String get courseStudentsEmptyMessage => 'Nema studentskih računa za upis.';
+
+  @override
+  String get courseStudentsErrorLoad =>
+      'Učitavanje studenata nije uspjelo. Pokušajte ponovno.';
+
+  @override
+  String get courseStudentsErrorUpdate =>
+      'Ažuriranje upisa na kolegij nije uspjelo. Pokušajte ponovno.';
+
+  @override
+  String get courseMembersNoMatchTitle => 'Nema rezultata';
+
+  @override
+  String get courseMembersNoMatchMessage =>
+      'Pokušajte s drugim imenom ili e-poštom.';
 
   @override
   String get courseFormNewTitle => 'Novi kolegij';

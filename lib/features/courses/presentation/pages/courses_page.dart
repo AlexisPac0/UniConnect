@@ -189,12 +189,12 @@ class _CourseTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Manage teachers for ${course.code}',
+              tooltip: l10n.coursesManageTeachersTooltip(course.code),
               icon: const Icon(Icons.people_outline),
               onPressed: onManageTeachers,
             ),
             IconButton(
-              tooltip: 'Manage students for ${course.code}',
+              tooltip: l10n.coursesManageStudentsTooltip(course.code),
               icon: const Icon(Icons.person_add_alt_1_outlined),
               onPressed: onManageStudents,
             ),

@@ -47,12 +47,12 @@ void main() {
     act: (cubit) => cubit.load('l9'),
     expect: () => [
       const LectureDetailsLoading(),
-      LectureDetailsNotFound(const LectureNotFoundFailure().message),
+      const LectureDetailsNotFound(),
     ],
   );
 
   blocTest<LectureDetailsCubit, LectureDetailsState>(
-    'emits the error message of other failures',
+    'emits the error of other failures',
     setUp: () => when(
       () => getLectureDetails('l1'),
     ).thenAnswer((_) async => const Failure(NetworkFailure())),
@@ -60,7 +60,7 @@ void main() {
     act: (cubit) => cubit.load('l1'),
     expect: () => [
       const LectureDetailsLoading(),
-      LectureDetailsError(const NetworkFailure().message),
+      const LectureDetailsError(NetworkFailure()),
     ],
   );
 }

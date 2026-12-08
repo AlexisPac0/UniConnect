@@ -40,6 +40,11 @@ class PermissionFailure extends AppFailure {
   ]);
 }
 
+/// The action needs a signed-in user, but the session has ended.
+class SignedOutFailure extends AppFailure {
+  const SignedOutFailure([super.message = 'Please sign in again.']);
+}
+
 /// Any error that was not anticipated.
 ///
 /// [cause] keeps the original error for logging and debugging; it is not part
