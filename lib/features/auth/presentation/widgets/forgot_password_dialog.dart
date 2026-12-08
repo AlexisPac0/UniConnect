@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
+import 'package:uniconnect/features/auth/presentation/auth_failure_messages.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/password_reset_cubit.dart';
 
 /// Opens the "Forgot password" dialog, with [initialEmail] already typed in.
@@ -49,19 +51,17 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return BlocBuilder<PasswordResetCubit, PasswordResetState>(
       builder: (context, state) {
         if (state is PasswordResetSent) {
           return AlertDialog(
             icon: const Icon(Icons.mark_email_read_outlined),
-            title: const Text('Check your inbox'),
-            content: Text(
-              'If an account exists for ${state.email}, you will receive an '
-              'email with a link to reset your password.',
-            ),
+            title: Text(l10n.passwordResetSentTitle),
+            content: Text(l10n.passwordResetSentMessage(state.email)),
             actions: [
               AppButton(
-                label: 'Back to sign in',
+                label: l10n.passwordResetBackToSignIn,
                 variant: AppButtonVariant.text,
                 onPressed: _close,
               ),
@@ -71,20 +71,18 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
 
         final isSending = state is PasswordResetSending;
         final errorMessage = switch (state) {
-          PasswordResetFailure(:final message) => message,
+          PasswordResetFailure(:final failure) =>
+            l10n.passwordResetFailureMessage(failure),
           _ => null,
         };
 
         return AlertDialog(
-          title: const Text('Reset your password'),
+          title: Text(l10n.passwordResetTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Enter your email and we will send you a link to choose a '
-                'new password.',
-              ),
+              Text(l10n.passwordResetMessage),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: _emailController,
@@ -96,7 +94,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                 autofillHints: const [AutofillHints.email],
                 onSubmitted: (_) => _send(),
                 decoration: InputDecoration(
-                  labelText: 'Email',
+                  labelText: l10n.loginEmailLabel,
                   prefixIcon: const Icon(Icons.email_outlined),
                   border: const OutlineInputBorder(),
                   errorText: errorMessage,
@@ -106,12 +104,12 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
           ),
           actions: [
             AppButton(
-              label: 'Cancel',
+              label: l10n.commonCancel,
               variant: AppButtonVariant.text,
               onPressed: isSending ? null : _close,
             ),
             AppButton(
-              label: 'Send link',
+              label: l10n.passwordResetSend,
               isLoading: isSending,
               onPressed: _send,
             ),

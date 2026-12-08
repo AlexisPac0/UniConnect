@@ -11,13 +11,15 @@ final class CourseStudentsLoading extends CourseStudentsState {
   List<Object?> get props => [];
 }
 
+/// The list could not be loaded because of [failure]; the dialog
+/// translates it.
 final class CourseStudentsError extends CourseStudentsState {
-  const CourseStudentsError(this.message);
+  const CourseStudentsError(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }
 
 final class CourseStudentsLoaded extends CourseStudentsState {
@@ -25,25 +27,28 @@ final class CourseStudentsLoaded extends CourseStudentsState {
     required this.students,
     required this.enrolledStudentIds,
     this.busyStudentIds = const {},
-    this.errorMessage,
+    this.failure,
   });
 
   final List<UserProfile> students;
   final Set<String> enrolledStudentIds;
   final Set<String> busyStudentIds;
-  final String? errorMessage;
+
+  /// Why the last change failed, until the next one; the dialog
+  /// translates it.
+  final AppFailure? failure;
 
   CourseStudentsLoaded copyWith({
     Set<String>? enrolledStudentIds,
     Set<String>? busyStudentIds,
-    String? errorMessage,
+    AppFailure? failure,
     bool clearError = false,
   }) {
     return CourseStudentsLoaded(
       students: students,
       enrolledStudentIds: enrolledStudentIds ?? this.enrolledStudentIds,
       busyStudentIds: busyStudentIds ?? this.busyStudentIds,
-      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      failure: clearError ? null : failure ?? this.failure,
     );
   }
 
@@ -52,6 +57,6 @@ final class CourseStudentsLoaded extends CourseStudentsState {
     students,
     enrolledStudentIds,
     busyStudentIds,
-    errorMessage,
+    failure,
   ];
 }

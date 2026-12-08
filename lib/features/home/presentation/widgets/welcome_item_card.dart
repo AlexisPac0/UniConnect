@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/widgets/app_card.dart';
 import 'package:uniconnect/features/home/domain/entities/welcome_item.dart';
+import 'package:uniconnect/features/home/presentation/welcome_item_texts.dart';
 
 class WelcomeItemCard extends StatelessWidget {
   const WelcomeItemCard({super.key, required this.item, this.onTap});
@@ -10,14 +12,15 @@ class WelcomeItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = context.l10n.welcomeItemTexts(item);
     return AppCard(
       onTap: onTap,
       // The ListTile brings its own padding.
       padding: EdgeInsets.zero,
       child: ListTile(
         leading: Icon(_iconFor(item.action)),
-        title: Text(item.title),
-        subtitle: Text(item.description),
+        title: Text(texts.title),
+        subtitle: Text(texts.description),
         trailing: onTap == null ? null : const Icon(Icons.chevron_right),
       ),
     );

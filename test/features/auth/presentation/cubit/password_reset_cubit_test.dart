@@ -36,7 +36,7 @@ void main() {
   );
 
   blocTest<PasswordResetCubit, PasswordResetState>(
-    'emits [Sending, Failure] with the failure message',
+    'emits [Sending, Failure] with the failure',
     setUp: () => when(
       () => sendPasswordResetEmail('not-an-email'),
     ).thenAnswer((_) async => const Failure(InvalidEmailFailure())),
@@ -44,7 +44,7 @@ void main() {
     act: (cubit) => cubit.send('not-an-email'),
     expect: () => [
       const PasswordResetSending(),
-      PasswordResetFailure(const InvalidEmailFailure().message),
+      const PasswordResetFailure(InvalidEmailFailure()),
     ],
   );
 
@@ -54,11 +54,11 @@ void main() {
       () => sendPasswordResetEmail('student@foi.hr'),
     ).thenAnswer((_) async => const Failure(NetworkFailure())),
     build: () => PasswordResetCubit(sendPasswordResetEmail),
-    seed: () => const PasswordResetFailure('Please enter your email.'),
+    seed: () => const PasswordResetFailure(MissingEmailFailure()),
     act: (cubit) => cubit.send('student@foi.hr'),
     expect: () => [
       const PasswordResetSending(),
-      PasswordResetFailure(const NetworkFailure().message),
+      const PasswordResetFailure(NetworkFailure()),
     ],
   );
 

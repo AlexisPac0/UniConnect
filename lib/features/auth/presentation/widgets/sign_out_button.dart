@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
+import 'package:uniconnect/features/auth/presentation/auth_failure_messages.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/sign_out_cubit.dart';
 
 /// "Log out" button for an `AppBar`. Provides its [SignOutCubit] from get_it.
@@ -33,11 +35,15 @@ class SignOutButtonView extends StatelessWidget {
         if (state is! SignOutError) return;
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(state.message)));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.signOutFailureMessage(state.failure)),
+            ),
+          );
       },
       builder: (context, state) {
         return IconButton(
-          tooltip: 'Log out',
+          tooltip: context.l10n.logoutAction,
           icon: const Icon(Icons.logout),
           onPressed: state is SignOutInProgress
               ? null
@@ -49,21 +55,20 @@ class SignOutButtonView extends StatelessWidget {
 
   Future<void> _confirmAndSignOut(BuildContext context) async {
     final cubit = context.read<SignOutCubit>();
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text(
-          'You will need to sign in again to use UniConnect.',
-        ),
+        title: Text(l10n.logoutDialogTitle),
+        content: Text(l10n.logoutDialogMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Log out'),
+            child: Text(l10n.logoutAction),
           ),
         ],
       ),

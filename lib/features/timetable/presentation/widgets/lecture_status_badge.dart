@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 
@@ -46,7 +47,7 @@ class LectureStatusBadge extends StatelessWidget {
             Icon(icon, size: AppSizes.iconXs, color: foreground),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              status.label,
+              context.l10n.lectureStatusLabel(status),
               style: context.textStyles.labelMedium?.copyWith(
                 color: foreground,
               ),
@@ -58,11 +59,11 @@ class LectureStatusBadge extends StatelessWidget {
   }
 }
 
-extension LectureStatusLabel on LectureStatus {
-  /// Name displayed in the UI.
-  String get label => switch (this) {
-    LectureStatus.scheduled => 'Scheduled',
-    LectureStatus.moved => 'Moved',
-    LectureStatus.cancelled => 'Cancelled',
+extension LectureStatusLabel on AppLocalizations {
+  /// Name of [status] displayed in the UI.
+  String lectureStatusLabel(LectureStatus status) => switch (status) {
+    LectureStatus.scheduled => lectureStatusScheduled,
+    LectureStatus.moved => lectureStatusMoved,
+    LectureStatus.cancelled => lectureStatusCancelled,
   };
 }

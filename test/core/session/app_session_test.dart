@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
+import 'package:uniconnect/features/profile/domain/failures/profile_failures.dart';
 
 void main() {
   late AppSession session;
@@ -26,7 +27,7 @@ void main() {
     expect(session.state, const SessionLoading());
     expect(session.isSignedIn, isFalse);
     expect(session.role, isNull);
-    expect(session.errorMessage, isNull);
+    expect(session.error, isNull);
   });
 
   test('can start in another state', () {
@@ -52,14 +53,14 @@ void main() {
     expect(notifications, 1);
   });
 
-  test('setSignedOut keeps the optional error message', () {
-    session.setSignedOut(errorMessage: 'Profile not found');
+  test('setSignedOut keeps the optional error', () {
+    session.setSignedOut(error: const ProfileNotFoundFailure());
 
     expect(
       session.state,
-      const SessionSignedOut(errorMessage: 'Profile not found'),
+      const SessionSignedOut(error: ProfileNotFoundFailure()),
     );
-    expect(session.errorMessage, 'Profile not found');
+    expect(session.error, const ProfileNotFoundFailure());
     expect(session.role, isNull);
   });
 
@@ -86,7 +87,7 @@ void main() {
       ..setSignedOut();
     expect(notifications, 2);
 
-    session.setSignedOut(errorMessage: 'Invalid role');
+    session.setSignedOut(error: const InvalidRoleFailure());
     expect(notifications, 3);
 
     session.setSignedIn(

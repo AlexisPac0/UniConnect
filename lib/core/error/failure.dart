@@ -11,7 +11,10 @@ import 'package:equatable/equatable.dart';
 abstract class AppFailure extends Equatable {
   const AppFailure(this.message);
 
-  /// Human readable message that can be displayed to the user.
+  /// English description of the error, for logs and debugging.
+  ///
+  /// Never shown to the user: the presentation layer maps each failure type
+  /// to a translated message (see `core/l10n/failure_messages.dart`).
   final String message;
 
   @override
@@ -35,6 +38,11 @@ class PermissionFailure extends AppFailure {
   const PermissionFailure([
     super.message = 'You are not allowed to perform this action.',
   ]);
+}
+
+/// The action needs a signed-in user, but the session has ended.
+class SignedOutFailure extends AppFailure {
+  const SignedOutFailure([super.message = 'Please sign in again.']);
 }
 
 /// Any error that was not anticipated.

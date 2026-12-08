@@ -13,7 +13,7 @@ import 'package:uniconnect/features/profile/domain/usecases/get_user_profile.dar
 /// - nobody signed in: [AppSession.setSignedOut];
 /// - a user signed in: [AppSession.setLoading], then [GetUserProfile]:
 ///   - success: [AppSession.setSignedIn] with the role of the profile;
-///   - failure: [AppSession.setSignedOut] with the message of the failure,
+///   - failure: [AppSession.setSignedOut] with the failure,
 ///     then [SignOut], so that the user does not stay signed in to Firebase
 ///     without being able to use the app.
 ///
@@ -69,7 +69,7 @@ class SessionController {
       // Keeps the reason of a previous forced sign-out, if any, so that the
       // login screen can still display it: the `null` emitted after the
       // [SignOut] below must not erase it.
-      _session.setSignedOut(errorMessage: _session.errorMessage);
+      _session.setSignedOut(error: _session.error);
       return;
     }
 
@@ -85,7 +85,7 @@ class SessionController {
           displayName: profile.displayName,
         );
       case Failure(:final failure):
-        _session.setSignedOut(errorMessage: failure.message);
+        _session.setSignedOut(error: failure);
         // The session is already signed out, so a failure of SignOut is
         // ignored: it is not retried, which could loop.
         await _signOut(const NoParams());

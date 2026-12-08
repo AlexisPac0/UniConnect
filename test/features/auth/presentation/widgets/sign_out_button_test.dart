@@ -4,8 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/sign_out_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/widgets/sign_out_button.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 class MockSignOutCubit extends MockCubit<SignOutState>
     implements SignOutCubit {}
@@ -23,6 +25,8 @@ void main() {
 
   Widget appBarWith(Widget button) {
     return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(appBar: AppBar(actions: [button])),
     );
   }
@@ -100,7 +104,7 @@ void main() {
       cubit,
       Stream.fromIterable(const [
         SignOutInProgress(),
-        SignOutError('Could not log you out. Please try again.'),
+        SignOutError(UnexpectedFailure()),
       ]),
       initialState: const SignOutIdle(),
     );

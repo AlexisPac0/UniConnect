@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
@@ -29,7 +30,7 @@ class ScheduleLectureCubit extends Cubit<ScheduleLectureState> {
   Future<void> load() async {
     final session = _session.state;
     if (session is! SessionSignedIn) {
-      emit(const ScheduleLectureLoadFailure('Please sign in again.'));
+      emit(const ScheduleLectureLoadFailure(SignedOutFailure()));
       return;
     }
 
@@ -38,7 +39,7 @@ class ScheduleLectureCubit extends Cubit<ScheduleLectureState> {
     if (isClosed) return;
     emit(switch (result) {
       Success(:final value) => ScheduleLectureReady(courses: value),
-      Failure(:final failure) => ScheduleLectureLoadFailure(failure.message),
+      Failure(:final failure) => ScheduleLectureLoadFailure(failure),
     });
   }
 
@@ -55,7 +56,7 @@ class ScheduleLectureCubit extends Cubit<ScheduleLectureState> {
     final session = _session.state;
     if (current is! ScheduleLectureReady || current.isSubmitting) return;
     if (session is! SessionSignedIn) {
-      emit(current.withError('Please sign in again.'));
+      emit(current.withError(const SignedOutFailure()));
       return;
     }
 
@@ -77,7 +78,7 @@ class ScheduleLectureCubit extends Cubit<ScheduleLectureState> {
         lecture: value,
         courses: current.courses,
       ),
-      Failure(:final failure) => current.withError(failure.message),
+      Failure(:final failure) => current.withError(failure),
     });
   }
 

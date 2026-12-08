@@ -36,13 +36,13 @@ void main() {
   );
 
   blocTest<SignOutCubit, SignOutState>(
-    'emits [SignOutInProgress, SignOutError] with the failure message',
+    'emits [SignOutInProgress, SignOutError] with the failure',
     setUp: () => when(
       () => signOut(const NoParams()),
     ).thenAnswer((_) async => const Failure<void>(tFailure)),
     build: () => SignOutCubit(signOut),
     act: (cubit) => cubit.signOut(),
-    expect: () => [const SignOutInProgress(), SignOutError(tFailure.message)],
+    expect: () => const [SignOutInProgress(), SignOutError(tFailure)],
   );
 
   blocTest<SignOutCubit, SignOutState>(
@@ -51,7 +51,7 @@ void main() {
       () => signOut(const NoParams()),
     ).thenAnswer((_) async => const Success<void>(null)),
     build: () => SignOutCubit(signOut),
-    seed: () => const SignOutError('Boom'),
+    seed: () => const SignOutError(tFailure),
     act: (cubit) => cubit.signOut(),
     expect: () => const [SignOutInProgress(), SignOutIdle()],
   );

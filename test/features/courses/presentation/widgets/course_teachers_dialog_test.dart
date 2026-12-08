@@ -11,6 +11,7 @@ import 'package:uniconnect/features/courses/domain/usecases/set_course_professor
 import 'package:uniconnect/features/courses/presentation/cubit/course_teachers_cubit.dart';
 import 'package:uniconnect/features/courses/presentation/widgets/course_teachers_dialog.dart';
 import 'package:uniconnect/features/profile/domain/entities/user_profile.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 class MockGetProfessors extends Mock implements GetProfessors {}
 
@@ -73,6 +74,8 @@ void main() {
   Future<void> openDialog(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

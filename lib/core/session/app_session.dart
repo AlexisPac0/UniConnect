@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 
 /// Who is using the app, as seen by the router and the screens.
@@ -9,7 +10,7 @@ import 'package:uniconnect/core/session/user_role.dart';
 /// ```dart
 /// switch (session.state) {
 ///   case SessionLoading(): ...
-///   case SessionSignedOut(:final errorMessage): ...
+///   case SessionSignedOut(:final error): ...
 ///   case SessionSignedIn(:final role): ...
 /// }
 /// ```
@@ -28,14 +29,14 @@ final class SessionLoading extends SessionState {
 
 /// Nobody is signed in.
 final class SessionSignedOut extends SessionState {
-  const SessionSignedOut({this.errorMessage});
+  const SessionSignedOut({this.error});
 
   /// Why the user was signed out (profile not found, invalid role...), or
   /// `null` for a normal sign-out.
-  final String? errorMessage;
+  final AppFailure? error;
 
   @override
-  List<Object?> get props => [errorMessage];
+  List<Object?> get props => [error];
 }
 
 /// A user is signed in and their profile is loaded.
@@ -78,15 +79,15 @@ class AppSession extends ChangeNotifier {
   };
 
   /// Why the user was signed out, if any.
-  String? get errorMessage => switch (_state) {
-    SessionSignedOut(:final errorMessage) => errorMessage,
+  AppFailure? get error => switch (_state) {
+    SessionSignedOut(:final error) => error,
     _ => null,
   };
 
   void setLoading() => _update(const SessionLoading());
 
-  void setSignedOut({String? errorMessage}) {
-    _update(SessionSignedOut(errorMessage: errorMessage));
+  void setSignedOut({AppFailure? error}) {
+    _update(SessionSignedOut(error: error));
   }
 
   void setSignedIn({

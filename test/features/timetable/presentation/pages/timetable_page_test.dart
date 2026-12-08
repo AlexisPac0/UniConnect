@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
@@ -13,6 +14,7 @@ import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit
 import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_card.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_status_badge.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 import '../../fixtures.dart';
 
@@ -53,10 +55,14 @@ void main() {
     WidgetTester tester,
     TimetableState state, {
     bool use24HourFormat = false,
+    Locale locale = const Locale('en'),
   }) async {
     when(() => cubit.state).thenReturn(state);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale,
         theme: AppTheme.light,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
@@ -73,6 +79,25 @@ void main() {
   }
 
   group('states', () {
+    testWidgets('is translated in Croatian', (tester) async {
+      await pumpView(
+        tester,
+        TimetableLoaded(
+          mode: TimetableMode.day,
+          date: wednesday,
+          today: wednesday,
+          lectures: const [],
+        ),
+        locale: const Locale('hr'),
+      );
+
+      expect(find.text('Raspored'), findsOneWidget);
+      expect(find.text('Dan'), findsOneWidget);
+      expect(find.text('Tjedan'), findsOneWidget);
+      expect(find.textContaining('Danas · '), findsOneWidget);
+      expect(find.text('Nema predavanja ovaj dan'), findsOneWidget);
+    });
+
     testWidgets('shows a loader, with the period selector', (tester) async {
       await pumpView(
         tester,
@@ -96,12 +121,15 @@ void main() {
           mode: TimetableMode.day,
           date: wednesday,
           today: wednesday,
-          message: 'Offline',
+          failure: const NetworkFailure(),
         ),
       );
 
       expect(find.byType(ErrorState), findsOneWidget);
-      expect(find.text('Offline'), findsOneWidget);
+      expect(
+        find.text('Please check your internet connection and try again.'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Retry'));
 
       verify(() => cubit.load()).called(1);
@@ -297,7 +325,12 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light,
+        routerConfig: router,
+      ),
     );
 
     await tester.tap(find.text('Linear Algebra'));
@@ -318,7 +351,11 @@ void main() {
     when(() => cubit.state).thenReturn(loaded(TimetableMode.day, []));
 
     await tester.pumpWidget(
-      const MaterialApp(home: TimetablePage(studentId: tStudentId)),
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TimetablePage(studentId: tStudentId),
+      ),
     );
 
     expect(studentId, tStudentId);

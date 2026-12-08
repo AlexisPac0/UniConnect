@@ -27,12 +27,12 @@ final class PasswordResetSent extends PasswordResetState {
   List<Object?> get props => [email];
 }
 
-/// Sending failed. [message] can be shown to the user.
+/// Sending failed because of [failure]; the dialog translates it.
 final class PasswordResetFailure extends PasswordResetState {
-  const PasswordResetFailure(this.message);
+  const PasswordResetFailure(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

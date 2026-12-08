@@ -36,15 +36,15 @@ void main() {
   );
 
   blocTest<LoginCubit, LoginState>(
-    'emits [LoginSubmitting, LoginFailure] with the failure message',
+    'emits [LoginSubmitting, LoginFailure] with the failure',
     setUp: () => when(
       () => signInWithEmail(tParams),
     ).thenAnswer((_) async => const Failure(InvalidCredentialsFailure())),
     build: () => LoginCubit(signInWithEmail),
     act: (cubit) => cubit.signIn(email: 'student@foi.hr', password: 'secret'),
-    expect: () => [
-      const LoginSubmitting(),
-      LoginFailure(const InvalidCredentialsFailure().message),
+    expect: () => const [
+      LoginSubmitting(),
+      LoginFailure(InvalidCredentialsFailure()),
     ],
   );
 
@@ -54,12 +54,9 @@ void main() {
       () => signInWithEmail(tParams),
     ).thenAnswer((_) async => const Failure(NetworkFailure())),
     build: () => LoginCubit(signInWithEmail),
-    seed: () => const LoginFailure('Incorrect email or password.'),
+    seed: () => const LoginFailure(InvalidCredentialsFailure()),
     act: (cubit) => cubit.signIn(email: 'student@foi.hr', password: 'secret'),
-    expect: () => [
-      const LoginSubmitting(),
-      LoginFailure(const NetworkFailure().message),
-    ],
+    expect: () => const [LoginSubmitting(), LoginFailure(NetworkFailure())],
   );
 
   for (final busy in const <LoginState>[LoginSubmitting(), LoginSuccess()]) {

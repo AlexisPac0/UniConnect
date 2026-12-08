@@ -52,12 +52,10 @@ class ScheduleLecture extends UseCase<Lecture, ScheduleLectureParams> {
   Future<Result<Lecture>> call(ScheduleLectureParams params) async {
     final room = params.room.trim();
     if (room.isEmpty) {
-      return const Failure(InvalidLectureFailure('Please enter a room.'));
+      return const Failure(MissingRoomFailure());
     }
     if (!params.endTime.isAfter(params.startTime)) {
-      return const Failure(
-        InvalidLectureFailure('The lecture must end after it starts.'),
-      );
+      return const Failure(LectureEndsBeforeStartFailure());
     }
     final title = params.title?.trim();
     return _repository.scheduleLecture(

@@ -106,7 +106,7 @@ void main() {
     );
 
     blocTest<TimetableCubit, TimetableState>(
-      'emits the error message, keeping the period, when loading fails',
+      'emits the error, keeping the period, when loading fails',
       setUp: () => when(
         () => getStudentTimetable(any()),
       ).thenAnswer((_) async => const Failure(NetworkFailure())),
@@ -118,7 +118,7 @@ void main() {
           mode: TimetableMode.day,
           date: wednesday,
           today: wednesday,
-          message: const NetworkFailure().message,
+          failure: const NetworkFailure(),
         ),
       ],
     );
@@ -130,7 +130,7 @@ void main() {
         mode: TimetableMode.week,
         date: DateTime(2026, 12, 9),
         today: wednesday,
-        message: 'Offline',
+        failure: const NetworkFailure(),
       ),
       act: (cubit) => cubit.load(),
       expect: () => [

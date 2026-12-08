@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/usecase/usecase.dart';
 import 'package:uniconnect/features/courses/domain/usecases/get_professors.dart';
@@ -31,11 +32,11 @@ class CourseTeachersCubit extends Cubit<CourseTeachersState> {
         professors: value,
         assignedProfessorIds: assignedProfessorIds.toSet(),
       ),
-      Failure(:final failure) => CourseTeachersError(failure.message),
+      Failure(:final failure) => CourseTeachersError(failure),
     });
   }
 
-  Future<String?> setAssigned(UserProfile professor, bool assigned) async {
+  Future<AppFailure?> setAssigned(UserProfile professor, bool assigned) async {
     final current = state;
     if (current is! CourseTeachersLoaded ||
         current.busyProfessorIds.contains(professor.id)) {
@@ -64,11 +65,11 @@ class CourseTeachersCubit extends Cubit<CourseTeachersState> {
             latest.copyWith(
               busyProfessorIds: {...latest.busyProfessorIds}
                 ..remove(professor.id),
-              errorMessage: failure.message,
+              failure: failure,
             ),
           );
         }
-        return failure.message;
+        return failure;
       case Success(:final value):
         final latest = state;
         if (latest is CourseTeachersLoaded) {

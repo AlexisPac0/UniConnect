@@ -4,8 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/features/auth/domain/failures/auth_failures.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/password_reset_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/widgets/forgot_password_dialog.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 class MockPasswordResetCubit extends MockCubit<PasswordResetState>
     implements PasswordResetCubit {}
@@ -30,6 +32,8 @@ void main() {
     when(() => cubit.state).thenReturn(state);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: BlocProvider<PasswordResetCubit>.value(
             value: cubit,
@@ -75,10 +79,7 @@ void main() {
   });
 
   testWidgets('shows the failure message under the field', (tester) async {
-    await pumpDialog(
-      tester,
-      const PasswordResetFailure('Please enter a valid email address.'),
-    );
+    await pumpDialog(tester, const PasswordResetFailure(InvalidEmailFailure()));
 
     expect(find.text('Please enter a valid email address.'), findsOneWidget);
   });
@@ -99,6 +100,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () =>

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
+import 'package:uniconnect/features/courses/presentation/course_failure_messages.dart';
 import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dart';
+import 'package:uniconnect/features/courses/presentation/semester_labels.dart';
 import 'package:uniconnect/features/courses/presentation/widgets/course_form_dialog.dart';
 import 'package:uniconnect/features/courses/presentation/widgets/course_students_dialog.dart';
 import 'package:uniconnect/features/courses/presentation/widgets/course_teachers_dialog.dart';
@@ -30,34 +33,40 @@ class CoursesView extends StatelessWidget {
 
   void _openForm(BuildContext context, {Course? course}) {
     final cubit = context.read<CoursesCubit>();
+    final l10n = context.l10n;
     showCourseFormDialog(
       context,
       course: course,
-      onSubmit: (values) => course == null
-          ? cubit.create(values)
-          : cubit.update(course.id, values),
+      onSubmit: (values) async {
+        final failure = course == null
+            ? await cubit.create(values)
+            : await cubit.update(course.id, values);
+        if (failure == null) return null;
+        final action = course == null ? CourseAction.create : CourseAction.save;
+        return l10n.courseFailureMessage(failure, action);
+      },
     );
   }
 
   Future<void> _confirmDelete(BuildContext context, Course course) async {
     final cubit = context.read<CoursesCubit>();
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete course?'),
+        title: Text(l10n.coursesDeleteDialogTitle),
         content: Text(
-          '${course.name} (${course.code}) and its enrolments will be '
-          'permanently deleted.',
+          l10n.coursesDeleteDialogMessage(course.name, course.code),
         ),
         actions: [
           AppButton(
-            label: 'Cancel',
+            label: l10n.commonCancel,
             variant: AppButtonVariant.text,
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
           AppButton(
-            label: 'Delete',
+            label: l10n.coursesDeleteConfirm,
             variant: AppButtonVariant.destructive,
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
@@ -65,9 +74,15 @@ class CoursesView extends StatelessWidget {
       ),
     );
     if (confirmed != true) return;
-    final error = await cubit.delete(course);
+    final failure = await cubit.delete(course);
     messenger.showSnackBar(
-      SnackBar(content: Text(error ?? '${course.code} deleted.')),
+      SnackBar(
+        content: Text(
+          failure == null
+              ? l10n.coursesDeleted(course.code)
+              : l10n.courseFailureMessage(failure, CourseAction.delete),
+        ),
+      ),
     );
   }
 
@@ -87,14 +102,15 @@ class CoursesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Courses')),
+      appBar: AppBar(title: Text(l10n.coursesTitle)),
       floatingActionButton: BlocBuilder<CoursesCubit, CoursesState>(
         builder: (context, state) => state is CoursesLoaded
             ? FloatingActionButton.extended(
                 onPressed: () => _openForm(context),
                 icon: const Icon(Icons.add),
-                label: const Text('Add course'),
+                label: Text(l10n.coursesAdd),
               )
             : const SizedBox.shrink(),
       ),
@@ -102,15 +118,15 @@ class CoursesView extends StatelessWidget {
         builder: (context, state) {
           return switch (state) {
             CoursesLoading() => const AppLoader(),
-            CoursesLoadError(:final message) => ErrorState(
-              message: message,
+            CoursesLoadError(:final failure) => ErrorState(
+              message: l10n.courseFailureMessage(failure, CourseAction.load),
               onRetry: () => context.read<CoursesCubit>().load(),
             ),
             CoursesLoaded(courses: []) => EmptyState(
               icon: Icons.school_outlined,
-              title: 'No courses yet',
-              message: 'Add the first course of the catalogue.',
-              actionLabel: 'Add course',
+              title: l10n.coursesEmptyTitle,
+              message: l10n.coursesEmptyMessage,
+              actionLabel: l10n.coursesAdd,
               onAction: () => _openForm(context),
             ),
             CoursesLoaded(:final courses) => ListView.builder(
@@ -157,32 +173,38 @@ class _CourseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AppCard(
       padding: EdgeInsets.zero,
       child: ListTile(
         leading: const Icon(Icons.school_outlined),
         title: Text(course.name),
-        subtitle: Text('${course.code} · ${course.semester}'),
+        subtitle: Text(
+          l10n.coursesTileSubtitle(
+            course.code,
+            l10n.semesterLabel(course.semester),
+          ),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Manage teachers for ${course.code}',
+              tooltip: l10n.coursesManageTeachersTooltip(course.code),
               icon: const Icon(Icons.people_outline),
               onPressed: onManageTeachers,
             ),
             IconButton(
-              tooltip: 'Manage students for ${course.code}',
+              tooltip: l10n.coursesManageStudentsTooltip(course.code),
               icon: const Icon(Icons.person_add_alt_1_outlined),
               onPressed: onManageStudents,
             ),
             IconButton(
-              tooltip: 'Edit ${course.code}',
+              tooltip: l10n.coursesEditTooltip(course.code),
               icon: const Icon(Icons.edit_outlined),
               onPressed: onEdit,
             ),
             IconButton(
-              tooltip: 'Delete ${course.code}',
+              tooltip: l10n.coursesDeleteTooltip(course.code),
               icon: Icon(Icons.delete_outline, color: context.colors.error),
               onPressed: onDelete,
             ),

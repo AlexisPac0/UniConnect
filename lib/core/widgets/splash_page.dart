@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/app_loader.dart';
 
@@ -19,7 +20,10 @@ class SplashPage extends StatelessWidget {
               color: context.colors.primary,
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('UniConnect', style: context.textStyles.headlineMedium),
+            Text(
+              context.l10n.appTitle,
+              style: context.textStyles.headlineMedium,
+            ),
             const SizedBox(height: AppSpacing.xl),
             const AppLoader(),
           ],

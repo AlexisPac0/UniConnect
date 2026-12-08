@@ -23,20 +23,16 @@ final class LectureDetailsLoaded extends LectureDetailsState {
 /// The lecture does not exist or is not part of the user's courses:
 /// retrying would not help.
 final class LectureDetailsNotFound extends LectureDetailsState {
-  const LectureDetailsNotFound(this.message);
-
-  final String message;
-
-  @override
-  List<Object?> get props => [message];
+  const LectureDetailsNotFound();
 }
 
-/// The lecture could not be loaded (network...); the screen offers to retry.
+/// The lecture could not be loaded because of [failure] (network...); the
+/// screen translates it and offers to retry.
 final class LectureDetailsError extends LectureDetailsState {
-  const LectureDetailsError(this.message);
+  const LectureDetailsError(this.failure);
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/timetable_failure_messages.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_card.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_formatting.dart';
 
@@ -34,12 +36,13 @@ class TimetableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<TimetableCubit>();
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Timetable'),
+        title: Text(l10n.timetableTitle),
         actions: [
           IconButton(
-            tooltip: 'Today',
+            tooltip: l10n.timetableToday,
             icon: const Icon(Icons.today_outlined),
             onPressed: cubit.goToToday,
           ),
@@ -59,16 +62,16 @@ class TimetableView extends StatelessWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<TimetableMode>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: TimetableMode.day,
-                        label: Text('Day'),
-                        icon: Icon(Icons.view_day_outlined),
+                        label: Text(l10n.timetableDay),
+                        icon: const Icon(Icons.view_day_outlined),
                       ),
                       ButtonSegment(
                         value: TimetableMode.week,
-                        label: Text('Week'),
-                        icon: Icon(Icons.view_week_outlined),
+                        label: Text(l10n.timetableWeek),
+                        icon: const Icon(Icons.view_week_outlined),
                       ),
                     ],
                     selected: {state.mode},
@@ -89,10 +92,14 @@ class TimetableView extends StatelessWidget {
 
   Widget _content(BuildContext context, TimetableState state) {
     final cubit = context.read<TimetableCubit>();
+    final l10n = context.l10n;
     return switch (state) {
       TimetableLoading() => const AppLoader(),
-      TimetableLoadError(:final message) => ErrorState(
-        message: message,
+      TimetableLoadError(:final failure) => ErrorState(
+        message: l10n.timetableFailureMessage(
+          failure,
+          TimetableAction.loadTimetable,
+        ),
         onRetry: cubit.load,
       ),
       TimetableLoaded(lectures: []) => RefreshIndicator(
@@ -101,11 +108,9 @@ class TimetableView extends StatelessWidget {
           child: EmptyState(
             icon: Icons.event_available_outlined,
             title: state.mode == TimetableMode.day
-                ? 'No lectures this day'
-                : 'No lectures this week',
-            message:
-                'The lectures of the courses you are enrolled in will appear '
-                'here.',
+                ? l10n.timetableEmptyDay
+                : l10n.timetableEmptyWeek,
+            message: l10n.timetableEmptyMessage,
           ),
         ),
       ),
@@ -154,6 +159,7 @@ class _PeriodNavigator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<TimetableCubit>();
+    final l10n = context.l10n;
     final isDay = state.mode == TimetableMode.day;
     final range = state.range;
     final label = isDay
@@ -165,7 +171,9 @@ class _PeriodNavigator extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: isDay ? 'Previous day' : 'Previous week',
+            tooltip: isDay
+                ? l10n.timetablePreviousDay
+                : l10n.timetablePreviousWeek,
             icon: const Icon(Icons.chevron_left),
             onPressed: cubit.previous,
           ),
@@ -178,7 +186,7 @@ class _PeriodNavigator extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: isDay ? 'Next day' : 'Next week',
+            tooltip: isDay ? l10n.timetableNextDay : l10n.timetableNextWeek,
             icon: const Icon(Icons.chevron_right),
             onPressed: cubit.next,
           ),

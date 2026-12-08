@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/lecture_details_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/timetable_failure_messages.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_formatting.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_status_badge.dart';
 
@@ -34,19 +36,23 @@ class LectureDetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Lecture')),
+      appBar: AppBar(title: Text(l10n.lectureDetailsTitle)),
       body: BlocBuilder<LectureDetailsCubit, LectureDetailsState>(
         builder: (context, state) {
           return switch (state) {
             LectureDetailsLoading() => const AppLoader(),
-            LectureDetailsNotFound(:final message) => EmptyState(
+            LectureDetailsNotFound() => EmptyState(
               icon: Icons.event_busy_outlined,
-              title: 'Lecture not found',
-              message: message,
+              title: l10n.lectureNotFoundTitle,
+              message: l10n.lectureErrorNotFound,
             ),
-            LectureDetailsError(:final message) => ErrorState(
-              message: message,
+            LectureDetailsError(:final failure) => ErrorState(
+              message: l10n.timetableFailureMessage(
+                failure,
+                TimetableAction.loadLecture,
+              ),
               onRetry: () =>
                   context.read<LectureDetailsCubit>().load(lectureId),
             ),
@@ -68,6 +74,7 @@ class _LectureDetails extends StatelessWidget {
     final colors = context.colors;
     final textStyles = context.textStyles;
     final semantic = context.semanticColors;
+    final l10n = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -100,8 +107,10 @@ class _LectureDetails extends StatelessWidget {
           _Notice(
             color: semantic.error,
             icon: Icons.event_busy_outlined,
-            title: 'This lecture is cancelled',
-            lines: [lecture.cancellationReason ?? 'No reason was given.'],
+            title: l10n.lectureCancelledTitle,
+            lines: [
+              lecture.cancellationReason ?? l10n.lectureCancelledNoReason,
+            ],
           ),
         ],
         if (lecture.isMoved) ...[
@@ -109,14 +118,16 @@ class _LectureDetails extends StatelessWidget {
           _Notice(
             color: semantic.warning,
             icon: Icons.update,
-            title: 'This lecture was moved',
+            title: l10n.lectureMovedTitle,
             lines: switch (lecture.previousDetails) {
               final previous? => [
-                'Previously: ${context.fullDate(previous.startTime)}',
-                '${context.timeRange(previous.startTime, previous.endTime)}'
-                    ' · ${previous.room}',
+                l10n.lectureMovedPrevious(context.fullDate(previous.startTime)),
+                l10n.lectureMovedPreviousTimeAndRoom(
+                  context.timeRange(previous.startTime, previous.endTime),
+                  previous.room,
+                ),
               ],
-              null => const ['Its previous time and room are not known.'],
+              null => [l10n.lectureMovedUnknown],
             },
           ),
         ],
@@ -128,22 +139,22 @@ class _LectureDetails extends StatelessWidget {
             children: [
               _InfoTile(
                 icon: Icons.event_outlined,
-                label: 'Date',
+                label: l10n.lectureDateLabel,
                 value: context.fullDate(lecture.startTime),
               ),
               _InfoTile(
                 icon: Icons.schedule,
-                label: 'Time',
+                label: l10n.lectureTimeLabel,
                 value: context.timeRange(lecture.startTime, lecture.endTime),
               ),
               _InfoTile(
                 icon: Icons.room_outlined,
-                label: 'Room',
+                label: l10n.lectureRoomLabel,
                 value: lecture.room,
               ),
               _InfoTile(
                 icon: Icons.person_outline,
-                label: 'Professor',
+                label: l10n.lectureProfessorLabel,
                 value: lecture.professorName,
               ),
             ],

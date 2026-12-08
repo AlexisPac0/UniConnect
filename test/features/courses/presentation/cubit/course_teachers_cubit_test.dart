@@ -112,7 +112,7 @@ void main() {
     act: (cubit) async {
       expect(
         await cubit.setAssigned(professor, true),
-        const PermissionFailure().message,
+        const PermissionFailure(),
       );
     },
     expect: () => [
@@ -124,7 +124,7 @@ void main() {
       const CourseTeachersLoaded(
         professors: [professor],
         assignedProfessorIds: {},
-        errorMessage: 'You are not allowed to perform this action.',
+        failure: PermissionFailure(),
       ),
     ],
   );

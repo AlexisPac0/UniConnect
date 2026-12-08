@@ -46,19 +46,20 @@ final class TimetableLoading extends TimetableState {
   });
 }
 
-/// The lectures could not be loaded; the screen offers to retry.
+/// The lectures could not be loaded because of [failure]; the screen
+/// translates it and offers to retry.
 final class TimetableLoadError extends TimetableState {
   const TimetableLoadError({
     required super.mode,
     required super.date,
     required super.today,
-    required this.message,
+    required this.failure,
   });
 
-  final String message;
+  final AppFailure failure;
 
   @override
-  List<Object?> get props => [...super.props, message];
+  List<Object?> get props => [...super.props, failure];
 }
 
 /// The lectures of the period, sorted by start time. Empty when the student

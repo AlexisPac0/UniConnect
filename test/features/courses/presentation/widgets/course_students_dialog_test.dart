@@ -12,6 +12,7 @@ import 'package:uniconnect/features/courses/domain/usecases/set_course_student.d
 import 'package:uniconnect/features/courses/presentation/cubit/course_students_cubit.dart';
 import 'package:uniconnect/features/courses/presentation/widgets/course_students_dialog.dart';
 import 'package:uniconnect/features/profile/domain/entities/user_profile.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 class MockGetStudents extends Mock implements GetStudents {}
 
@@ -82,6 +83,8 @@ void main() {
   Future<void> openDialog(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

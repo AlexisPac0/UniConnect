@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uniconnect/app.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/locale_controller.dart';
+import 'package:uniconnect/core/l10n/locale_preference_store.dart';
+import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/widgets/splash_page.dart';
@@ -18,6 +21,8 @@ import 'package:uniconnect/features/profile/presentation/session/session_control
 import 'package:uniconnect/features/timetable/data/datasources/timetable_data_source.dart';
 import 'package:uniconnect/features/timetable/data/models/lecture_model.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
+
+import 'helpers/in_memory_locale_preference_store.dart';
 
 /// Stands for Firebase Auth: like the real SDK, [authStateChanges] first
 /// emits the persisted user, and [signOut] then emits `null`.
@@ -100,11 +105,15 @@ class FakeTimetableDataSource implements TimetableDataSource {
 /// controller against the fakes.
 void main() {
   late FakeAuthDataSource auth;
+  late InMemoryLocalePreferenceStore localeStore;
 
-  setUp(() {
+  /// The real dependency graph, with fakes in place of Firebase and of the
+  /// device storage. Called again by a test to simulate a restart.
+  void configureTestDependencies() {
     configureDependencies();
-    auth = FakeAuthDataSource();
     getIt
+      ..unregister<LocalePreferenceStore>()
+      ..registerLazySingleton<LocalePreferenceStore>(() => localeStore)
       ..unregister<AuthDataSource>()
       ..registerLazySingleton<AuthDataSource>(() => auth)
       ..unregister<UserProfileDataSource>()
@@ -113,6 +122,12 @@ void main() {
       )
       ..unregister<TimetableDataSource>()
       ..registerLazySingleton<TimetableDataSource>(FakeTimetableDataSource.new);
+  }
+
+  setUp(() {
+    auth = FakeAuthDataSource();
+    localeStore = InMemoryLocalePreferenceStore();
+    configureTestDependencies();
   });
   tearDown(() => getIt.reset());
 
@@ -126,15 +141,23 @@ void main() {
     );
   }
 
+  Widget app() {
+    return UniConnectApp(
+      router: getIt<GoRouter>(),
+      localeController: getIt<LocaleController>(),
+    );
+  }
+
   Future<void> pumpApp(WidgetTester tester) async {
-    await tester.pumpWidget(UniConnectApp(router: getIt<GoRouter>()));
+    await getIt<LocaleController>().load();
+    await tester.pumpWidget(app());
     await tester.pumpAndSettle();
   }
 
   testWidgets('shows the splash screen while the session is loading', (
     tester,
   ) async {
-    await tester.pumpWidget(UniConnectApp(router: getIt<GoRouter>()));
+    await tester.pumpWidget(app());
     await tester.pump();
 
     expect(find.byType(SplashPage), findsOneWidget);
@@ -177,7 +200,7 @@ void main() {
   testWidgets('leaves the splash screen once the profile is loaded', (
     tester,
   ) async {
-    await tester.pumpWidget(UniConnectApp(router: getIt<GoRouter>()));
+    await tester.pumpWidget(app());
     await tester.pump();
 
     signInAs(UserRole.professor);
@@ -278,9 +301,116 @@ void main() {
       await launchApp(tester);
 
       expect(auth.signOutCalls, 1);
-      expect(session().errorMessage, const ProfileNotFoundFailure().message);
+      expect(session().error, const ProfileNotFoundFailure());
       expect(find.byType(LoginPage), findsOneWidget);
-      expect(find.text(const ProfileNotFoundFailure().message), findsOneWidget);
+      expect(
+        find.text(
+          'Your user profile could not be found. '
+          'Please contact an administrator.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('language', () {
+    void setDeviceLocales(WidgetTester tester, List<Locale> locales) {
+      tester.platformDispatcher.localesTestValue = locales;
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    }
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('follows a Croatian device', (tester) async {
+      setDeviceLocales(tester, const [Locale('hr', 'HR')]);
+      signInAs(UserRole.student);
+
+      await pumpApp(tester);
+
+      expect(find.text('Studentski prostor'), findsOneWidget);
+      expect(find.text('Vaš raspored'), findsOneWidget);
+    });
+
+    testWidgets('falls back to English on a device in another language', (
+      tester,
+    ) async {
+      setDeviceLocales(tester, const [Locale('de', 'DE')]);
+      signInAs(UserRole.student);
+
+      await pumpApp(tester);
+
+      expect(find.text('Student space'), findsOneWidget);
+    });
+
+    testWidgets('the saved language wins over the device language', (
+      tester,
+    ) async {
+      setDeviceLocales(tester, const [Locale('en', 'US')]);
+      localeStore.languageCode = 'hr';
+      signInAs(UserRole.student);
+
+      await pumpApp(tester);
+
+      expect(find.text('Studentski prostor'), findsOneWidget);
+    });
+
+    testWidgets('switching in the settings updates the app and is saved', (
+      tester,
+    ) async {
+      setDeviceLocales(tester, const [Locale('en', 'US')]);
+      signInAs(UserRole.student);
+      await pumpApp(tester);
+      await openSettings(tester);
+
+      await tester.tap(find.text('Hrvatski'));
+      await tester.pumpAndSettle();
+
+      // No restart: the open screen is already translated.
+      expect(find.widgetWithText(AppBar, 'Postavke'), findsOneWidget);
+      expect(find.text('Zadano u sustavu'), findsOneWidget);
+      expect(localeStore.languageCode, 'hr');
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Studentski prostor'), findsOneWidget);
+    });
+
+    testWidgets('System default clears the saved language', (tester) async {
+      setDeviceLocales(tester, const [Locale('en', 'US')]);
+      localeStore.languageCode = 'hr';
+      signInAs(UserRole.student);
+      await pumpApp(tester);
+      await openSettings(tester);
+
+      await tester.tap(find.text('Zadano u sustavu'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
+      expect(localeStore.languageCode, isNull);
+    });
+
+    testWidgets('the language picked is restored after a restart', (
+      tester,
+    ) async {
+      setDeviceLocales(tester, const [Locale('en', 'US')]);
+      signInAs(UserRole.student);
+      await pumpApp(tester);
+      getIt<GoRouter>().push(AppRoutes.settings);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hrvatski'));
+      await tester.pumpAndSettle();
+
+      // Restart: a new dependency graph reading the same storage.
+      await tester.pumpWidget(const SizedBox());
+      await getIt.reset();
+      configureTestDependencies();
+      signInAs(UserRole.student);
+      await pumpApp(tester);
+
+      expect(find.text('Studentski prostor'), findsOneWidget);
     });
   });
 }

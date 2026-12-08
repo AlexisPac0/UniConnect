@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/theme/theme.dart';
@@ -36,18 +37,20 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('UniConnect'),
+        title: Text(l10n.appTitle),
         actions: [
           if (kDebugMode)
             IconButton(
+              // Debug builds only: developer tool, not translated.
               tooltip: 'UI gallery',
               icon: const Icon(Icons.palette_outlined),
               onPressed: () => context.push(AppRoutes.uiGallery),
             ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push(AppRoutes.settings),
           ),
@@ -58,20 +61,23 @@ class HomeView extends StatelessWidget {
         builder: (context, state) {
           return switch (state) {
             HomeLoading() => const AppLoader(),
-            HomeError(:final message) => ErrorState(
-              message: message,
+            HomeError(:final failure) => ErrorState(
+              message: l10n.failureMessage(
+                failure,
+                unexpected: l10n.homeErrorLoad,
+              ),
               onRetry: () => context.read<HomeCubit>().load(role),
             ),
             HomeLoaded(:final items) => ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
                 Text(
-                  'Welcome to UniConnect',
+                  l10n.homeWelcome,
                   style: context.textStyles.headlineMedium,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  '${role.label} space',
+                  l10n.homeRoleSpace(role.name),
                   style: context.textStyles.bodyLarge,
                 ),
                 const SizedBox(height: AppSpacing.lg),

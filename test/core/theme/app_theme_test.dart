@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniconnect/core/theme/theme.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 import '../../helpers/pump_themed.dart';
 
@@ -115,6 +116,8 @@ void main() {
       late BuildContext captured;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(brightness: Brightness.dark),
           home: Builder(
             builder: (context) {

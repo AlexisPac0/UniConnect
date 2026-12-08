@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/widgets/app_loader.dart';
 import 'package:uniconnect/core/widgets/empty_state.dart';
 import 'package:uniconnect/core/widgets/error_state.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
+import 'package:uniconnect/features/courses/presentation/course_failure_messages.dart';
 import 'package:uniconnect/features/courses/presentation/cubit/course_students_cubit.dart';
 
 Future<void> showCourseStudentsDialog(BuildContext context, Course course) {
@@ -37,8 +39,9 @@ class _CourseStudentsDialogState extends State<_CourseStudentsDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: Text('Students · ${widget.course.code}'),
+      title: Text(l10n.courseStudentsTitle(widget.course.code)),
       content: SizedBox(
         width: 440,
         height: 380,
@@ -48,10 +51,13 @@ class _CourseStudentsDialogState extends State<_CourseStudentsDialog> {
               height: 180,
               child: AppLoader(),
             ),
-            CourseStudentsError(:final message) => SizedBox(
+            CourseStudentsError(:final failure) => SizedBox(
               height: 180,
               child: ErrorState(
-                message: message,
+                message: l10n.courseFailureMessage(
+                  failure,
+                  CourseAction.loadStudents,
+                ),
                 onRetry: () => context.read<CourseStudentsCubit>().load(),
               ),
             ),
@@ -62,13 +68,14 @@ class _CourseStudentsDialogState extends State<_CourseStudentsDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
+          child: Text(l10n.commonDone),
         ),
       ],
     );
   }
 
   Widget _loaded(BuildContext context, CourseStudentsLoaded state) {
+    final l10n = context.l10n;
     final query = _searchController.text.trim().toLowerCase();
     final students = state.students
         .where(
@@ -83,16 +90,16 @@ class _CourseStudentsDialogState extends State<_CourseStudentsDialog> {
       children: [
         TextField(
           controller: _searchController,
-          decoration: const InputDecoration(
-            labelText: 'Search students by name or email',
-            prefixIcon: Icon(Icons.search),
+          decoration: InputDecoration(
+            labelText: l10n.courseStudentsSearch,
+            prefixIcon: const Icon(Icons.search),
           ),
           onChanged: (_) => setState(() {}),
         ),
-        if (state.errorMessage case final message?) ...[
+        if (state.failure case final failure?) ...[
           const SizedBox(height: 8),
           Text(
-            message,
+            l10n.courseFailureMessage(failure, CourseAction.updateStudents),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ],
@@ -102,10 +109,12 @@ class _CourseStudentsDialogState extends State<_CourseStudentsDialog> {
             height: 140,
             child: EmptyState(
               icon: Icons.person_search_outlined,
-              title: query.isEmpty ? 'No students found' : 'No matches',
+              title: query.isEmpty
+                  ? l10n.courseStudentsEmptyTitle
+                  : l10n.courseMembersNoMatchTitle,
               message: query.isEmpty
-                  ? 'There are no student accounts to enrol.'
-                  : 'Try a different name or email.',
+                  ? l10n.courseStudentsEmptyMessage
+                  : l10n.courseMembersNoMatchMessage,
             ),
           )
         else

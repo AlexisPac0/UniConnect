@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/usecase/usecase.dart';
 import 'package:uniconnect/features/courses/domain/usecases/get_enrolled_student_ids.dart';
@@ -35,7 +36,7 @@ class CourseStudentsCubit extends Cubit<CourseStudentsState> {
       case Success(:final value):
         students = value;
       case Failure(:final failure):
-        emit(CourseStudentsError(failure.message));
+        emit(CourseStudentsError(failure));
         return;
     }
 
@@ -46,11 +47,11 @@ class CourseStudentsCubit extends Cubit<CourseStudentsState> {
         students: students,
         enrolledStudentIds: value.toSet(),
       ),
-      Failure(:final failure) => CourseStudentsError(failure.message),
+      Failure(:final failure) => CourseStudentsError(failure),
     });
   }
 
-  Future<String?> setAssigned(UserProfile student, bool assigned) async {
+  Future<AppFailure?> setAssigned(UserProfile student, bool assigned) async {
     final current = state;
     if (current is! CourseStudentsLoaded ||
         current.busyStudentIds.contains(student.id)) {
@@ -78,11 +79,11 @@ class CourseStudentsCubit extends Cubit<CourseStudentsState> {
           emit(
             latest.copyWith(
               busyStudentIds: {...latest.busyStudentIds}..remove(student.id),
-              errorMessage: failure.message,
+              failure: failure,
             ),
           );
         }
-        return failure.message;
+        return failure;
       case Success():
         final latest = state;
         if (latest is CourseStudentsLoaded) {

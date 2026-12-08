@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uniconnect/core/di/injection.dart';
+import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 import 'package:uniconnect/features/timetable/domain/entities/taught_course.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/schedule_lecture_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/timetable_failure_messages.dart';
 
 /// "Schedule a lecture" screen of professors (SCRUM-32). Provides its
 /// [ScheduleLectureCubit] from get_it and loads the professor's courses.
@@ -33,23 +35,25 @@ class ScheduleLectureView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Schedule a lecture')),
+      appBar: AppBar(title: Text(l10n.scheduleLectureTitle)),
       body: SafeArea(
         child: BlocBuilder<ScheduleLectureCubit, ScheduleLectureState>(
           builder: (context, state) {
             return switch (state) {
               ScheduleLectureLoading() => const Center(child: AppLoader()),
-              ScheduleLectureLoadFailure(:final message) => ErrorState(
-                message: message,
+              ScheduleLectureLoadFailure(:final failure) => ErrorState(
+                message: l10n.timetableFailureMessage(
+                  failure,
+                  TimetableAction.loadCourses,
+                ),
                 onRetry: () => context.read<ScheduleLectureCubit>().load(),
               ),
-              ScheduleLectureReady(courses: []) => const EmptyState(
+              ScheduleLectureReady(courses: []) => EmptyState(
                 icon: Icons.school_outlined,
-                title: 'No course to schedule',
-                message:
-                    'You do not teach any course yet. Ask an administrator '
-                    'to add you as a professor of a course.',
+                title: l10n.scheduleLectureNoCoursesTitle,
+                message: l10n.scheduleLectureNoCoursesMessage,
               ),
               final ScheduleLectureReady ready => _LectureForm(
                 state: ready,
@@ -145,7 +149,14 @@ class _LectureFormState extends State<_LectureForm> {
   @override
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
-    final errorMessage = widget.state.errorMessage;
+    final l10n = context.l10n;
+    final errorMessage = switch (widget.state.failure) {
+      final failure? => l10n.timetableFailureMessage(
+        failure,
+        TimetableAction.schedule,
+      ),
+      null => null,
+    };
 
     return Form(
       key: _formKey,
@@ -157,10 +168,10 @@ class _LectureFormState extends State<_LectureForm> {
             DropdownButtonFormField<TaughtCourse>(
               initialValue: _course,
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Course',
-                prefixIcon: Icon(Icons.school_outlined),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.scheduleLectureCourseLabel,
+                prefixIcon: const Icon(Icons.school_outlined),
+                border: const OutlineInputBorder(),
               ),
               items: [
                 for (final course in widget.state.courses)
@@ -176,18 +187,18 @@ class _LectureFormState extends State<_LectureForm> {
                   ? null
                   : (course) => setState(() => _course = course),
               validator: (course) =>
-                  course == null ? 'Please choose a course.' : null,
+                  course == null ? l10n.scheduleLectureCourseRequired : null,
             ),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _titleController,
               enabled: !_isSubmitting,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Title (optional)',
-                hintText: 'e.g. Introduction to Flutter',
-                prefixIcon: Icon(Icons.short_text),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.scheduleLectureTitleLabel,
+                hintText: l10n.scheduleLectureTitleHint,
+                prefixIcon: const Icon(Icons.short_text),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -195,35 +206,35 @@ class _LectureFormState extends State<_LectureForm> {
               controller: _roomController,
               enabled: !_isSubmitting,
               textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                labelText: 'Room',
-                hintText: 'e.g. Amphi Turing',
-                prefixIcon: Icon(Icons.meeting_room_outlined),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.lectureRoomLabel,
+                hintText: l10n.scheduleLectureRoomHint,
+                prefixIcon: const Icon(Icons.meeting_room_outlined),
+                border: const OutlineInputBorder(),
               ),
               validator: (room) => (room == null || room.trim().isEmpty)
-                  ? 'Please enter a room.'
+                  ? l10n.scheduleLectureRoomRequired
                   : null,
             ),
             const SizedBox(height: AppSpacing.sm),
             ListTile(
               enabled: !_isSubmitting,
               leading: const Icon(Icons.calendar_today_outlined),
-              title: const Text('Date'),
+              title: Text(l10n.lectureDateLabel),
               subtitle: Text(localizations.formatFullDate(_date)),
               onTap: _pickDate,
             ),
             ListTile(
               enabled: !_isSubmitting,
               leading: const Icon(Icons.schedule_outlined),
-              title: const Text('Starts at'),
+              title: Text(l10n.scheduleLectureStartsAt),
               subtitle: Text(localizations.formatTimeOfDay(_start)),
               onTap: () => _pickTime(start: true),
             ),
             ListTile(
               enabled: !_isSubmitting,
               leading: const Icon(Icons.schedule_outlined),
-              title: const Text('Ends at'),
+              title: Text(l10n.scheduleLectureEndsAt),
               subtitle: Text(localizations.formatTimeOfDay(_end)),
               onTap: () => _pickTime(start: false),
             ),
@@ -239,7 +250,7 @@ class _LectureFormState extends State<_LectureForm> {
             ],
             const SizedBox(height: AppSpacing.lg),
             AppButton(
-              label: 'Schedule lecture',
+              label: l10n.scheduleLectureSubmit,
               icon: Icons.event_available_outlined,
               isFullWidth: true,
               isLoading: _isSubmitting,
@@ -268,6 +279,7 @@ class _ScheduledLecture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
+    final l10n = context.l10n;
     final start = TimeOfDay.fromDateTime(lecture.startTime);
     final end = TimeOfDay.fromDateTime(lecture.endTime);
     final title = lecture.title;
@@ -284,7 +296,7 @@ class _ScheduledLecture extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Lecture scheduled',
+            l10n.scheduleLectureSuccessTitle,
             textAlign: TextAlign.center,
             style: context.textStyles.headlineSmall,
           ),
@@ -309,13 +321,10 @@ class _ScheduledLecture extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          const Text(
-            'Students enrolled in this course will see it in their timetable.',
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.scheduleLectureSuccessMessage, textAlign: TextAlign.center),
           const SizedBox(height: AppSpacing.lg),
           AppButton(
-            label: 'Schedule another lecture',
+            label: l10n.scheduleLectureAnother,
             icon: Icons.add,
             isFullWidth: true,
             onPressed: () =>
@@ -323,7 +332,7 @@ class _ScheduledLecture extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Done',
+            label: l10n.commonDone,
             variant: AppButtonVariant.outlined,
             isFullWidth: true,
             onPressed: () => _back(context),
