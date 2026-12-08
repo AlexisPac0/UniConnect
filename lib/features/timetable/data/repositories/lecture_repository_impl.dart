@@ -16,6 +16,39 @@ class LectureRepositoryImpl implements LectureRepository {
   final LectureDataSource _dataSource;
 
   @override
+  Future<Result<List<Lecture>>> getStudentLectures(String studentId) {
+    return _getLectures(
+      () => _dataSource.getStudentLectures(studentId),
+      fallbackMessage: 'Could not load your timetable. Please try again.',
+    );
+  }
+
+  @override
+  Future<Result<List<Lecture>>> getProfessorLectures(String professorId) {
+    return _getLectures(
+      () => _dataSource.getProfessorLectures(professorId),
+      fallbackMessage: 'Could not load your lectures. Please try again.',
+    );
+  }
+
+  Future<Result<List<Lecture>>> _getLectures(
+    Future<List<LectureModel>> Function() load, {
+    required String fallbackMessage,
+  }) async {
+    try {
+      final models = await load();
+      return Success([for (final model in models) model.toEntity()]);
+    } on FirebaseException catch (error) {
+      return Failure(switch (error.code) {
+        'permission-denied' => const PermissionFailure(),
+        _ => _mapFirebaseError(error, fallbackMessage: fallbackMessage),
+      });
+    } catch (error) {
+      return Failure(UnexpectedFailure(message: fallbackMessage, cause: error));
+    }
+  }
+
+  @override
   Future<Result<List<TaughtCourse>>> getTaughtCourses(
     String professorId,
   ) async {
@@ -83,6 +116,87 @@ class LectureRepositoryImpl implements LectureRepository {
           cause: error,
         ),
       );
+    }
+  }
+
+  @override
+  Future<Result<Lecture>> moveLecture({
+    required Lecture lecture,
+    required String room,
+    required DateTime startTime,
+    required DateTime endTime,
+  }) {
+    final previous =
+        lecture.previousDetails ??
+        PreviousLectureDetails(
+          room: lecture.room,
+          startTime: lecture.startTime,
+          endTime: lecture.endTime,
+        );
+    return _updateLecture(
+      LectureModel(
+        id: lecture.id,
+        courseId: lecture.courseId,
+        courseCode: lecture.courseCode,
+        courseName: lecture.courseName,
+        professorId: lecture.professorId,
+        professorName: lecture.professorName,
+        title: lecture.title,
+        room: room,
+        startTime: startTime,
+        endTime: endTime,
+        status: LectureStatus.moved,
+        previousDetails: previous,
+        createdAt: lecture.createdAt,
+        updatedAt: lecture.updatedAt,
+      ),
+      fallbackMessage: 'Could not move the lecture. Please try again.',
+    );
+  }
+
+  @override
+  Future<Result<Lecture>> cancelLecture({
+    required Lecture lecture,
+    String? reason,
+  }) {
+    return _updateLecture(
+      LectureModel(
+        id: lecture.id,
+        courseId: lecture.courseId,
+        courseCode: lecture.courseCode,
+        courseName: lecture.courseName,
+        professorId: lecture.professorId,
+        professorName: lecture.professorName,
+        title: lecture.title,
+        room: lecture.room,
+        startTime: lecture.startTime,
+        endTime: lecture.endTime,
+        status: LectureStatus.cancelled,
+        cancellationReason: reason,
+        previousDetails: lecture.previousDetails,
+        createdAt: lecture.createdAt,
+        updatedAt: lecture.updatedAt,
+      ),
+      fallbackMessage: 'Could not cancel the lecture. Please try again.',
+    );
+  }
+
+  Future<Result<Lecture>> _updateLecture(
+    LectureModel lecture, {
+    required String fallbackMessage,
+  }) async {
+    try {
+      final updated = await _dataSource.updateLecture(lecture);
+      return Success(updated.toEntity());
+    } on FirebaseException catch (error) {
+      return Failure(switch (error.code) {
+        'unavailable' || 'deadline-exceeded' => const NetworkFailure(),
+        'permission-denied' => const NotCourseProfessorFailure(),
+        'not-found' => const LectureNotFoundFailure(),
+        _ => UnexpectedFailure(message: fallbackMessage, cause: error),
+      });
+    } catch (error) {
+      return Failure(UnexpectedFailure(message: fallbackMessage, cause: error));
     }
   }
 

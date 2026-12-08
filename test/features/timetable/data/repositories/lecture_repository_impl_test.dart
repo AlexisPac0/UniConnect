@@ -12,6 +12,7 @@ import 'package:uniconnect/features/timetable/domain/entities/taught_course.dart
 import 'package:uniconnect/features/timetable/domain/failures/timetable_failures.dart';
 
 import '../../fixtures.dart';
+import '../lecture_documents.dart';
 
 class MockLectureDataSource extends Mock implements LectureDataSource {}
 
@@ -43,6 +44,30 @@ void main() {
   setUp(() {
     dataSource = MockLectureDataSource();
     repository = LectureRepositoryImpl(dataSource);
+  });
+
+  group('lecture lists', () {
+    test('maps student lectures from the data source', () async {
+      when(
+        () => dataSource.getStudentLectures(tStudentId),
+      ).thenAnswer((_) async => [lectureModel(tMobileLecture)]);
+
+      expect(
+        await repository.getStudentLectures(tStudentId),
+        Success([tMobileLecture]),
+      );
+    });
+
+    test('maps professor lectures from the data source', () async {
+      when(
+        () => dataSource.getProfessorLectures('prof-1'),
+      ).thenAnswer((_) async => [lectureModel(tLecture)]);
+
+      expect(
+        await repository.getProfessorLectures('prof-1'),
+        Success([tLecture]),
+      );
+    });
   });
 
   group('getTaughtCourses', () {
@@ -165,6 +190,84 @@ void main() {
 
       expect(failure, isA<UnexpectedFailure>());
       expect((failure as UnexpectedFailure).cause, same(error));
+    });
+  });
+
+  group('moveLecture', () {
+    test(
+      'preserves the first previous details when a moved lecture moves again',
+      () async {
+        final moved = LectureModel(
+          id: tMovedLecture.id,
+          courseId: tMovedLecture.courseId,
+          courseCode: tMovedLecture.courseCode,
+          courseName: tMovedLecture.courseName,
+          professorId: tMovedLecture.professorId,
+          professorName: tMovedLecture.professorName,
+          room: 'Room 9',
+          startTime: tStart.add(const Duration(days: 2)),
+          endTime: tEnd.add(const Duration(days: 2)),
+          status: LectureStatus.moved,
+          previousDetails: tMovedLecture.previousDetails,
+        );
+        when(
+          () => dataSource.updateLecture(any()),
+        ).thenAnswer((_) async => moved);
+
+        final result = await repository.moveLecture(
+          lecture: tMovedLecture,
+          room: moved.room,
+          startTime: moved.startTime,
+          endTime: moved.endTime,
+        );
+
+        expect(result, Success(moved.toEntity()));
+        final written =
+            verify(() => dataSource.updateLecture(captureAny())).captured.single
+                as LectureModel;
+        expect(written.previousDetails, tMovedLecture.previousDetails);
+        expect(written.status, LectureStatus.moved);
+      },
+    );
+
+    test('maps permission failures to NotCourseProfessorFailure', () async {
+      when(
+        () => dataSource.updateLecture(any()),
+      ).thenThrow(firebaseError('permission-denied'));
+
+      final result = await repository.moveLecture(
+        lecture: tLecture,
+        room: 'Room 4',
+        startTime: tStart.add(const Duration(days: 1)),
+        endTime: tEnd.add(const Duration(days: 1)),
+      );
+
+      expect(result, isA<Failure<Lecture>>());
+      expect(
+        (result as Failure<Lecture>).failure,
+        isA<NotCourseProfessorFailure>(),
+      );
+    });
+  });
+
+  group('cancelLecture', () {
+    test('records cancellation status and reason', () async {
+      when(() => dataSource.updateLecture(any())).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments.single as LectureModel,
+      );
+
+      final result = await repository.cancelLecture(
+        lecture: tLecture,
+        reason: 'Room unavailable',
+      );
+
+      expect(result, isA<Success<Lecture>>());
+      final written =
+          verify(() => dataSource.updateLecture(captureAny())).captured.single
+              as LectureModel;
+      expect(written.status, LectureStatus.cancelled);
+      expect(written.cancellationReason, 'Room unavailable');
     });
   });
 }

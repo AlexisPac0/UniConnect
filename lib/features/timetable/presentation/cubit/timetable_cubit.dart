@@ -2,25 +2,36 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
+import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/cancel_lecture.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_professor_lectures.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/move_lecture.dart';
 
 part 'timetable_state.dart';
 
-/// State of the student timetable screen (UC5): which period is shown (a day
-/// or a week around a date) and its lectures.
+/// State and actions for a student or professor timetable.
 ///
-/// Starts on the day view of today. Every change of period reloads the
-/// lectures; when the user moves faster than the network, only the result of
-/// the last request is shown.
+/// The selected day/week is retained while loading and after errors. Older
+/// overlapping requests are ignored so a late response cannot replace the
+/// period the user most recently selected.
 class TimetableCubit extends Cubit<TimetableState> {
   TimetableCubit({
     required GetStudentTimetable getStudentTimetable,
-    required String studentId,
+    required GetProfessorLectures getProfessorLectures,
+    required MoveLecture moveLecture,
+    required CancelLecture cancelLecture,
+    required String userId,
+    required UserRole role,
     DateTime Function() now = DateTime.now,
   }) : _getStudentTimetable = getStudentTimetable,
-       _studentId = studentId,
+       _getProfessorLectures = getProfessorLectures,
+       _moveLecture = moveLecture,
+       _cancelLecture = cancelLecture,
+       _userId = userId,
+       _role = role,
        _now = now,
        super(
          TimetableLoading(
@@ -31,32 +42,81 @@ class TimetableCubit extends Cubit<TimetableState> {
        );
 
   final GetStudentTimetable _getStudentTimetable;
-  final String _studentId;
+  final GetProfessorLectures _getProfessorLectures;
+  final MoveLecture _moveLecture;
+  final CancelLecture _cancelLecture;
+  final String _userId;
+  final UserRole _role;
   final DateTime Function() _now;
 
-  /// Incremented by each request, to drop the results of older ones.
   int _lastRequest = 0;
 
-  /// Loads the period shown, e.g. on start or to retry after an error.
   Future<void> load() => _load(state.mode, state.date);
 
-  /// Reloads the period shown while keeping it on screen (pull to refresh).
   Future<void> refresh() => _load(state.mode, state.date, showLoading: false);
 
-  /// Switches between the day and the week of the selected date.
   Future<void> setMode(TimetableMode mode) async {
     if (mode == state.mode) return;
     await _load(mode, state.date);
   }
 
-  /// The previous day or week.
   Future<void> previous() => _load(state.mode, _shift(-1));
 
-  /// The next day or week.
   Future<void> next() => _load(state.mode, _shift(1));
 
-  /// Today, or the current week.
   Future<void> goToToday() => _load(state.mode, _dayOf(_now()));
+
+  Future<bool> move({
+    required Lecture lecture,
+    required String room,
+    required DateTime startTime,
+    required DateTime endTime,
+  }) {
+    return _updateLecture(
+      lecture,
+      () => _moveLecture(
+        MoveLectureParams(
+          lecture: lecture,
+          room: room,
+          startTime: startTime,
+          endTime: endTime,
+        ),
+      ),
+    );
+  }
+
+  Future<bool> cancel({required Lecture lecture, String? reason}) {
+    return _updateLecture(
+      lecture,
+      () =>
+          _cancelLecture(CancelLectureParams(lecture: lecture, reason: reason)),
+    );
+  }
+
+  Future<bool> _updateLecture(
+    Lecture lecture,
+    Future<Result<Lecture>> Function() update,
+  ) async {
+    final current = state;
+    if (_role != UserRole.professor || current is! TimetableLoaded) {
+      return false;
+    }
+
+    emit(current.withUpdating(lecture.id));
+    final result = await update();
+    if (isClosed) return false;
+
+    switch (result) {
+      case Success():
+        await refresh();
+        return true;
+      case Failure(:final failure):
+        if (state case final TimetableLoaded loaded) {
+          emit(loaded.withActionFailure(failure));
+        }
+        return false;
+    }
+  }
 
   DateTime _shift(int steps) {
     final days = state.mode == TimetableMode.day
@@ -73,22 +133,30 @@ class TimetableCubit extends Cubit<TimetableState> {
   }) async {
     final request = ++_lastRequest;
     final today = _dayOf(_now());
+    final range = TimetableState.rangeOf(mode, date);
     if (showLoading) {
       emit(TimetableLoading(mode: mode, date: date, today: today));
     }
-    final result = await _getStudentTimetable(
-      StudentTimetableParams(
-        studentId: _studentId,
-        range: TimetableState.rangeOf(mode, date),
-      ),
-    );
+
+    final Result<List<Lecture>> result;
+    if (_role == UserRole.professor) {
+      result = await _getProfessorLectures(_userId);
+    } else {
+      result = await _getStudentTimetable(
+        StudentTimetableParams(studentId: _userId, range: range),
+      );
+    }
     if (isClosed || request != _lastRequest) return;
+
     emit(switch (result) {
       Success(:final value) => TimetableLoaded(
         mode: mode,
         date: date,
         today: today,
-        lectures: value,
+        lectures: [
+          for (final lecture in value)
+            if (range.contains(lecture.startTime)) lecture,
+        ],
       ),
       Failure(:final failure) => TimetableLoadError(
         mode: mode,

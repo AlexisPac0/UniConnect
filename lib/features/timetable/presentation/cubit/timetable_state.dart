@@ -1,13 +1,9 @@
 part of 'timetable_cubit.dart';
 
-/// Length of the period shown by the timetable.
 enum TimetableMode { day, week }
 
-/// Lectures of one calendar day, for the week view.
 typedef TimetableDay = ({DateTime day, List<Lecture> lectures});
 
-/// Every state knows the period shown, so the day/week selector and the
-/// date navigation stay visible while loading or after an error.
 sealed class TimetableState extends Equatable {
   const TimetableState({
     required this.mode,
@@ -16,15 +12,9 @@ sealed class TimetableState extends Equatable {
   });
 
   final TimetableMode mode;
-
-  /// Midnight of the selected day. In the week view, any day of the week
-  /// shown; going back to the day view shows that day.
   final DateTime date;
-
-  /// Midnight of the current day, to highlight it.
   final DateTime today;
 
-  /// The period shown: the day or the week of [date].
   DateRange get range => rangeOf(mode, date);
 
   static DateRange rangeOf(TimetableMode mode, DateTime date) {
@@ -46,8 +36,6 @@ final class TimetableLoading extends TimetableState {
   });
 }
 
-/// The lectures could not be loaded because of [failure]; the screen
-/// translates it and offers to retry.
 final class TimetableLoadError extends TimetableState {
   const TimetableLoadError({
     required super.mode,
@@ -62,20 +50,42 @@ final class TimetableLoadError extends TimetableState {
   List<Object?> get props => [...super.props, failure];
 }
 
-/// The lectures of the period, sorted by start time. Empty when the student
-/// has no lecture in the period.
 final class TimetableLoaded extends TimetableState {
   const TimetableLoaded({
     required super.mode,
     required super.date,
     required super.today,
     required this.lectures,
+    this.updatingLectureId,
+    this.actionFailure,
   });
 
   final List<Lecture> lectures;
+  final String? updatingLectureId;
+  final AppFailure? actionFailure;
 
-  /// The [lectures] grouped by the day they start, in order. Days without
-  /// lectures are left out.
+  bool get isUpdating => updatingLectureId != null;
+
+  TimetableLoaded withUpdating(String lectureId) {
+    return TimetableLoaded(
+      mode: mode,
+      date: date,
+      today: today,
+      lectures: lectures,
+      updatingLectureId: lectureId,
+    );
+  }
+
+  TimetableLoaded withActionFailure(AppFailure failure) {
+    return TimetableLoaded(
+      mode: mode,
+      date: date,
+      today: today,
+      lectures: lectures,
+      actionFailure: failure,
+    );
+  }
+
   List<TimetableDay> get days {
     final days = <TimetableDay>[];
     for (final lecture in lectures) {
@@ -91,5 +101,10 @@ final class TimetableLoaded extends TimetableState {
   }
 
   @override
-  List<Object?> get props => [...super.props, lectures];
+  List<Object?> get props => [
+    ...super.props,
+    lectures,
+    updatingLectureId,
+    actionFailure,
+  ];
 }
