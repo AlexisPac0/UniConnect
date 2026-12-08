@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,10 +11,12 @@ import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:uniconnect/features/auth/domain/repositories/auth_repository.dart';
+import 'package:uniconnect/features/auth/domain/usecases/send_password_reset_email.dart';
 import 'package:uniconnect/features/auth/domain/usecases/sign_in_with_email.dart';
 import 'package:uniconnect/features/auth/domain/usecases/sign_out.dart';
 import 'package:uniconnect/features/auth/domain/usecases/watch_auth_state.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:uniconnect/features/auth/presentation/cubit/password_reset_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/sign_out_cubit.dart';
 import 'package:uniconnect/features/courses/data/datasources/course_data_source.dart';
 import 'package:uniconnect/features/courses/data/repositories/course_repository_impl.dart';
@@ -21,18 +24,49 @@ import 'package:uniconnect/features/courses/domain/repositories/course_repositor
 import 'package:uniconnect/features/courses/domain/usecases/create_course.dart';
 import 'package:uniconnect/features/courses/domain/usecases/delete_course.dart';
 import 'package:uniconnect/features/courses/domain/usecases/get_courses.dart';
+import 'package:uniconnect/features/courses/domain/usecases/get_enrolled_student_ids.dart';
+import 'package:uniconnect/features/courses/domain/usecases/get_professors.dart';
+import 'package:uniconnect/features/courses/domain/usecases/get_students.dart';
+import 'package:uniconnect/features/courses/domain/usecases/set_course_professor.dart';
+import 'package:uniconnect/features/courses/domain/usecases/set_course_student.dart';
 import 'package:uniconnect/features/courses/domain/usecases/update_course.dart';
+import 'package:uniconnect/features/courses/presentation/cubit/course_students_cubit.dart';
+import 'package:uniconnect/features/courses/presentation/cubit/course_teachers_cubit.dart';
 import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dart';
 import 'package:uniconnect/features/home/data/datasources/home_data_source.dart';
 import 'package:uniconnect/features/home/data/repositories/home_repository_impl.dart';
 import 'package:uniconnect/features/home/domain/repositories/home_repository.dart';
 import 'package:uniconnect/features/home/domain/usecases/get_welcome_items.dart';
 import 'package:uniconnect/features/home/presentation/cubit/home_cubit.dart';
+import 'package:uniconnect/features/notifications/data/datasources/fcm_token_data_source.dart';
+import 'package:uniconnect/features/notifications/data/datasources/push_notification_data_source.dart';
+import 'package:uniconnect/features/notifications/data/repositories/notification_repository_impl.dart';
+import 'package:uniconnect/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/get_initial_lecture_notification.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/register_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/save_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/unregister_fcm_token.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/watch_fcm_token_refresh.dart';
+import 'package:uniconnect/features/notifications/domain/usecases/watch_lecture_notification_taps.dart';
+import 'package:uniconnect/features/notifications/presentation/controllers/notification_controller.dart';
 import 'package:uniconnect/features/profile/data/datasources/user_profile_data_source.dart';
 import 'package:uniconnect/features/profile/data/repositories/user_profile_repository_impl.dart';
 import 'package:uniconnect/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:uniconnect/features/profile/domain/usecases/get_user_profile.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_controller.dart';
+import 'package:uniconnect/features/timetable/data/datasources/lecture_data_source.dart';
+import 'package:uniconnect/features/timetable/data/datasources/timetable_data_source.dart';
+import 'package:uniconnect/features/timetable/data/repositories/lecture_repository_impl.dart';
+import 'package:uniconnect/features/timetable/data/repositories/timetable_repository_impl.dart';
+import 'package:uniconnect/features/timetable/domain/repositories/lecture_repository.dart';
+import 'package:uniconnect/features/timetable/domain/repositories/timetable_repository.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_lecture_details.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_taught_courses.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/schedule_lecture.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/lecture_details_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/schedule_lecture_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
 
 /// Global service locator.
 ///
@@ -52,6 +86,8 @@ void configureDependencies() {
   _registerHomeFeature();
   _registerProfileFeature();
   _registerCoursesFeature();
+  _registerTimetableFeature();
+  _registerNotificationsFeature();
 }
 
 void _registerCore() {
@@ -77,10 +113,22 @@ void _registerAuthFeature() {
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt()))
     ..registerLazySingleton(() => SignInWithEmail(getIt()))
-    ..registerLazySingleton(() => SignOut(getIt()))
+    ..registerLazySingleton(
+      () => SignOut(
+        getIt(),
+        onBeforeSignOut: () async {
+          final state = getIt<AppSession>().state;
+          if (state is SessionSignedIn) {
+            await getIt<UnregisterFcmToken>()(state.userId);
+          }
+        },
+      ),
+    )
     ..registerLazySingleton(() => WatchAuthState(getIt()))
+    ..registerLazySingleton(() => SendPasswordResetEmail(getIt()))
     ..registerFactory(() => LoginCubit(getIt()))
-    ..registerFactory(() => SignOutCubit(getIt()));
+    ..registerFactory(() => SignOutCubit(getIt()))
+    ..registerFactory(() => PasswordResetCubit(getIt()));
 }
 
 void _registerHomeFeature() {
@@ -125,6 +173,11 @@ void _registerCoursesFeature() {
     ..registerLazySingleton(() => CreateCourse(getIt()))
     ..registerLazySingleton(() => UpdateCourse(getIt()))
     ..registerLazySingleton(() => DeleteCourse(getIt()))
+    ..registerLazySingleton(() => GetProfessors(getIt()))
+    ..registerLazySingleton(() => GetStudents(getIt()))
+    ..registerLazySingleton(() => GetEnrolledStudentIds(getIt()))
+    ..registerLazySingleton(() => SetCourseProfessor(getIt()))
+    ..registerLazySingleton(() => SetCourseStudent(getIt()))
     ..registerFactory(
       () => CoursesCubit(
         getCourses: getIt(),
@@ -132,5 +185,89 @@ void _registerCoursesFeature() {
         updateCourse: getIt(),
         deleteCourse: getIt(),
       ),
+    )
+    ..registerFactoryParam<CourseTeachersCubit, String, void>(
+      (courseId, _) => CourseTeachersCubit(
+        getProfessors: getIt(),
+        setCourseProfessor: getIt(),
+        courseId: courseId,
+      ),
+    )
+    ..registerFactoryParam<CourseStudentsCubit, String, void>(
+      (courseId, _) => CourseStudentsCubit(
+        getStudents: getIt(),
+        getEnrolledStudentIds: getIt(),
+        setCourseStudent: getIt(),
+        courseId: courseId,
+      ),
+    );
+}
+
+/// The timetable cubit takes the id of the signed-in student:
+/// `getIt<TimetableCubit>(param1: studentId)`. The schedule lecture cubit
+/// reads the signed-in professor from the [AppSession].
+void _registerTimetableFeature() {
+  getIt
+    ..registerLazySingleton<TimetableDataSource>(
+      () => FirestoreTimetableDataSource(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<TimetableRepository>(
+      () => TimetableRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton(() => GetStudentTimetable(getIt()))
+    ..registerLazySingleton(() => GetLectureDetails(getIt()))
+    ..registerFactoryParam<TimetableCubit, String, void>(
+      (studentId, _) =>
+          TimetableCubit(getStudentTimetable: getIt(), studentId: studentId),
+    )
+    ..registerFactory(() => LectureDetailsCubit(getIt()))
+    ..registerLazySingleton<LectureDataSource>(
+      () => FirestoreLectureDataSource(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<LectureRepository>(
+      () => LectureRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton(() => GetTaughtCourses(getIt()))
+    ..registerLazySingleton(() => ScheduleLecture(getIt()))
+    ..registerFactory(
+      () => ScheduleLectureCubit(
+        getTaughtCourses: getIt(),
+        scheduleLecture: getIt(),
+        session: getIt(),
+      ),
+    );
+}
+
+void _registerNotificationsFeature() {
+  getIt
+    ..registerLazySingleton<PushNotificationDataSource>(
+      () => FirebasePushNotificationDataSource(FirebaseMessaging.instance),
+    )
+    ..registerLazySingleton<FcmTokenDataSource>(
+      () => FirestoreFcmTokenDataSource(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<NotificationRepository>(
+      () => NotificationRepositoryImpl(
+        pushDataSource: getIt(),
+        tokenDataSource: getIt(),
+      ),
+    )
+    ..registerLazySingleton(() => RegisterFcmToken(getIt()))
+    ..registerLazySingleton(() => SaveFcmToken(getIt()))
+    ..registerLazySingleton(() => UnregisterFcmToken(getIt()))
+    ..registerLazySingleton(() => WatchFcmTokenRefresh(getIt()))
+    ..registerLazySingleton(() => GetInitialLectureNotification(getIt()))
+    ..registerLazySingleton(() => WatchLectureNotificationTaps(getIt()))
+    ..registerLazySingleton(
+      () => NotificationController(
+        session: getIt(),
+        router: getIt(),
+        registerFcmToken: getIt(),
+        saveFcmToken: getIt(),
+        watchFcmTokenRefresh: getIt(),
+        getInitialLectureNotification: getIt(),
+        watchLectureNotificationTaps: getIt(),
+      ),
+      dispose: (controller) => controller.dispose(),
     );
 }

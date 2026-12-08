@@ -14,6 +14,8 @@ abstract interface class AuthDataSource {
   Stream<AuthUser?> authStateChanges();
 
   Future<void> signOut();
+
+  Future<void> sendPasswordResetEmail({required String email});
 }
 
 /// [AuthDataSource] backed by the Firebase Auth SDK.
@@ -47,6 +49,11 @@ class FirebaseAuthDataSource implements AuthDataSource {
 
   @override
   Future<void> signOut() => _firebaseAuth.signOut();
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) {
+    return _firebaseAuth.sendPasswordResetEmail(email: email);
+  }
 
   /// A user signed in without an email (not possible with the providers of
   /// UniConnect) gets an empty one rather than failing.

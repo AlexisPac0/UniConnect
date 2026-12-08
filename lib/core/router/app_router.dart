@@ -13,6 +13,9 @@ import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_failure_messages.dart';
 import 'package:uniconnect/features/settings/presentation/pages/settings_page.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/lecture_details_page.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/schedule_lecture_page.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
 
 /// Builds the router of the app.
 ///
@@ -51,14 +54,21 @@ GoRouter createAppRouter(AppSession session) {
       ),
       GoRoute(
         path: AppRoutes.timetable,
-        builder: (context, _) =>
-            PlaceholderPage(title: context.l10n.timetableTitle),
+        builder: (context, _) => switch (session.state) {
+          SessionSignedIn(role: UserRole.student, :final userId) =>
+            TimetablePage(studentId: userId),
+          // The professor and admin timetables are not built yet.
+          _ => PlaceholderPage(title: context.l10n.timetableTitle),
+        },
       ),
       GoRoute(
         path: AppRoutes.lectureDetails,
-        builder: (context, state) => PlaceholderPage(
-          title: context.l10n.lectureTitle(state.pathParameters['lectureId']!),
-        ),
+        builder: (_, state) =>
+            LectureDetailsPage(lectureId: state.pathParameters['lectureId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.scheduleLecture,
+        builder: (_, _) => const ScheduleLecturePage(),
       ),
       GoRoute(
         path: AppRoutes.attendanceSession,

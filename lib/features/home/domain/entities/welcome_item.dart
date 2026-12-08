@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 /// The presentation layer maps each action to an icon and a route.
 enum WelcomeAction {
   timetable,
+  scheduleLecture,
   scanAttendance,
   myAttendance,
   startAttendanceSession,

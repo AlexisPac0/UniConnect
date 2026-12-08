@@ -98,6 +98,7 @@ class HomeView extends StatelessWidget {
 String _routeFor(WelcomeAction action) {
   return switch (action) {
     WelcomeAction.timetable => AppRoutes.timetable,
+    WelcomeAction.scheduleLecture => AppRoutes.scheduleLecture,
     WelcomeAction.scanAttendance => AppRoutes.qrScan,
     WelcomeAction.myAttendance => AppRoutes.myAttendance,
     WelcomeAction.startAttendanceSession => AppRoutes.attendanceSession,
