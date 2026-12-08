@@ -3,6 +3,7 @@
 // Run with `npm run test:rules`: it starts the Firestore emulator on the
 // offline `demo-uniconnect` project and runs this file with `node --test`.
 
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
@@ -18,6 +19,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  orderBy,
   query,
   setDoc,
   updateDoc,
@@ -292,6 +294,31 @@ describe('lectures', () => {
     await assertSucceeds(getDocs(query(collection(as('student'), 'lectures'),
       where('courseId', '==', 'c1'))));
     await assertFails(getDocs(collection(as('student'), 'lectures')));
+  });
+
+  // The student timetable (SCRUM-34) asks for the lectures of up to 10
+  // courses at once. The rules make one exists() per course of the `in`
+  // list, and allow 10 of them per query.
+  test('timetable queries on 10 enrolled courses pass, with another course they fail', async () => {
+    const courseIds = Array.from({ length: 10 }, (_, i) => `t${i}`);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await Promise.all(courseIds.flatMap((courseId) => [
+        setDoc(doc(db, `enrolments/student2_${courseId}`), enrolment('student2', courseId)),
+        setDoc(doc(db, `lectures/lecture-${courseId}`), lecture({ courseId })),
+      ]));
+    });
+
+    // Same constraints as FirestoreTimetableDataSource.
+    const timetable = (ids) => getDocs(query(collection(as('student2'), 'lectures'),
+      where('courseId', 'in', ids),
+      where('startTime', '>=', now),
+      where('startTime', '<', later),
+      orderBy('startTime')));
+
+    const snapshot = await assertSucceeds(timetable(courseIds));
+    assert.equal(snapshot.size, 10);
+    await assertFails(timetable([...courseIds.slice(0, 9), 'c2']));
   });
 
   test('course professors create valid lectures', async () => {

@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
+import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/courses/data/datasources/course_data_source.dart';
 import 'package:uniconnect/features/courses/data/models/course_model.dart';
 import 'package:uniconnect/features/courses/data/repositories/course_repository_impl.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
 import 'package:uniconnect/features/courses/domain/failures/course_failures.dart';
+import 'package:uniconnect/features/profile/domain/entities/user_profile.dart';
 
 import '../../fixtures.dart';
 
@@ -22,6 +24,18 @@ void main() {
     name: 'Algorithms',
     code: 'ALG201',
     semester: '2026-FALL',
+  );
+  const professor = UserProfile(
+    id: 'prof-1',
+    email: 'prof@example.com',
+    displayName: 'Professor One',
+    role: UserRole.professor,
+  );
+  const student = UserProfile(
+    id: 'student-1',
+    email: 'student@example.com',
+    displayName: 'Student One',
+    role: UserRole.student,
   );
 
   setUpAll(() => registerFallbackValue(algorithmsModel));
@@ -78,6 +92,82 @@ void main() {
     when(() => dataSource.deleteCourse('c1')).thenAnswer((_) async {});
 
     expect(await repository.deleteCourse('c1'), const Success<void>(null));
+  });
+
+  test('getProfessors returns profile entities', () async {
+    when(() => dataSource.getProfessors()).thenAnswer((_) async => [professor]);
+
+    expect(await repository.getProfessors(), const Success([professor]));
+  });
+
+  test('getStudents returns profile entities', () async {
+    when(() => dataSource.getStudents()).thenAnswer((_) async => [student]);
+
+    expect(await repository.getStudents(), const Success([student]));
+  });
+
+  test('getEnrolledStudentIds returns the ids from the data source', () async {
+    when(
+      () => dataSource.getEnrolledStudentIds('c1'),
+    ).thenAnswer((_) async => ['student-1']);
+
+    expect(
+      await repository.getEnrolledStudentIds('c1'),
+      const Success(['student-1']),
+    );
+  });
+
+  test('setStudent enrols or removes a student', () async {
+    when(
+      () => dataSource.setStudent(
+        courseId: 'c1',
+        studentId: 'student-1',
+        assigned: true,
+      ),
+    ).thenAnswer((_) async {});
+
+    expect(
+      await repository.setStudent(
+        courseId: 'c1',
+        studentId: 'student-1',
+        assigned: true,
+      ),
+      const Success<void>(null),
+    );
+  });
+
+  test('setProfessor returns the updated course', () async {
+    const updated = CourseModel(
+      id: 'c1',
+      name: 'Algorithms',
+      code: 'ALG201',
+      semester: '2026-FALL',
+      professorIds: ['prof-1'],
+    );
+    when(
+      () => dataSource.setProfessor(
+        courseId: 'c1',
+        professorId: 'prof-1',
+        assigned: true,
+      ),
+    ).thenAnswer((_) async => updated);
+
+    expect(
+      await repository.setProfessor(
+        courseId: 'c1',
+        professorId: 'prof-1',
+        assigned: true,
+      ),
+      const Success(
+        Course(
+          id: 'c1',
+          name: 'Algorithms',
+          code: 'ALG201',
+          semester: '2026-FALL',
+          professorIds: ['prof-1'],
+        ),
+      ),
+    );
   });
 
   group('errors', () {

@@ -19,4 +19,10 @@ abstract interface class AuthRepository {
 
   /// Signs the current user out. [authStateChanges] then emits `null`.
   Future<Result<void>> signOut();
+
+  /// Sends a password reset email to [email].
+  ///
+  /// Succeeds even when no account uses [email], so that the app does not
+  /// reveal which emails are registered.
+  Future<Result<void>> sendPasswordResetEmail(String email);
 }
