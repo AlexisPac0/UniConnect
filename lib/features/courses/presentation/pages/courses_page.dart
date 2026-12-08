@@ -6,6 +6,8 @@ import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/courses/domain/entities/course.dart';
 import 'package:uniconnect/features/courses/presentation/cubit/courses_cubit.dart';
 import 'package:uniconnect/features/courses/presentation/widgets/course_form_dialog.dart';
+import 'package:uniconnect/features/courses/presentation/widgets/course_students_dialog.dart';
+import 'package:uniconnect/features/courses/presentation/widgets/course_teachers_dialog.dart';
 
 /// Course management screen of the administrator (UC1). Provides its
 /// [CoursesCubit] from get_it.
@@ -69,6 +71,20 @@ class CoursesView extends StatelessWidget {
     );
   }
 
+  Future<void> _manageTeachers(BuildContext context, Course course) async {
+    await showCourseTeachersDialog(context, course);
+    if (context.mounted) {
+      await context.read<CoursesCubit>().load();
+    }
+  }
+
+  Future<void> _manageStudents(BuildContext context, Course course) async {
+    await showCourseStudentsDialog(context, course);
+    if (context.mounted) {
+      await context.read<CoursesCubit>().load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -112,6 +128,8 @@ class CoursesView extends StatelessWidget {
                   course: course,
                   onEdit: () => _openForm(context, course: course),
                   onDelete: () => _confirmDelete(context, course),
+                  onManageTeachers: () => _manageTeachers(context, course),
+                  onManageStudents: () => _manageStudents(context, course),
                 );
               },
             ),
@@ -127,11 +145,15 @@ class _CourseTile extends StatelessWidget {
     required this.course,
     required this.onEdit,
     required this.onDelete,
+    required this.onManageTeachers,
+    required this.onManageStudents,
   });
 
   final Course course;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onManageTeachers;
+  final VoidCallback onManageStudents;
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +166,16 @@ class _CourseTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            IconButton(
+              tooltip: 'Manage teachers for ${course.code}',
+              icon: const Icon(Icons.people_outline),
+              onPressed: onManageTeachers,
+            ),
+            IconButton(
+              tooltip: 'Manage students for ${course.code}',
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              onPressed: onManageStudents,
+            ),
             IconButton(
               tooltip: 'Edit ${course.code}',
               icon: const Icon(Icons.edit_outlined),
