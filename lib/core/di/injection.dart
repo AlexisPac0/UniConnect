@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timetable_grid_view/timetable_grid_view.dart';
 import 'package:timetable_list_view/timetable_list_view.dart';
 import 'package:timetable_view_core/timetable_view_core.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
@@ -262,7 +263,8 @@ void _registerTimetableFeature() {
 /// layout to this list (see "Timetable views" in docs/architecture.md).
 void _registerTimetableViews() {
   getIt.registerLazySingleton(
-    () => TimetableLayouts(const [ListTimetableLayout()]),
+    () =>
+        TimetableLayouts(const [ListTimetableLayout(), GridTimetableLayout()]),
   );
 }
 
