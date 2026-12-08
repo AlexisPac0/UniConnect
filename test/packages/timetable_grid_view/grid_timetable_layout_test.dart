@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timetable_grid_view/timetable_grid_view.dart';
@@ -253,6 +254,52 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('hour labels are never cut', () {
+    Iterable<RenderParagraph> hourLabels(WidgetTester tester) {
+      return tester
+          .renderObjectList<RenderParagraph>(
+            find.textContaining(RegExp(r'^\d{1,2}:00')),
+          )
+          .where((paragraph) => paragraph.maxLines == 1);
+    }
+
+    for (final (name, data) in [
+      ('in a day', day([entry('a', wed(9), wed(13))])),
+      ('in a week', week([entry('a', wed(9), wed(13))])),
+    ]) {
+      testWidgets('with AM and PM, $name', (tester) async {
+        await pump(tester, data, FakeLayoutDelegate());
+
+        final labels = hourLabels(tester).toList();
+        expect(
+          labels.map((label) => label.text.toPlainText()),
+          containsAll(['10:00 AM', '12:00 PM']),
+        );
+        for (final label in labels) {
+          expect(
+            label.didExceedMaxLines,
+            isFalse,
+            reason: '"${label.text.toPlainText()}" is cut',
+          );
+        }
+      });
+    }
+
+    testWidgets('with large text', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(
+        tester,
+        week([entry('a', wed(9), wed(13))]),
+        FakeLayoutDelegate(),
+      );
+
+      for (final label in hourLabels(tester)) {
+        expect(label.didExceedMaxLines, isFalse);
+      }
+    });
   });
 
   testWidgets('can always be pulled to refresh', (tester) async {

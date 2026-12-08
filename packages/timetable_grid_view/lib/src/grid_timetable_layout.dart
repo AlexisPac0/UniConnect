@@ -79,7 +79,8 @@ class GridTimetableLayout implements TimetableLayout {
   }
 }
 
-const double _axisWidth = 52;
+/// Narrowest width of the hour axis; it grows to fit its widest label.
+const double _minAxisWidth = 52;
 const double _minTileHeight = 24;
 const double _wideTile = 120;
 
@@ -100,6 +101,7 @@ class _TimetableGrid extends StatelessWidget {
     final (firstHour, lastHour) = layout.hoursOf(data);
     final banner = delegate.buildBanner(context);
     final hours = lastHour - firstHour;
+    final axis = _HourAxis.of(context, firstHour: firstHour, hours: hours);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,7 +117,12 @@ class _TimetableGrid extends StatelessWidget {
             child: banner,
           ),
         if (data.period == TimetablePeriod.week)
-          _DayHeaders(days: columns, data: data, delegate: delegate),
+          _DayHeaders(
+            days: columns,
+            data: data,
+            delegate: delegate,
+            axisWidth: axis.width,
+          ),
         Expanded(
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -126,10 +133,9 @@ class _TimetableGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    width: _axisWidth,
-                    child: _HourAxis(
-                      firstHour: firstHour,
-                      hours: hours,
+                    width: axis.width,
+                    child: _HourAxisLabels(
+                      axis: axis,
                       hourHeight: layout.hourHeight,
                     ),
                   ),
@@ -161,11 +167,15 @@ class _DayHeaders extends StatelessWidget {
     required this.days,
     required this.data,
     required this.delegate,
+    required this.axisWidth,
   });
 
   final List<DateTime> days;
   final TimetableLayoutData data;
   final TimetableLayoutDelegate delegate;
+
+  /// Width of the hour axis, left empty above it.
+  final double axisWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +195,7 @@ class _DayHeaders extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: TimetableSpacing.xs),
         child: Row(
           children: [
-            const SizedBox(width: _axisWidth),
+            SizedBox(width: axisWidth),
             for (final day in days)
               Expanded(
                 child: Semantics(
@@ -243,39 +253,80 @@ class _DayHeader extends StatelessWidget {
 }
 
 /// The hours on the left of the grid, in the 12/24-hour format of the
-/// device.
-class _HourAxis extends StatelessWidget {
+/// device, and the width that fits the widest one ("10:00 AM" in English).
+class _HourAxis {
   const _HourAxis({
-    required this.firstHour,
-    required this.hours,
-    required this.hourHeight,
+    required this.labels,
+    required this.style,
+    required this.width,
   });
 
-  final int firstHour;
-  final int hours;
+  factory _HourAxis.of(
+    BuildContext context, {
+    required int firstHour,
+    required int hours,
+  }) {
+    final theme = Theme.of(context);
+    final localizations = MaterialLocalizations.of(context);
+    final use24Hour = MediaQuery.alwaysUse24HourFormatOf(context);
+    final style = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final labels = [
+      for (var i = 0; i < hours; i++)
+        localizations.formatTimeOfDay(
+          TimeOfDay(hour: firstHour + i, minute: 0),
+          alwaysUse24HourFormat: use24Hour,
+        ),
+    ];
+
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+
+    return _HourAxis(
+      labels: labels,
+      style: style,
+      width: math.max(
+        _minAxisWidth,
+        (widest + 2 * TimetableSpacing.xs).ceilToDouble(),
+      ),
+    );
+  }
+
+  /// One label per hour, from the first hour of the grid.
+  final List<String> labels;
+  final TextStyle? style;
+  final double width;
+}
+
+class _HourAxisLabels extends StatelessWidget {
+  const _HourAxisLabels({required this.axis, required this.hourHeight});
+
+  final _HourAxis axis;
   final double hourHeight;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final localizations = MaterialLocalizations.of(context);
-    final use24Hour = MediaQuery.alwaysUse24HourFormatOf(context);
     return ExcludeSemantics(
       child: Stack(
         children: [
-          for (var i = 0; i < hours; i++)
+          for (final (i, label) in axis.labels.indexed)
             Positioned(
               top: i * hourHeight,
               left: 0,
               right: TimetableSpacing.xs,
               child: Text(
-                localizations.formatTimeOfDay(
-                  TimeOfDay(hour: firstHour + i, minute: 0),
-                  alwaysUse24HourFormat: use24Hour,
-                ),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                label,
+                style: axis.style,
                 textAlign: TextAlign.end,
                 maxLines: 1,
               ),
