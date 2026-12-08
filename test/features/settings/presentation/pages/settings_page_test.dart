@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
@@ -34,17 +33,19 @@ void main() {
     );
   }
 
-  /// Semantics of the option titled [title], merged by its list tile.
-  SemanticsNode optionSemantics(WidgetTester tester, String title) {
-    return tester.getSemantics(
+  /// Whether the RadioGroup value matches the option titled [title].
+  bool isOptionSelected(WidgetTester tester, String title) {
+    final group = tester.widget<RadioGroup<dynamic>>(
+      find.byWidgetPredicate((widget) => widget is RadioGroup),
+    );
+    final option = tester.widget<RadioListTile<dynamic>>(
       find.ancestor(
         of: find.text(title),
         matching: find.byWidgetPredicate((widget) => widget is RadioListTile),
       ),
     );
+    return option.value == group.groupValue;
   }
-
-  final isCheckedOption = isSemantics(isChecked: true);
 
   testWidgets('shows the three language options', (tester) async {
     await pumpView(tester);
@@ -61,8 +62,8 @@ void main() {
   ) async {
     await pumpView(tester);
 
-    expect(optionSemantics(tester, 'System default'), isCheckedOption);
-    expect(optionSemantics(tester, 'Hrvatski'), isNot(isCheckedOption));
+    expect(isOptionSelected(tester, 'System default'), isTrue);
+    expect(isOptionSelected(tester, 'Hrvatski'), isFalse);
   });
 
   testWidgets('picking Hrvatski translates the screen and saves it', (
@@ -76,7 +77,7 @@ void main() {
     expect(controller.preferredLocale, const Locale('hr'));
     expect(store.languageCode, 'hr');
     expect(find.widgetWithText(AppBar, 'Postavke'), findsOneWidget);
-    expect(optionSemantics(tester, 'Hrvatski'), isCheckedOption);
+    expect(isOptionSelected(tester, 'Hrvatski'), isTrue);
     // Language names stay in their own language.
     expect(find.text('Hrvatski'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);

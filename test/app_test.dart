@@ -18,8 +18,10 @@ import 'package:uniconnect/features/profile/data/datasources/user_profile_data_s
 import 'package:uniconnect/features/profile/data/models/user_profile_model.dart';
 import 'package:uniconnect/features/profile/domain/failures/profile_failures.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_controller.dart';
+import 'package:uniconnect/features/timetable/data/datasources/lecture_data_source.dart';
 import 'package:uniconnect/features/timetable/data/datasources/timetable_data_source.dart';
 import 'package:uniconnect/features/timetable/data/models/lecture_model.dart';
+import 'package:uniconnect/features/timetable/data/models/taught_course_model.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 
 import 'helpers/in_memory_locale_preference_store.dart';
@@ -97,6 +99,26 @@ class FakeTimetableDataSource implements TimetableDataSource {
   Future<LectureModel?> getLecture(String lectureId) async => null;
 }
 
+/// Stands for Firestore: lecture management and professor timetables.
+class FakeLectureDataSource implements LectureDataSource {
+  @override
+  Future<List<LectureModel>> getStudentLectures(String studentId) async => [];
+
+  @override
+  Future<List<LectureModel>> getProfessorLectures(String professorId) async =>
+      [];
+
+  @override
+  Future<List<TaughtCourseModel>> getTaughtCourses(String professorId) async =>
+      [];
+
+  @override
+  Future<LectureModel> createLecture(LectureModel lecture) async => lecture;
+
+  @override
+  Future<LectureModel> updateLecture(LectureModel lecture) async => lecture;
+}
+
 /// End-to-end smoke tests with the real dependency graph.
 ///
 /// Firebase is never touched: the Firebase data sources are replaced by
@@ -121,7 +143,9 @@ void main() {
         FakeUserProfileDataSource.new,
       )
       ..unregister<TimetableDataSource>()
-      ..registerLazySingleton<TimetableDataSource>(FakeTimetableDataSource.new);
+      ..registerLazySingleton<TimetableDataSource>(FakeTimetableDataSource.new)
+      ..unregister<LectureDataSource>()
+      ..registerLazySingleton<LectureDataSource>(FakeLectureDataSource.new);
   }
 
   setUp(() {
