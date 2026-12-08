@@ -555,14 +555,20 @@ class _LayoutPicker extends StatelessWidget {
         for (final layout in layouts.all)
           PopupMenuItem<String>(
             value: layout.id,
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(layout.icon),
-              title: Text(layout.label.resolve(locale)),
-              trailing: layout.id == selected.id
-                  ? const Icon(Icons.check)
-                  : null,
+            child: Semantics(
               selected: layout.id == selected.id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(layout.icon),
+                  const SizedBox(width: AppSpacing.md),
+                  Text(layout.label.resolve(locale)),
+                  if (layout.id == selected.id) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    Icon(Icons.check, color: context.colors.primary),
+                  ],
+                ],
+              ),
             ),
           ),
       ],
