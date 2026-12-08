@@ -11,6 +11,7 @@ import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
 import 'package:uniconnect/features/timetable/presentation/pages/lecture_details_page.dart';
+import 'package:uniconnect/features/timetable/presentation/pages/schedule_lecture_page.dart';
 import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
 
 /// Builds the router of the app.
@@ -55,6 +56,10 @@ GoRouter createAppRouter(AppSession session) {
         path: AppRoutes.lectureDetails,
         builder: (_, state) =>
             LectureDetailsPage(lectureId: state.pathParameters['lectureId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.scheduleLecture,
+        builder: (_, _) => const ScheduleLecturePage(),
       ),
       GoRoute(
         path: AppRoutes.attendanceSession,

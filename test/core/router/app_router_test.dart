@@ -53,6 +53,7 @@ void main() {
     final features = {
       AppRoutes.timetable: AppFeature.timetable,
       AppRoutes.lectureDetailsPath('42'): AppFeature.timetable,
+      AppRoutes.scheduleLecture: AppFeature.lectureScheduling,
       AppRoutes.qrScan: AppFeature.attendanceCheckIn,
       AppRoutes.myAttendance: AppFeature.myAttendance,
       AppRoutes.attendanceSession: AppFeature.attendanceSession,

@@ -51,12 +51,18 @@ import 'package:uniconnect/features/profile/data/repositories/user_profile_repos
 import 'package:uniconnect/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:uniconnect/features/profile/domain/usecases/get_user_profile.dart';
 import 'package:uniconnect/features/profile/presentation/session/session_controller.dart';
+import 'package:uniconnect/features/timetable/data/datasources/lecture_data_source.dart';
 import 'package:uniconnect/features/timetable/data/datasources/timetable_data_source.dart';
+import 'package:uniconnect/features/timetable/data/repositories/lecture_repository_impl.dart';
 import 'package:uniconnect/features/timetable/data/repositories/timetable_repository_impl.dart';
+import 'package:uniconnect/features/timetable/domain/repositories/lecture_repository.dart';
 import 'package:uniconnect/features/timetable/domain/repositories/timetable_repository.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_lecture_details.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/get_taught_courses.dart';
+import 'package:uniconnect/features/timetable/domain/usecases/schedule_lecture.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/lecture_details_cubit.dart';
+import 'package:uniconnect/features/timetable/presentation/cubit/schedule_lecture_cubit.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
 
 /// Global service locator.
@@ -188,7 +194,8 @@ void _registerCoursesFeature() {
 }
 
 /// The timetable cubit takes the id of the signed-in student:
-/// `getIt<TimetableCubit>(param1: studentId)`.
+/// `getIt<TimetableCubit>(param1: studentId)`. The schedule lecture cubit
+/// reads the signed-in professor from the [AppSession].
 void _registerTimetableFeature() {
   getIt
     ..registerLazySingleton<TimetableDataSource>(
@@ -203,7 +210,22 @@ void _registerTimetableFeature() {
       (studentId, _) =>
           TimetableCubit(getStudentTimetable: getIt(), studentId: studentId),
     )
-    ..registerFactory(() => LectureDetailsCubit(getIt()));
+    ..registerFactory(() => LectureDetailsCubit(getIt()))
+    ..registerLazySingleton<LectureDataSource>(
+      () => FirestoreLectureDataSource(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<LectureRepository>(
+      () => LectureRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton(() => GetTaughtCourses(getIt()))
+    ..registerLazySingleton(() => ScheduleLecture(getIt()))
+    ..registerFactory(
+      () => ScheduleLectureCubit(
+        getTaughtCourses: getIt(),
+        scheduleLecture: getIt(),
+        session: getIt(),
+      ),
+    );
 }
 
 void _registerNotificationsFeature() {

@@ -44,6 +44,12 @@ class InMemoryHomeDataSource implements HomeDataSource {
         'action': 'timetable',
       },
       {
+        'id': 'professor-schedule-lecture',
+        'title': 'Schedule a lecture',
+        'description': 'Add a lecture of one of your courses to the timetable.',
+        'action': 'scheduleLecture',
+      },
+      {
         'id': 'professor-session',
         'title': 'Start an attendance session',
         'description': 'Display a QR code so that students can check in.',

@@ -71,8 +71,43 @@ class LectureModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
+  /// Fields of the document, without `id`, `createdAt` and `updatedAt`,
+  /// which the data source sets. The optional fields are left out when they
+  /// are `null`. The inverse of [LectureModel.fromMap].
+  Map<String, dynamic> toMap() {
+    final previous = previousDetails;
+    return {
+      'courseId': courseId,
+      'courseCode': courseCode,
+      'courseName': courseName,
+      'professorId': professorId,
+      'professorName': professorName,
+      'title': ?title,
+      'room': room,
+      'startTime': Timestamp.fromDate(startTime),
+      'endTime': Timestamp.fromDate(endTime),
+      'status': _statusName(status),
+      'cancellationReason': ?cancellationReason,
+      if (previous != null)
+        'previousDetails': {
+          'room': previous.room,
+          'startTime': Timestamp.fromDate(previous.startTime),
+          'endTime': Timestamp.fromDate(previous.endTime),
+        },
+    };
+  }
+
   /// The stored strings are listed explicitly so that renaming a
   /// [LectureStatus] value cannot silently break the existing documents.
+  static String _statusName(LectureStatus status) {
+    return switch (status) {
+      LectureStatus.scheduled => 'scheduled',
+      LectureStatus.moved => 'moved',
+      LectureStatus.cancelled => 'cancelled',
+    };
+  }
+
+  /// See [_statusName].
   static LectureStatus _parseStatus(String id, Object? value) {
     return switch (value) {
       'scheduled' => LectureStatus.scheduled,

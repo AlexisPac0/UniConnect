@@ -19,6 +19,9 @@ abstract final class AppRoutes {
   static const String timetable = '/timetable';
   static const String lectureDetails = '/timetable/lectures/:lectureId';
 
+  /// Outside `/timetable`, which students can open too.
+  static const String scheduleLecture = '/lectures/new';
+
   // Attendance module.
   static const String attendanceSession = '/attendance/session';
   static const String qrScan = '/attendance/scan';
@@ -46,6 +49,7 @@ abstract final class AppRoutes {
   /// (`/timetable` covers `/timetable/lectures/42`).
   static const Map<String, AppFeature> _featureByRoute = {
     timetable: AppFeature.timetable,
+    scheduleLecture: AppFeature.lectureScheduling,
     qrScan: AppFeature.attendanceCheckIn,
     myAttendance: AppFeature.myAttendance,
     attendanceSession: AppFeature.attendanceSession,

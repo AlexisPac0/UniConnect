@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniconnect/features/timetable/data/models/lecture_model.dart';
+import 'package:uniconnect/features/timetable/data/models/taught_course_model.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 
 import '../../fixtures.dart';
@@ -104,5 +105,77 @@ void main() {
     test('$label throws a FormatException', () {
       expect(() => parse(documentWith(changes)), throwsFormatException);
     });
+  });
+
+  group('toMap', () {
+    test('writes the fields of the Firestore data model', () {
+      expect(lectureModel(tLecture).toMap(), {
+        'courseId': 'course-1',
+        'courseCode': 'CS302',
+        'courseName': 'Mobile Application Development',
+        'professorId': 'prof-1',
+        'professorName': 'Ana Horvat',
+        'title': 'Introduction to Flutter',
+        'room': 'Amphi Turing',
+        'startTime': Timestamp.fromDate(tStart),
+        'endTime': Timestamp.fromDate(tEnd),
+        'status': 'scheduled',
+      });
+    });
+
+    test('leaves the missing optional fields out', () {
+      final map = LectureModel.fromMap(
+        'l1',
+        documentWith({'title': null}),
+      ).toMap();
+
+      expect(map.containsKey('title'), isFalse);
+      expect(map.containsKey('cancellationReason'), isFalse);
+      expect(map.containsKey('previousDetails'), isFalse);
+    });
+
+    test('writes the status by name', () {
+      expect(lectureModel(tMobileLecture).toMap()['status'], 'scheduled');
+      expect(lectureModel(tMovedLecture).toMap()['status'], 'moved');
+      expect(lectureModel(tCancelledLecture).toMap()['status'], 'cancelled');
+    });
+
+    for (final lecture in [tMobileLecture, tMovedLecture, tCancelledLecture]) {
+      test('is read back by fromMap (${lecture.status.name})', () {
+        expect(
+          LectureModel.fromMap(
+            lecture.id,
+            lectureModel(lecture).toMap(),
+          ).toEntity(),
+          lecture,
+        );
+      });
+    }
+  });
+
+  group('TaughtCourseModel', () {
+    test('reads the code and the name, ignoring other fields', () {
+      final course = TaughtCourseModel.fromMap('course-1', {
+        'code': 'CS302',
+        'name': 'Mobile Application Development',
+        'semester': '2026-FALL',
+        'professorIds': ['prof-1'],
+      });
+
+      expect(course.toEntity(), tCourse);
+    });
+
+    for (final map in <Map<String, dynamic>>[
+      {'name': 'Mobile Application Development'},
+      {'code': 'CS302'},
+      {'code': 302, 'name': 'Mobile Application Development'},
+    ]) {
+      test('throws a FormatException for $map', () {
+        expect(
+          () => TaughtCourseModel.fromMap('course-1', map),
+          throwsFormatException,
+        );
+      });
+    }
   });
 }
