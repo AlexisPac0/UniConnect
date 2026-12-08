@@ -50,6 +50,17 @@ npm run seed:users -- --prod
 Both passwords need 12+ characters and must differ. Share them privately,
 never in the repository.
 
+To fill the timetable of `student1@uniconnect.test` for the current week
+(3 courses, 7 lectures including a moved and a cancelled one), run after the
+users seed:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=./service-account.json \
+TZ=Europe/Zagreb npm run seed:timetable -- --prod
+```
+
+Run it again each week: it replaces the lectures with those of the new week.
+
 ## Checks
 
 Run before opening a pull request (CI runs the same):

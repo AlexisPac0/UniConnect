@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test:rules": "firebase emulators:exec --only firestore --project demo-uniconnect 'node --test firestore-tests/firestore.rules.test.mjs'",
-    "seed:users": "node scripts/seed-users.mjs"
+    "seed:users": "node scripts/seed-users.mjs",
+    "seed:timetable": "node scripts/seed-timetable.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
