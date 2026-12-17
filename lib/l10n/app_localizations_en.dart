@@ -638,7 +638,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get attendanceQrError => 'Could not load the QR code. Please try again.';
+  String get attendanceQrError =>
+      'Could not load the QR code. Please try again.';
 
   @override
   String get attendanceSessionOpenHint =>

@@ -637,7 +637,8 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get attendanceQrError => 'Nije moguće učitati QR kod. Pokušajte ponovno.';
+  String get attendanceQrError =>
+      'Nije moguće učitati QR kod. Pokušajte ponovno.';
 
   @override
   String get attendanceSessionOpenHint =>
