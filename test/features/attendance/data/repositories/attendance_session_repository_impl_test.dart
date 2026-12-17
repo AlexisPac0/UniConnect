@@ -90,6 +90,24 @@ void main() {
     verify(() => dataSource.closeSession('s1')).called(1);
   });
 
+  group('readSessionSecret', () {
+    test('returns the session secret', () async {
+      when(() => dataSource.readSessionSecret('s1'))
+          .thenAnswer((_) async => 'secret');
+      expect(await repository.readSessionSecret('s1'), const Success('secret'));
+    });
+
+    test('maps permission errors to a failure', () async {
+      when(() => dataSource.readSessionSecret('s1')).thenThrow(
+        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+      );
+      expect(
+        await repository.readSessionSecret('s1'),
+        const Failure<String>(NotLectureProfessorFailure()),
+      );
+    });
+  });
+
   group('errors', () {
     Future<AppFailure> closeFailure(Object error) async {
       when(() => dataSource.closeSession('s1')).thenThrow(error);

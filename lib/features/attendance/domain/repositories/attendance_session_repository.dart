@@ -18,6 +18,9 @@ abstract interface class AttendanceSessionRepository {
     required int tokenRotationIntervalSeconds,
   });
 
+  /// Reads the private QR signing secret of an open session.
+  Future<Result<String>> readSessionSecret(String sessionId);
+
   /// Closes [session] and returns it closed.
   Future<Result<AttendanceSession>> closeSession(AttendanceSession session);
 }

@@ -41,6 +41,11 @@ class AttendanceSessionRepositoryImpl implements AttendanceSessionRepository {
   }
 
   @override
+  Future<Result<String>> readSessionSecret(String sessionId) {
+    return _guard(() => _dataSource.readSessionSecret(sessionId));
+  }
+
+  @override
   Future<Result<AttendanceSession>> closeSession(AttendanceSession session) {
     return _guard(() async {
       final model = await _dataSource.closeSession(session.id);
