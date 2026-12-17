@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:uniconnect/core/l10n/l10n.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
@@ -35,7 +36,7 @@ class OpenSessionPanel extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed ?? false) await cubit.close();
+    if (confirmed ?? false) await cubit.closeSession();
   }
 
   @override
@@ -43,6 +44,8 @@ class OpenSessionPanel extends StatelessWidget {
     final l10n = context.l10n;
     final lecture = state.lecture;
     final failure = state.failure;
+    final token = state.qrToken;
+    final seconds = state.qrSecondsRemaining;
     final openedAt = MaterialLocalizations.of(
       context,
     ).formatTimeOfDay(TimeOfDay.fromDateTime(state.session.openedAt));
@@ -74,6 +77,36 @@ class OpenSessionPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          if (state.isQrLoading) const Center(child: AppLoader()),
+          if (token != null && seconds != null) ...[
+            Center(
+              child: QrImageView(
+                data: token,
+                size: 240,
+                backgroundColor: const ColorScheme.light().surface,
+              ),
+            ),
+            Text(
+              l10n.attendanceQrCountdown(seconds),
+              textAlign: TextAlign.center,
+              style: context.textStyles.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (state.qrFailure != null) ...[
+            Text(
+              l10n.attendanceQrError,
+              textAlign: TextAlign.center,
+              style: context.textStyles.bodyMedium?.copyWith(
+                color: context.colors.error,
+              ),
+            ),
+            AppButton(
+              label: l10n.commonRetry,
+              onPressed: context.read<AttendanceSessionCubit>().retryQr,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           Text(l10n.attendanceSessionOpenHint, textAlign: TextAlign.center),
           if (failure != null) ...[
             const SizedBox(height: AppSpacing.sm),

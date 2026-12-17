@@ -24,6 +24,7 @@ void main() {
     cubit = MockAttendanceSessionCubit();
     when(cubit.load).thenAnswer((_) async {});
     when(cubit.close).thenAnswer((_) async {});
+    when(cubit.closeSession).thenAnswer((_) async {});
     when(cubit.backToLectures).thenAnswer((_) async {});
     when(() => cubit.open(tLecture)).thenAnswer((_) async {});
   });
@@ -135,7 +136,7 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
-    verify(cubit.close).called(1);
+    verify(cubit.closeSession).called(1);
   });
 
   testWidgets('keeps the session open when the dialog is cancelled', (
@@ -151,7 +152,7 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    verifyNever(cubit.close);
+    verifyNever(cubit.closeSession);
   });
 
   testWidgets('shows why the session could not be closed', (tester) async {

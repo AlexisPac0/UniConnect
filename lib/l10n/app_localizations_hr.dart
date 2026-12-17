@@ -632,6 +632,14 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String attendanceQrCountdown(int seconds) {
+    return 'Novi kod za $seconds s';
+  }
+
+  @override
+  String get attendanceQrError => 'Nije moguće učitati QR kod. Pokušajte ponovno.';
+
+  @override
   String get attendanceSessionOpenHint =>
       'Studenti mogu evidentirati dolazak dok ne zatvorite evidenciju.';
 

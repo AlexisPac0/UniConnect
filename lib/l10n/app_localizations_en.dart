@@ -633,6 +633,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String attendanceQrCountdown(int seconds) {
+    return 'New code in $seconds s';
+  }
+
+  @override
+  String get attendanceQrError => 'Could not load the QR code. Please try again.';
+
+  @override
   String get attendanceSessionOpenHint =>
       'Students can check in until you close the session.';
 
