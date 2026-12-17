@@ -1135,6 +1135,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English'**
   String get languageNameEnglish;
+
+  /// Instruction above the professor's lectures of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the lecture to take attendance for.'**
+  String get attendanceSessionChooseLecture;
+
+  /// The professor gives no lecture today.
+  ///
+  /// In en, this message translates to:
+  /// **'No lecture today'**
+  String get attendanceSessionNoLectureTitle;
+
+  /// Explains why no lecture is listed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can take attendance for the lectures you give today.'**
+  String get attendanceSessionNoLectureMessage;
+
+  /// Shown while the attendance session is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance is open'**
+  String get attendanceSessionOpenTitle;
+
+  /// When the attendance session was opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened at {time}'**
+  String attendanceSessionOpenedAt(String time);
+
+  /// Explains what an open session means.
+  ///
+  /// In en, this message translates to:
+  /// **'Students can check in until you close the session.'**
+  String get attendanceSessionOpenHint;
+
+  /// Button that closes the attendance session.
+  ///
+  /// In en, this message translates to:
+  /// **'Close session'**
+  String get attendanceSessionClose;
+
+  /// Title of the dialog confirming that the session is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the session?'**
+  String get attendanceSessionCloseConfirmTitle;
+
+  /// Consequence of closing the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Students will no longer be able to check in.'**
+  String get attendanceSessionCloseConfirmMessage;
+
+  /// Confirms closing the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get attendanceSessionCloseConfirm;
+
+  /// Shown once the attendance session is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Session closed'**
+  String get attendanceSessionClosedTitle;
+
+  /// Goes back to the list of the professor's lectures.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to my lectures'**
+  String get attendanceSessionBackToLectures;
+
+  /// The professor's lectures failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your lectures. Please try again.'**
+  String get attendanceSessionErrorLoad;
+
+  /// The attendance session could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the session. Please try again.'**
+  String get attendanceSessionErrorOpen;
+
+  /// The attendance session could not be closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not close the session. Please try again.'**
+  String get attendanceSessionErrorClose;
+
+  /// The lecture is given by another professor.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only take attendance for your own lectures.'**
+  String get attendanceSessionErrorNotProfessor;
+
+  /// Attendance cannot be taken for a cancelled lecture.
+  ///
+  /// In en, this message translates to:
+  /// **'This lecture is cancelled.'**
+  String get attendanceSessionErrorCancelled;
 }
 
 class _AppLocalizationsDelegate

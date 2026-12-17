@@ -611,4 +611,65 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get languageNameEnglish => 'English';
+
+  @override
+  String get attendanceSessionChooseLecture =>
+      'Odaberite predavanje za koje vodite evidenciju prisutnosti.';
+
+  @override
+  String get attendanceSessionNoLectureTitle => 'Danas nema predavanja';
+
+  @override
+  String get attendanceSessionNoLectureMessage =>
+      'Prisutnost možete evidentirati za predavanja koja danas održavate.';
+
+  @override
+  String get attendanceSessionOpenTitle => 'Evidencija je otvorena';
+
+  @override
+  String attendanceSessionOpenedAt(String time) {
+    return 'Otvoreno u $time';
+  }
+
+  @override
+  String get attendanceSessionOpenHint =>
+      'Studenti mogu evidentirati dolazak dok ne zatvorite evidenciju.';
+
+  @override
+  String get attendanceSessionClose => 'Zatvori evidenciju';
+
+  @override
+  String get attendanceSessionCloseConfirmTitle => 'Zatvoriti evidenciju?';
+
+  @override
+  String get attendanceSessionCloseConfirmMessage =>
+      'Studenti više neće moći evidentirati dolazak.';
+
+  @override
+  String get attendanceSessionCloseConfirm => 'Zatvori';
+
+  @override
+  String get attendanceSessionClosedTitle => 'Evidencija je zatvorena';
+
+  @override
+  String get attendanceSessionBackToLectures => 'Natrag na moja predavanja';
+
+  @override
+  String get attendanceSessionErrorLoad =>
+      'Nije moguće učitati vaša predavanja. Pokušajte ponovno.';
+
+  @override
+  String get attendanceSessionErrorOpen =>
+      'Nije moguće otvoriti evidenciju. Pokušajte ponovno.';
+
+  @override
+  String get attendanceSessionErrorClose =>
+      'Nije moguće zatvoriti evidenciju. Pokušajte ponovno.';
+
+  @override
+  String get attendanceSessionErrorNotProfessor =>
+      'Prisutnost možete evidentirati samo za svoja predavanja.';
+
+  @override
+  String get attendanceSessionErrorCancelled => 'Ovo predavanje je otkazano.';
 }

@@ -185,5 +185,22 @@
   "settingsLanguageSystem": "Zadano u sustavu",
   "settingsLanguageSystemSubtitle": "Prati jezik vašeg uređaja",
   "languageNameCroatian": "Hrvatski",
-  "languageNameEnglish": "English"
+  "languageNameEnglish": "English",
+  "attendanceSessionChooseLecture": "Odaberite predavanje za koje vodite evidenciju prisutnosti.",
+  "attendanceSessionNoLectureTitle": "Danas nema predavanja",
+  "attendanceSessionNoLectureMessage": "Prisutnost možete evidentirati za predavanja koja danas održavate.",
+  "attendanceSessionOpenTitle": "Evidencija je otvorena",
+  "attendanceSessionOpenedAt": "Otvoreno u {time}",
+  "attendanceSessionOpenHint": "Studenti mogu evidentirati dolazak dok ne zatvorite evidenciju.",
+  "attendanceSessionClose": "Zatvori evidenciju",
+  "attendanceSessionCloseConfirmTitle": "Zatvoriti evidenciju?",
+  "attendanceSessionCloseConfirmMessage": "Studenti više neće moći evidentirati dolazak.",
+  "attendanceSessionCloseConfirm": "Zatvori",
+  "attendanceSessionClosedTitle": "Evidencija je zatvorena",
+  "attendanceSessionBackToLectures": "Natrag na moja predavanja",
+  "attendanceSessionErrorLoad": "Nije moguće učitati vaša predavanja. Pokušajte ponovno.",
+  "attendanceSessionErrorOpen": "Nije moguće otvoriti evidenciju. Pokušajte ponovno.",
+  "attendanceSessionErrorClose": "Nije moguće zatvoriti evidenciju. Pokušajte ponovno.",
+  "attendanceSessionErrorNotProfessor": "Prisutnost možete evidentirati samo za svoja predavanja.",
+  "attendanceSessionErrorCancelled": "Ovo predavanje je otkazano."
 }

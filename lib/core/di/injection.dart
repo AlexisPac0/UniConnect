@@ -12,6 +12,12 @@ import 'package:uniconnect/core/l10n/locale_preference_store.dart';
 import 'package:uniconnect/core/router/app_router.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
+import 'package:uniconnect/features/attendance/data/datasources/attendance_session_data_source.dart';
+import 'package:uniconnect/features/attendance/data/repositories/attendance_session_repository_impl.dart';
+import 'package:uniconnect/features/attendance/domain/repositories/attendance_session_repository.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/close_attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/open_attendance_session.dart';
+import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:uniconnect/features/auth/domain/repositories/auth_repository.dart';
@@ -95,6 +101,7 @@ void configureDependencies() {
   _registerProfileFeature();
   _registerCoursesFeature();
   _registerTimetableFeature();
+  _registerAttendanceFeature();
   _registerTimetableViews();
   _registerNotificationsFeature();
 }
@@ -299,5 +306,27 @@ void _registerNotificationsFeature() {
         watchLectureNotificationTaps: getIt(),
       ),
       dispose: (controller) => controller.dispose(),
+    );
+}
+
+/// The attendance session cubit reads the signed-in professor from the
+/// [AppSession].
+void _registerAttendanceFeature() {
+  getIt
+    ..registerLazySingleton<AttendanceSessionDataSource>(
+      () => FirestoreAttendanceSessionDataSource(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<AttendanceSessionRepository>(
+      () => AttendanceSessionRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton(() => OpenAttendanceSession(getIt()))
+    ..registerLazySingleton(() => CloseAttendanceSession(getIt()))
+    ..registerFactory(
+      () => AttendanceSessionCubit(
+        getProfessorLectures: getIt(),
+        openAttendanceSession: getIt(),
+        closeAttendanceSession: getIt(),
+        session: getIt(),
+      ),
     );
 }
