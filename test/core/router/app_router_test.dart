@@ -15,6 +15,8 @@ import 'package:uniconnect/core/session/role_access_policy.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/widgets/placeholder_page.dart';
 import 'package:uniconnect/core/widgets/splash_page.dart';
+import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
+import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/sign_out_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
@@ -44,6 +46,9 @@ class MockCoursesCubit extends MockCubit<CoursesState>
 
 class MockTimetableCubit extends MockCubit<TimetableState>
     implements TimetableCubit {}
+
+class MockAttendanceSessionCubit extends MockCubit<AttendanceSessionState>
+    implements AttendanceSessionCubit {}
 
 class MockLectureDetailsCubit extends MockCubit<LectureDetailsState>
     implements LectureDetailsCubit {}
@@ -285,6 +290,15 @@ void main() {
       when(() => lectureCubit.load(any())).thenAnswer((_) async {});
       getIt.registerFactory<LectureDetailsCubit>(() => lectureCubit);
       lectureDetailsCubit = lectureCubit;
+
+      final attendanceSessionCubit = MockAttendanceSessionCubit();
+      when(
+        () => attendanceSessionCubit.state,
+      ).thenReturn(const AttendanceSessionLectures(lectures: []));
+      when(attendanceSessionCubit.load).thenAnswer((_) async {});
+      getIt.registerFactory<AttendanceSessionCubit>(
+        () => attendanceSessionCubit,
+      );
     });
 
     tearDown(() => getIt.reset());
@@ -400,9 +414,18 @@ void main() {
       expect(currentPath(router), AppRoutes.professorHome);
     });
 
+    testWidgets('a professor opens the attendance session screen', (
+      tester,
+    ) async {
+      final router = await pumpRouter(tester, signedInAs(UserRole.professor));
+      router.go(AppRoutes.attendanceSession);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AttendanceSessionPage), findsOneWidget);
+    });
+
     // Each placeholder is opened with a role allowed to see it.
     final placeholders = {
-      AppRoutes.attendanceSession: ('Attendance session', UserRole.professor),
       AppRoutes.qrScan: ('Scan QR code', UserRole.student),
       AppRoutes.attendanceDashboard: (
         'Attendance dashboard',

@@ -612,4 +612,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNameEnglish => 'English';
+
+  @override
+  String get attendanceSessionChooseLecture =>
+      'Choose the lecture to take attendance for.';
+
+  @override
+  String get attendanceSessionNoLectureTitle => 'No lecture today';
+
+  @override
+  String get attendanceSessionNoLectureMessage =>
+      'You can take attendance for the lectures you give today.';
+
+  @override
+  String get attendanceSessionOpenTitle => 'Attendance is open';
+
+  @override
+  String attendanceSessionOpenedAt(String time) {
+    return 'Opened at $time';
+  }
+
+  @override
+  String get attendanceSessionOpenHint =>
+      'Students can check in until you close the session.';
+
+  @override
+  String get attendanceSessionClose => 'Close session';
+
+  @override
+  String get attendanceSessionCloseConfirmTitle => 'Close the session?';
+
+  @override
+  String get attendanceSessionCloseConfirmMessage =>
+      'Students will no longer be able to check in.';
+
+  @override
+  String get attendanceSessionCloseConfirm => 'Close';
+
+  @override
+  String get attendanceSessionClosedTitle => 'Session closed';
+
+  @override
+  String get attendanceSessionBackToLectures => 'Back to my lectures';
+
+  @override
+  String get attendanceSessionErrorLoad =>
+      'Could not load your lectures. Please try again.';
+
+  @override
+  String get attendanceSessionErrorOpen =>
+      'Could not open the session. Please try again.';
+
+  @override
+  String get attendanceSessionErrorClose =>
+      'Could not close the session. Please try again.';
+
+  @override
+  String get attendanceSessionErrorNotProfessor =>
+      'You can only take attendance for your own lectures.';
+
+  @override
+  String get attendanceSessionErrorCancelled => 'This lecture is cancelled.';
 }
