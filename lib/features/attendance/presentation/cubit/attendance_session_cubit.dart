@@ -95,7 +95,7 @@ class AttendanceSessionCubit extends Cubit<AttendanceSessionState> {
   }
 
   /// Closes the open session: students can no longer check in.
-  Future<void> close() async {
+  Future<void> closeSession() async {
     final current = state;
     if (current is! AttendanceSessionOpen || current.isClosing) return;
 

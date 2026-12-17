@@ -35,7 +35,7 @@ class OpenSessionPanel extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed ?? false) await cubit.close();
+    if (confirmed ?? false) await cubit.closeSession();
   }
 
   @override

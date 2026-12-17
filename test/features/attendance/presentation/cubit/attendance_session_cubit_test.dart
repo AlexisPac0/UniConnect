@@ -180,7 +180,7 @@ void main() {
       build: buildCubit,
       seed: () =>
           AttendanceSessionOpen(session: tOpenSession, lecture: tLecture),
-      act: (cubit) => cubit.close(),
+      act: (cubit) => cubit.closeSession(),
       expect: () => [
         AttendanceSessionOpen(
           session: tOpenSession,
@@ -199,7 +199,7 @@ void main() {
       build: buildCubit,
       seed: () =>
           AttendanceSessionOpen(session: tOpenSession, lecture: tLecture),
-      act: (cubit) => cubit.close(),
+      act: (cubit) => cubit.closeSession(),
       expect: () => [
         AttendanceSessionOpen(
           session: tOpenSession,
@@ -222,7 +222,7 @@ void main() {
         lecture: tLecture,
         isClosing: true,
       ),
-      act: (cubit) => cubit.close(),
+      act: (cubit) => cubit.closeSession(),
       expect: () => const <AttendanceSessionState>[],
       verify: (_) => verifyNever(() => closeAttendanceSession(any())),
     );
