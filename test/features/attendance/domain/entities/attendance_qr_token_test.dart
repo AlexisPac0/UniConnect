@@ -15,6 +15,13 @@ void main() {
     now: now,
   );
 
+  test('matches the HMAC-SHA256 interoperability vector', () {
+    expect(
+      generate(now),
+      'v1.session-1.179750880.EBkbcIvPZs2edHS0poQo6iq82H6wR5W2nuROLuMokTE=',
+    );
+  });
+
   test('rotates on a ten-second Unix time boundary', () {
     expect(generate(now), generate(now.add(const Duration(seconds: 9))));
     expect(generate(now), isNot(generate(now.add(const Duration(seconds: 10)))));
