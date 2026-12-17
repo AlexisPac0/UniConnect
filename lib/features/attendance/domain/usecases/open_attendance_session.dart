@@ -33,11 +33,11 @@ class OpenAttendanceSession
   /// QR codes change every 10 seconds (firestore-data-model.md).
   static const int tokenRotationIntervalSeconds = 10;
 
-  /// Example campus area of firestore-data-model.md.
+  /// FOI Varaždin campus (Pavlinska 2), as in firestore-data-model.md.
   // TODO(SCRUM-40): use the professor's location when opening the session.
   static const Geofence defaultGeofence = Geofence(
-    latitude: 45.8150,
-    longitude: 15.9819,
+    latitude: 46.3077,
+    longitude: 16.3381,
     radiusMeters: 250,
   );
 

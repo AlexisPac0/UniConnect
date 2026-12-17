@@ -435,6 +435,13 @@
   "@attendanceSessionOpenTitle": {"description": "Shown while the attendance session is open."},
   "attendanceSessionOpenedAt": "Opened at {time}",
   "@attendanceSessionOpenedAt": {"description": "When the attendance session was opened.", "placeholders": {"time": {"type": "String"}}},
+  "attendanceQrCountdown": "New code in {seconds} s",
+  "@attendanceQrCountdown": {
+    "description": "Seconds until the attendance QR code changes.",
+    "placeholders": {"seconds": {"type": "int"}}
+  },
+  "attendanceQrError": "Could not load the QR code. Please try again.",
+  "@attendanceQrError": {"description": "Attendance QR code load failure."},
   "attendanceSessionOpenHint": "Students can check in until you close the session.",
   "@attendanceSessionOpenHint": {"description": "Explains what an open session means."},
   "attendanceSessionClose": "Close session",

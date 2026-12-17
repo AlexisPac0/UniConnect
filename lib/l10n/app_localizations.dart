@@ -1166,6 +1166,18 @@ abstract class AppLocalizations {
   /// **'Opened at {time}'**
   String attendanceSessionOpenedAt(String time);
 
+  /// Seconds until the attendance QR code changes.
+  ///
+  /// In en, this message translates to:
+  /// **'New code in {seconds} s'**
+  String attendanceQrCountdown(int seconds);
+
+  /// Attendance QR code load failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the QR code. Please try again.'**
+  String get attendanceQrError;
+
   /// Explains what an open session means.
   ///
   /// In en, this message translates to:

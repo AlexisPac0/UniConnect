@@ -18,6 +18,8 @@ abstract interface class AttendanceSessionDataSource {
     required int tokenRotationIntervalSeconds,
   });
 
+  Future<String> readSessionSecret(String sessionId);
+
   Future<AttendanceSessionModel> closeSession(String sessionId);
 }
 
@@ -77,6 +79,22 @@ class FirestoreAttendanceSessionDataSource
       });
     await batch.commit();
     return _read(session);
+  }
+
+  @override
+  Future<String> readSessionSecret(String sessionId) async {
+    final snapshot = await _sessions
+        .doc(sessionId)
+        .collection('private')
+        .doc('secret')
+        .get(const GetOptions(source: Source.server));
+    final secret = snapshot.data()?['sessionSecret'];
+    if (secret is! String ||
+        !RegExp(r'^[A-Za-z0-9_-]{43}=?$').hasMatch(secret) ||
+        base64Url.decode(secret).length != 32) {
+      throw StateError('Invalid attendance session secret');
+    }
+    return secret;
   }
 
   @override

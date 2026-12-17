@@ -105,7 +105,7 @@ Created when a professor opens attendance for a specific lecture (UC8, UC9, UC11
 | `openedAt` | `timestamp` | Yes | Timestamp when opened |
 | `closedAt` | `timestamp` | No | Timestamp when closed |
 | `tokenRotationIntervalSeconds` | `number` | Yes | Token validity window (default: `10`) |
-| `geofence` | `map` | Yes | Campus coordinates & allowed radius (UC11):<br>`{ latitude: 45.8150, longitude: 15.9819, radiusMeters: 250 }` |
+| `geofence` | `map` | Yes | Campus coordinates & allowed radius (UC11):<br>`{ latitude: 46.3077, longitude: 16.3381, radiusMeters: 250 }` |
 
 **Subdocument `attendance_sessions/{sessionId}/private/secret`** (SCRUM-29):
 enrolled students can read the session document, so the QR seed is kept apart,
@@ -132,7 +132,7 @@ Individual check-in entries logged when a student scans the QR code or when a pr
 | `status` | `string` | Yes | Enum: `'present'`, `'absent'`, `'late'` |
 | `checkInMethod` | `string` | Yes | Enum: `'qr_code'`, `'manual_professor'` |
 | `checkInTime` | `timestamp` | Yes | Timestamp of check-in |
-| `studentLocation` | `map` | No | Geolocation captured during scan: `{ latitude: 45.8151, longitude: 15.9818, distanceMeters: 45.2 }` |
+| `studentLocation` | `map` | No | Geolocation captured during scan: `{ latitude: 46.3078, longitude: 16.3380, distanceMeters: 13.5 }` |
 | `isManualCorrection` | `boolean` | Yes | Flag indicating whether a professor manually updated this record (UC12) |
 | `correctedByProfessorId` | `string` | No | Professor UID who modified the status |
 | `correctedAt` | `timestamp` | No | Timestamp of the correction |

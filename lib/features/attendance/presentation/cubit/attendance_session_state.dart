@@ -56,27 +56,51 @@ final class AttendanceSessionOpen extends AttendanceSessionState {
     required this.lecture,
     this.isClosing = false,
     this.failure,
+    this.qrToken,
+    this.qrSecondsRemaining,
+    this.isQrLoading = false,
+    this.qrFailure,
   });
 
   final AttendanceSession session;
   final Lecture lecture;
   final bool isClosing;
 
+  final String? qrToken;
+  final int? qrSecondsRemaining;
+  final bool isQrLoading;
+  final AppFailure? qrFailure;
+
   /// Why the session could not be closed.
   final AppFailure? failure;
 
   /// [failure] replaces the previous one.
-  AttendanceSessionOpen copyWith({bool isClosing = false, AppFailure? failure}) {
+  AttendanceSessionOpen copyWith({
+    bool? isClosing,
+    AppFailure? failure,
+    String? qrToken,
+    int? qrSecondsRemaining,
+    bool? isQrLoading,
+    AppFailure? qrFailure,
+    bool clearQrFailure = false,
+  }) {
     return AttendanceSessionOpen(
       session: session,
       lecture: lecture,
-      isClosing: isClosing,
+      isClosing: isClosing ?? this.isClosing,
       failure: failure,
+      qrToken: qrToken ?? this.qrToken,
+      qrSecondsRemaining: qrSecondsRemaining ?? this.qrSecondsRemaining,
+      isQrLoading: isQrLoading ?? this.isQrLoading,
+      qrFailure: clearQrFailure ? null : qrFailure ?? this.qrFailure,
     );
   }
 
   @override
-  List<Object?> get props => [session, lecture, isClosing, failure];
+  List<Object?> get props => [
+    session, lecture, isClosing, failure, qrToken, qrSecondsRemaining,
+    isQrLoading, qrFailure,
+  ];
 }
 
 /// The session of [lecture] has been closed.

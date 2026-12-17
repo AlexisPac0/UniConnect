@@ -1,17 +1,25 @@
+import 'dart:convert';
+
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/attendance/domain/failures/attendance_failures.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/close_attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/get_attendance_session_secret.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/open_attendance_session.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
+import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_professor_lectures.dart';
 
+import '../../../../helpers/pump_themed.dart';
 import '../../fixtures.dart';
 
 class MockGetProfessorLectures extends Mock implements GetProfessorLectures {}
@@ -20,6 +28,9 @@ class MockOpenAttendanceSession extends Mock implements OpenAttendanceSession {}
 
 class MockCloseAttendanceSession extends Mock
     implements CloseAttendanceSession {}
+
+class MockGetAttendanceSessionSecret extends Mock
+    implements GetAttendanceSessionSecret {}
 
 Lecture lectureAt(
   String id,
@@ -45,6 +56,7 @@ void main() {
   late MockOpenAttendanceSession openAttendanceSession;
   late MockCloseAttendanceSession closeAttendanceSession;
   late AppSession session;
+  late MockGetAttendanceSessionSecret getAttendanceSessionSecret;
 
   final tParams = OpenAttendanceSessionParams(
     lecture: tLecture,
@@ -60,6 +72,10 @@ void main() {
     getProfessorLectures = MockGetProfessorLectures();
     openAttendanceSession = MockOpenAttendanceSession();
     closeAttendanceSession = MockCloseAttendanceSession();
+    getAttendanceSessionSecret = MockGetAttendanceSessionSecret();
+    when(() => getAttendanceSessionSecret(tOpenSession.id)).thenAnswer(
+      (_) async => Success(base64UrlEncode(List<int>.filled(32, 7))),
+    );
     session = AppSession(
       const SessionSignedIn(
         userId: tProfessorId,
@@ -69,13 +85,14 @@ void main() {
     );
   });
 
-  AttendanceSessionCubit buildCubit() {
+  AttendanceSessionCubit buildCubit({DateTime Function()? now}) {
     return AttendanceSessionCubit(
       getProfessorLectures: getProfessorLectures,
       openAttendanceSession: openAttendanceSession,
       closeAttendanceSession: closeAttendanceSession,
+      getAttendanceSessionSecret: getAttendanceSessionSecret,
       session: session,
-      now: () => tNow,
+      now: now ?? () => tNow,
     );
   }
 
@@ -139,7 +156,14 @@ void main() {
       act: (cubit) => cubit.open(tLecture),
       expect: () => [
         AttendanceSessionLectures(lectures: [tLecture], opening: tLecture),
-        AttendanceSessionOpen(session: tOpenSession, lecture: tLecture),
+        AttendanceSessionOpen(
+          session: tOpenSession,
+          lecture: tLecture,
+          isQrLoading: true,
+        ),
+        isA<AttendanceSessionOpen>()
+            .having((state) => state.qrToken, 'QR token', isNotNull)
+            .having((state) => state.qrSecondsRemaining, 'countdown', 10),
       ],
     );
 
@@ -169,6 +193,44 @@ void main() {
       expect: () => const <AttendanceSessionState>[],
       verify: (_) => verifyNever(() => openAttendanceSession(any())),
     );
+  });
+
+  testWidgets('rotates the displayed QR and cancels the timer on dispose', (
+    tester,
+  ) async {
+    var now = tNow;
+    when(() => getProfessorLectures(tProfessorId)).thenAnswer(
+      (_) async => Success([tLecture]),
+    );
+    when(() => openAttendanceSession(tParams)).thenAnswer(
+      (_) async => Success(tOpenSession),
+    );
+    final cubit = buildCubit(now: () => now);
+    await cubit.load();
+    await cubit.open(tLecture);
+    await pumpThemed(
+      tester,
+      BlocProvider<AttendanceSessionCubit>.value(
+        value: cubit,
+        child: const AttendanceSessionView(),
+      ),
+    );
+    final first = tester.widget<QrImageView>(find.byType(QrImageView)).key;
+    expect(find.text('New code in 10 s'), findsOneWidget);
+    now = now.add(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('New code in 9 s'), findsOneWidget);
+    now = now.add(const Duration(seconds: 9));
+    await tester.pump(const Duration(seconds: 9));
+    final second = tester.widget<QrImageView>(find.byType(QrImageView)).key;
+    expect(second, isNot(first));
+    expect(
+      second,
+      ValueKey<String>((cubit.state as AttendanceSessionOpen).qrToken!),
+    );
+    expect(find.text('New code in 10 s'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await cubit.close();
   });
 
   group('close', () {

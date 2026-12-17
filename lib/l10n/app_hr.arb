@@ -191,6 +191,8 @@
   "attendanceSessionNoLectureMessage": "Prisutnost možete evidentirati za predavanja koja danas održavate.",
   "attendanceSessionOpenTitle": "Evidencija je otvorena",
   "attendanceSessionOpenedAt": "Otvoreno u {time}",
+  "attendanceQrCountdown": "Novi kod za {seconds} s",
+  "attendanceQrError": "Nije moguće učitati QR kod. Pokušajte ponovno.",
   "attendanceSessionOpenHint": "Studenti mogu evidentirati dolazak dok ne zatvorite evidenciju.",
   "attendanceSessionClose": "Zatvori evidenciju",
   "attendanceSessionCloseConfirmTitle": "Zatvoriti evidenciju?",
