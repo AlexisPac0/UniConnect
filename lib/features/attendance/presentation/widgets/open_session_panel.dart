@@ -81,6 +81,7 @@ class OpenSessionPanel extends StatelessWidget {
           if (token != null && seconds != null) ...[
             Center(
               child: QrImageView(
+                key: ValueKey(token),
                 data: token,
                 size: 240,
                 backgroundColor: const ColorScheme.light().surface,

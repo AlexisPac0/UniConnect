@@ -215,15 +215,19 @@ void main() {
         child: const AttendanceSessionView(),
       ),
     );
-    final first = tester.widget<QrImageView>(find.byType(QrImageView)).data;
+    final first = tester.widget<QrImageView>(find.byType(QrImageView)).key;
     expect(find.text('New code in 10 s'), findsOneWidget);
     now = now.add(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('New code in 9 s'), findsOneWidget);
     now = now.add(const Duration(seconds: 9));
     await tester.pump(const Duration(seconds: 9));
-    final second = tester.widget<QrImageView>(find.byType(QrImageView)).data;
+    final second = tester.widget<QrImageView>(find.byType(QrImageView)).key;
     expect(second, isNot(first));
+    expect(
+      second,
+      ValueKey<String>((cubit.state as AttendanceSessionOpen).qrToken!),
+    );
     expect(find.text('New code in 10 s'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await cubit.close();
