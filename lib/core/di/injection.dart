@@ -261,6 +261,7 @@ void _registerTimetableFeature() {
         getProfessorLectures: getIt(),
         moveLecture: getIt(),
         cancelLecture: getIt(),
+        connectivity: getIt(),
         userId: userId,
         role: role,
       ),

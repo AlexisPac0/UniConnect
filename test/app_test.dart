@@ -8,6 +8,7 @@ import 'package:uniconnect/app.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
 import 'package:uniconnect/core/l10n/locale_preference_store.dart';
+import 'package:uniconnect/core/network/connectivity_monitor.dart';
 import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
@@ -25,6 +26,7 @@ import 'package:uniconnect/features/timetable/data/models/lecture_model.dart';
 import 'package:uniconnect/features/timetable/data/models/taught_course_model.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 
+import 'helpers/fake_connectivity_monitor.dart';
 import 'helpers/in_memory_locale_preference_store.dart';
 
 /// Stands for Firebase Auth: like the real SDK, [authStateChanges] first
@@ -137,6 +139,8 @@ void main() {
     getIt
       ..unregister<LocalePreferenceStore>()
       ..registerLazySingleton<LocalePreferenceStore>(() => localeStore)
+      ..unregister<ConnectivityMonitor>()
+      ..registerLazySingleton<ConnectivityMonitor>(FakeConnectivityMonitor.new)
       ..unregister<AuthDataSource>()
       ..registerLazySingleton<AuthDataSource>(() => auth)
       ..unregister<UserProfileDataSource>()

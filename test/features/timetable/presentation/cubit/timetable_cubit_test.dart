@@ -15,6 +15,7 @@ import 'package:uniconnect/features/timetable/domain/usecases/get_student_timeta
 import 'package:uniconnect/features/timetable/domain/usecases/move_lecture.dart';
 import 'package:uniconnect/features/timetable/presentation/cubit/timetable_cubit.dart';
 
+import '../../../../helpers/fake_connectivity_monitor.dart';
 import '../../fixtures.dart';
 
 class MockGetStudentTimetable extends Mock implements GetStudentTimetable {}
@@ -30,6 +31,7 @@ void main() {
   late MockGetProfessorLectures getProfessorLectures;
   late MockMoveLecture moveLecture;
   late MockCancelLecture cancelLecture;
+  late FakeConnectivityMonitor connectivity;
 
   /// Midnight of Wednesday 2 December 2026, the day of [tNow].
   final wednesday = DateTime(2026, 12, 2);
@@ -59,6 +61,7 @@ void main() {
     getProfessorLectures = MockGetProfessorLectures();
     moveLecture = MockMoveLecture();
     cancelLecture = MockCancelLecture();
+    connectivity = FakeConnectivityMonitor();
     when(
       () => getStudentTimetable(any()),
     ).thenAnswer((_) async => Success(online([])));
@@ -78,6 +81,7 @@ void main() {
     getProfessorLectures: getProfessorLectures,
     moveLecture: moveLecture,
     cancelLecture: cancelLecture,
+    connectivity: connectivity,
     userId: tStudentId,
     role: UserRole.student,
     now: () => tNow,
@@ -347,6 +351,7 @@ void main() {
       getProfessorLectures: getProfessorLectures,
       moveLecture: moveLecture,
       cancelLecture: cancelLecture,
+      connectivity: connectivity,
       userId: 'prof-1',
       role: UserRole.professor,
       now: () => tNow,
@@ -374,6 +379,7 @@ void main() {
       getProfessorLectures: getProfessorLectures,
       moveLecture: moveLecture,
       cancelLecture: cancelLecture,
+      connectivity: connectivity,
       userId: 'prof-1',
       role: UserRole.professor,
       now: () => tNow,
@@ -418,6 +424,12 @@ void main() {
       );
     }
 
+    /// Simulates the network coming back, and waits for its effects.
+    Future<void> reconnect() async {
+      connectivity.reconnect();
+      await Future<void>.delayed(Duration.zero);
+    }
+
     blocTest<TimetableCubit, TimetableState>(
       'shows the cached lectures as offline, with their date',
       setUp: () => when(() => getStudentTimetable(any())).thenAnswer(
@@ -436,5 +448,80 @@ void main() {
         offline([tMobileLecture]),
       ],
     );
+
+    blocTest<TimetableCubit, TimetableState>(
+      'refreshes without loader when the network comes back',
+      setUp: () => when(() => getStudentTimetable(any())).thenAnswer(
+        (_) async => Success(online([tMobileLecture, tMovedLecture])),
+      ),
+      build: buildCubit,
+      seed: () => offline([tMobileLecture]),
+      act: (_) => reconnect(),
+      expect: () => [
+        loaded(TimetableMode.day, wednesday, [tMobileLecture, tMovedLecture]),
+      ],
+      verify: (_) => expect(requestedRanges(), [tToday]),
+    );
+
+    blocTest<TimetableCubit, TimetableState>(
+      'also refreshes a period that could not be loaded without network',
+      build: buildCubit,
+      seed: () => TimetableLoadError(
+        mode: TimetableMode.day,
+        date: wednesday,
+        today: wednesday,
+        failure: const NetworkFailure(),
+      ),
+      act: (_) => reconnect(),
+      expect: () => [loaded(TimetableMode.day, wednesday)],
+    );
+
+    blocTest<TimetableCubit, TimetableState>(
+      'does not refresh lectures that are already up to date',
+      build: buildCubit,
+      seed: () => loaded(TimetableMode.day, wednesday, [tMobileLecture]),
+      act: (_) => reconnect(),
+      expect: () => <TimetableState>[],
+      verify: (_) => verifyNever(() => getStudentTimetable(any())),
+    );
+
+    blocTest<TimetableCubit, TimetableState>(
+      'does not retry an error that is not due to the network',
+      build: buildCubit,
+      seed: () => TimetableLoadError(
+        mode: TimetableMode.day,
+        date: wednesday,
+        today: wednesday,
+        failure: const PermissionFailure(),
+      ),
+      act: (_) => reconnect(),
+      expect: () => <TimetableState>[],
+      verify: (_) => verifyNever(() => getStudentTimetable(any())),
+    );
+
+    test('stops listening to the network when closed', () async {
+      final cubit = buildCubit();
+      expect(connectivity.hasListener, isTrue);
+
+      await cubit.close();
+
+      expect(connectivity.hasListener, isFalse);
+    });
+
+    test('a professor timetable does not listen to the network', () {
+      final cubit = TimetableCubit(
+        getStudentTimetable: getStudentTimetable,
+        getProfessorLectures: getProfessorLectures,
+        moveLecture: moveLecture,
+        cancelLecture: cancelLecture,
+        connectivity: connectivity,
+        userId: 'prof-1',
+        role: UserRole.professor,
+        now: () => tNow,
+      );
+      addTearDown(cubit.close);
+
+      expect(connectivity.hasListener, isFalse);
+    });
   });
 }

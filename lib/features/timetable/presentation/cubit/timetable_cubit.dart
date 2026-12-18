@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uniconnect/core/error/failure.dart';
+import 'package:uniconnect/core/network/connectivity_monitor.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
@@ -18,12 +21,16 @@ part 'timetable_state.dart';
 /// The selected day/week is retained while loading and after errors. Older
 /// overlapping requests are ignored so a late response cannot replace the
 /// period the user most recently selected.
+///
+/// A student's timetable shown without network is refreshed when the network
+/// comes back.
 class TimetableCubit extends Cubit<TimetableState> {
   TimetableCubit({
     required GetStudentTimetable getStudentTimetable,
     required GetProfessorLectures getProfessorLectures,
     required MoveLecture moveLecture,
     required CancelLecture cancelLecture,
+    required ConnectivityMonitor connectivity,
     required String userId,
     required UserRole role,
     DateTime Function() now = DateTime.now,
@@ -40,7 +47,13 @@ class TimetableCubit extends Cubit<TimetableState> {
            date: _dayOf(now()),
            today: _dayOf(now()),
          ),
-       );
+       ) {
+    if (_role != UserRole.professor) {
+      _reconnections = connectivity.onReconnected.listen(
+        (_) => _onReconnected(),
+      );
+    }
+  }
 
   final GetStudentTimetable _getStudentTimetable;
   final GetProfessorLectures _getProfessorLectures;
@@ -49,6 +62,8 @@ class TimetableCubit extends Cubit<TimetableState> {
   final String _userId;
   final UserRole _role;
   final DateTime Function() _now;
+
+  StreamSubscription<void>? _reconnections;
 
   int _lastRequest = 0;
 
@@ -117,6 +132,21 @@ class TimetableCubit extends Cubit<TimetableState> {
         }
         return false;
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _reconnections?.cancel();
+    return super.close();
+  }
+
+  Future<void> _onReconnected() async {
+    final isOffline = switch (state) {
+      TimetableLoaded(:final isOffline) => isOffline,
+      TimetableLoadError(:final failure) => failure is NetworkFailure,
+      TimetableLoading() => false,
+    };
+    if (isOffline) await refresh();
   }
 
   DateTime _shift(int steps) {
