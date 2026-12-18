@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
@@ -9,6 +10,7 @@ import 'package:timetable_list_view/timetable_list_view.dart';
 import 'package:timetable_view_core/timetable_view_core.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
 import 'package:uniconnect/core/l10n/locale_preference_store.dart';
+import 'package:uniconnect/core/network/connectivity_monitor.dart';
 import 'package:uniconnect/core/router/app_router.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
@@ -118,6 +120,9 @@ void _registerCore() {
       () =>
           FirebaseFirestore.instance
             ..settings = const Settings(persistenceEnabled: true),
+    )
+    ..registerLazySingleton<ConnectivityMonitor>(
+      () => ConnectivityPlusMonitor(Connectivity()),
     )
     ..registerLazySingleton<LocalePreferenceStore>(
       () => SharedPreferencesLocalePreferenceStore(SharedPreferencesAsync()),
