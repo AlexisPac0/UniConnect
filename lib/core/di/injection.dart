@@ -107,9 +107,18 @@ void configureDependencies() {
   _registerNotificationsFeature();
 }
 
+/// [FirebaseFirestore] is registered once and injected everywhere: its
+/// settings must be set before its first use. The persistence is enabled
+/// explicitly because its default depends on the platform, and the offline
+/// timetable is read from this cache.
 void _registerCore() {
   getIt
     ..registerLazySingleton(AppSession.new)
+    ..registerLazySingleton<FirebaseFirestore>(
+      () =>
+          FirebaseFirestore.instance
+            ..settings = const Settings(persistenceEnabled: true),
+    )
     ..registerLazySingleton<LocalePreferenceStore>(
       () => SharedPreferencesLocalePreferenceStore(SharedPreferencesAsync()),
     )
@@ -156,12 +165,12 @@ void _registerHomeFeature() {
     ..registerFactory(() => HomeCubit(getIt()));
 }
 
-/// `FirebaseFirestore.instance` is only read the first time the profile is
+/// [FirebaseFirestore] is only created the first time the profile is
 /// requested. [SessionController] is started by `main`, never by the tests.
 void _registerProfileFeature() {
   getIt
     ..registerLazySingleton<UserProfileDataSource>(
-      () => FirestoreUserProfileDataSource(FirebaseFirestore.instance),
+      () => FirestoreUserProfileDataSource(getIt()),
     )
     ..registerLazySingleton<UserProfileRepository>(
       () => UserProfileRepositoryImpl(getIt()),
@@ -181,7 +190,7 @@ void _registerProfileFeature() {
 void _registerCoursesFeature() {
   getIt
     ..registerLazySingleton<CourseDataSource>(
-      () => FirestoreCourseDataSource(FirebaseFirestore.instance),
+      () => FirestoreCourseDataSource(getIt()),
     )
     ..registerLazySingleton<CourseRepository>(
       () => CourseRepositoryImpl(getIt()),
@@ -226,7 +235,7 @@ void _registerCoursesFeature() {
 void _registerTimetableFeature() {
   getIt
     ..registerLazySingleton<TimetableDataSource>(
-      () => FirestoreTimetableDataSource(FirebaseFirestore.instance),
+      () => FirestoreTimetableDataSource(getIt()),
     )
     ..registerLazySingleton<TimetableRepository>(
       () => TimetableRepositoryImpl(getIt()),
@@ -249,7 +258,7 @@ void _registerTimetableFeature() {
     )
     ..registerFactory(() => LectureDetailsCubit(getIt()))
     ..registerLazySingleton<LectureDataSource>(
-      () => FirestoreLectureDataSource(FirebaseFirestore.instance),
+      () => FirestoreLectureDataSource(getIt()),
     )
     ..registerLazySingleton<LectureRepository>(
       () => LectureRepositoryImpl(getIt()),
@@ -282,7 +291,7 @@ void _registerNotificationsFeature() {
       () => FirebasePushNotificationDataSource(FirebaseMessaging.instance),
     )
     ..registerLazySingleton<FcmTokenDataSource>(
-      () => FirestoreFcmTokenDataSource(FirebaseFirestore.instance),
+      () => FirestoreFcmTokenDataSource(getIt()),
     )
     ..registerLazySingleton<NotificationRepository>(
       () => NotificationRepositoryImpl(
@@ -315,7 +324,7 @@ void _registerNotificationsFeature() {
 void _registerAttendanceFeature() {
   getIt
     ..registerLazySingleton<AttendanceSessionDataSource>(
-      () => FirestoreAttendanceSessionDataSource(FirebaseFirestore.instance),
+      () => FirestoreAttendanceSessionDataSource(getIt()),
     )
     ..registerLazySingleton<AttendanceSessionRepository>(
       () => AttendanceSessionRepositoryImpl(getIt()),
