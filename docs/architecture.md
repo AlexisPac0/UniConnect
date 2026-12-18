@@ -146,12 +146,13 @@ Offline (UC7), the timetable is read from the Firestore cache, whose
 persistence is enabled in `core/di/injection.dart`:
 
 - `FirestoreTimetableDataSource` asks the server first; on `unavailable` it
-  runs the same queries on the cache. If the cache has no lecture in the
-  period, the failure is kept (error screen with Retry): a period never
-  synchronised cannot be told from one without lectures.
-- `TimetableSyncStore` (`shared_preferences`) keeps, per student, the date
-  of the last read from the server. `GetStudentTimetable` returns a
-  `StudentTimetable`: the lectures, `isOffline` and `lastSyncedAt`.
+  runs the same queries on the cache.
+- `TimetableSyncStore` (`shared_preferences`) keeps, per student and day,
+  the date of the last read from the server, for 60 days. The cache is only
+  shown, even without lecture, if every day of the period has a date;
+  otherwise the failure is kept (error screen with Retry).
+- `GetStudentTimetable` returns a `StudentTimetable`: the lectures,
+  `isOffline` and `lastSyncedAt`, the oldest date among the days.
 - `OfflineBanner` tells that the lectures may be outdated.
 - `TimetableCubit` listens to `ConnectivityMonitor.onReconnected` and
   refreshes, without loader, what was shown without network.

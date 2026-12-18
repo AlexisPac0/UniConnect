@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:uniconnect/app.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
@@ -156,7 +157,8 @@ void main() {
   setUp(() {
     auth = FakeAuthDataSource();
     localeStore = InMemoryLocalePreferenceStore();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     configureTestDependencies();
   });
   tearDown(() => getIt.reset());

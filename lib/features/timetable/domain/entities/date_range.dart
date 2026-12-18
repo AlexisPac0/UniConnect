@@ -44,6 +44,16 @@ class DateRange extends Equatable {
   /// First instant after the period, excluded.
   final DateTime end;
 
+  /// Midnight of each calendar day of the period, in order.
+  List<DateTime> get days => [
+    for (
+      var day = DateTime(start.year, start.month, start.day);
+      day.isBefore(end);
+      day = DateTime(day.year, day.month, day.day + 1)
+    )
+      day,
+  ];
+
   /// Whether [moment] is in `[start, end)`.
   bool contains(DateTime moment) {
     return !moment.isBefore(start) && moment.isBefore(end);

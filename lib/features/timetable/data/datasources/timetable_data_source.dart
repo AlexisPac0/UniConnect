@@ -9,8 +9,8 @@ typedef FetchedLectures = ({List<LectureModel> lectures, bool isFromCache});
 /// Low-level access to the lectures. Implementations may throw.
 abstract interface class TimetableDataSource {
   /// The lectures of the courses [studentId] is enrolled in, starting in
-  /// [range], sorted by start time. Without network, the ones last
-  /// synchronised on this device, if any.
+  /// [range], sorted by start time. Without network, the ones in the cache
+  /// of this device, possibly none.
   Future<FetchedLectures> getStudentLectures(String studentId, DateRange range);
 
   /// The lecture [lectureId], or `null` when it does not exist.
@@ -119,8 +119,8 @@ class FirestoreTimetableDataSource implements TimetableDataSource {
   /// `unavailable`. The server is asked explicitly, because the default
   /// source does not tell reliably whether its answer is up to date.
   ///
-  /// An empty cache rethrows the error of the server: a period that was
-  /// never synchronised cannot be told from a period without lectures.
+  /// The cache cannot tell a period without lectures from one that was never
+  /// synchronised: the caller has to check it.
   static Future<FetchedLectures> serverThenCache(
     Future<List<LectureModel>> Function(Source source) read,
   ) async {
@@ -128,9 +128,7 @@ class FirestoreTimetableDataSource implements TimetableDataSource {
       return (lectures: await read(Source.server), isFromCache: false);
     } on FirebaseException catch (error) {
       if (error.code != 'unavailable') rethrow;
-      final cached = await read(Source.cache);
-      if (cached.isEmpty) rethrow;
-      return (lectures: cached, isFromCache: true);
+      return (lectures: await read(Source.cache), isFromCache: true);
     }
   }
 

@@ -244,7 +244,7 @@ void _registerTimetableFeature() {
       () => FirestoreTimetableDataSource(getIt()),
     )
     ..registerLazySingleton<TimetableSyncStore>(
-      SharedPreferencesTimetableSyncStore.new,
+      () => SharedPreferencesTimetableSyncStore(SharedPreferencesAsync()),
     )
     ..registerLazySingleton<TimetableRepository>(
       () => TimetableRepositoryImpl(getIt(), getIt()),

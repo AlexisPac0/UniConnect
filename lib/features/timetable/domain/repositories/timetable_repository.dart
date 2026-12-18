@@ -12,8 +12,8 @@ abstract interface class TimetableRepository {
   /// No lectures when the student has no course or no lecture in [range].
   ///
   /// Without network, the lectures last synchronised on this device are
-  /// returned with `isOffline`; `NetworkFailure` if there are none in
-  /// [range].
+  /// returned with `isOffline`, possibly none; `NetworkFailure` if a day of
+  /// [range] was never synchronised.
   Future<Result<StudentTimetable>> getStudentLectures(
     String studentId,
     DateRange range,

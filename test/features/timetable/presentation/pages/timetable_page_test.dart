@@ -198,6 +198,22 @@ void main() {
       expect(find.byType(LectureCard), findsOneWidget);
     });
 
+    testWidgets('a synchronised day without lecture has the banner too', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await pumpView(tester, offline(lectures: [], lastSyncedAt: yesterday));
+
+      expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+      expect(find.text('No lectures this day'), findsOneWidget);
+      expect(find.byType(ErrorState), findsNothing);
+    });
+
     testWidgets('the banner has no date when it is unknown', (tester) async {
       await pumpView(tester, offline(lectures: [tMobileLecture]));
 

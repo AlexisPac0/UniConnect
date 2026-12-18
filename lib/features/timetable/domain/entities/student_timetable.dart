@@ -16,8 +16,8 @@ class StudentTimetable extends Equatable {
   /// ones synchronised on this device and may be outdated.
   final bool isOffline;
 
-  /// When the timetable was last read from the server, or `null` when
-  /// unknown.
+  /// When the period was last read from the server (its oldest day, if they
+  /// differ), or `null` when unknown.
   final DateTime? lastSyncedAt;
 
   @override

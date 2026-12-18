@@ -126,14 +126,16 @@ void main() {
       expect(sources, [Source.server, Source.cache]);
     });
 
-    test('an empty cache keeps the error of the server', () async {
-      await expectLater(
-        FirestoreTimetableDataSource.serverThenCache((source) async {
-          if (source == Source.server) throw unavailable;
-          return [];
-        }),
-        throwsA(same(unavailable)),
-      );
+    test('an empty cache is returned as such', () async {
+      final fetched = await FirestoreTimetableDataSource.serverThenCache((
+        source,
+      ) async {
+        if (source == Source.server) throw unavailable;
+        return [];
+      });
+
+      expect(fetched.isFromCache, isTrue);
+      expect(fetched.lectures, isEmpty);
     });
 
     test('another error is thrown without reading the cache', () async {

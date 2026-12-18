@@ -64,4 +64,14 @@ void main() {
       );
     });
   });
+
+  test('days lists the midnight of each day, the end excluded', () {
+    expect(DateRange.day(DateTime(2026, 12, 2, 8)).days, [
+      DateTime(2026, 12, 2),
+    ]);
+    // The clocks go back on Sunday 25 October 2026 in Croatia.
+    expect(DateRange.week(DateTime(2026, 10, 25)).days, [
+      for (var day = 19; day <= 25; day++) DateTime(2026, 10, day),
+    ]);
+  });
 }
