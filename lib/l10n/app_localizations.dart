@@ -566,6 +566,18 @@ abstract class AppLocalizations {
   /// **'The lectures of the courses you are enrolled in will appear here.'**
   String get timetableEmptyMessage;
 
+  /// Banner above a timetable shown without network; date is the date and time of the last synchronisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline – timetable from {date}. It may be out of date.'**
+  String timetableOffline(String date);
+
+  /// Banner above a timetable shown without network, when the date of the last synchronisation is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline – this timetable may be out of date.'**
+  String get timetableOfflineUnknownDate;
+
   /// Timetable error, unexpected.
   ///
   /// In en, this message translates to:

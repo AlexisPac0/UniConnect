@@ -278,6 +278,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'The lectures of the courses you are enrolled in will appear here.';
 
   @override
+  String timetableOffline(String date) {
+    return 'Offline – timetable from $date. It may be out of date.';
+  }
+
+  @override
+  String get timetableOfflineUnknownDate =>
+      'Offline – this timetable may be out of date.';
+
+  @override
   String get timetableErrorLoad =>
       'Could not load your timetable. Please try again.';
 

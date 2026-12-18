@@ -276,6 +276,15 @@ class AppLocalizationsHr extends AppLocalizations {
       'Ovdje će se prikazati predavanja kolegija na koje ste upisani.';
 
   @override
+  String timetableOffline(String date) {
+    return 'Izvan mreže – raspored od $date. Možda nije ažuran.';
+  }
+
+  @override
+  String get timetableOfflineUnknownDate =>
+      'Izvan mreže – raspored možda nije ažuran.';
+
+  @override
   String get timetableErrorLoad =>
       'Učitavanje rasporeda nije uspjelo. Pokušajte ponovno.';
 
