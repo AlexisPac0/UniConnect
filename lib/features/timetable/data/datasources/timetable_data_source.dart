@@ -2,14 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uniconnect/features/timetable/data/models/lecture_model.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 
+/// Lectures read by a [TimetableDataSource], and whether they come from the
+/// local cache because the server could not be reached.
+typedef FetchedLectures = ({List<LectureModel> lectures, bool isFromCache});
+
 /// Low-level access to the lectures. Implementations may throw.
 abstract interface class TimetableDataSource {
   /// The lectures of the courses [studentId] is enrolled in, starting in
-  /// [range], sorted by start time.
-  Future<List<LectureModel>> getStudentLectures(
-    String studentId,
-    DateRange range,
-  );
+  /// [range], sorted by start time. Without network, the ones in the cache
+  /// of this device, possibly none.
+  Future<FetchedLectures> getStudentLectures(String studentId, DateRange range);
 
   /// The lecture [lectureId], or `null` when it does not exist.
   Future<LectureModel?> getLecture(String lectureId);
@@ -47,17 +49,22 @@ class FirestoreTimetableDataSource implements TimetableDataSource {
   ///
   /// Step 2 uses the composite index `lectures (courseId, startTime)` of
   /// firestore.indexes.json.
+  ///
+  /// Both steps read the same source, see [serverThenCache].
   @override
-  Future<List<LectureModel>> getStudentLectures(
+  Future<FetchedLectures> getStudentLectures(
     String studentId,
     DateRange range,
-  ) async {
-    final courseIds = await _enrolledCourseIds(studentId);
-    final batches = await Future.wait([
-      for (final ids in chunk(courseIds, maxCoursesPerQuery))
-        _lecturesOf(ids, range),
-    ]);
-    return mergeByStartTime(batches);
+  ) {
+    return serverThenCache((source) async {
+      final options = GetOptions(source: source);
+      final courseIds = await _enrolledCourseIds(studentId, options);
+      final batches = await Future.wait([
+        for (final ids in chunk(courseIds, maxCoursesPerQuery))
+          _lecturesOf(ids, range, options),
+      ]);
+      return mergeByStartTime(batches);
+    });
   }
 
   @override
@@ -68,11 +75,14 @@ class FirestoreTimetableDataSource implements TimetableDataSource {
     return LectureModel.fromMap(snapshot.id, data);
   }
 
-  Future<List<String>> _enrolledCourseIds(String studentId) async {
+  Future<List<String>> _enrolledCourseIds(
+    String studentId,
+    GetOptions options,
+  ) async {
     final snapshot = await _firestore
         .collection(enrolments)
         .where('studentId', isEqualTo: studentId)
-        .get();
+        .get(options);
     final courseIds = <String>{};
     for (final document in snapshot.docs) {
       final courseId = document.data()['courseId'];
@@ -87,6 +97,7 @@ class FirestoreTimetableDataSource implements TimetableDataSource {
   Future<List<LectureModel>> _lecturesOf(
     List<String> courseIds,
     DateRange range,
+    GetOptions options,
   ) async {
     final snapshot = await _firestore
         .collection(lectures)
@@ -97,11 +108,28 @@ class FirestoreTimetableDataSource implements TimetableDataSource {
         )
         .where('startTime', isLessThan: Timestamp.fromDate(range.end))
         .orderBy('startTime')
-        .get();
+        .get(options);
     return [
       for (final document in snapshot.docs)
         LectureModel.fromMap(document.id, document.data()),
     ];
+  }
+
+  /// Runs [read] on the server, then on the local cache if the server is
+  /// `unavailable`. The server is asked explicitly, because the default
+  /// source does not tell reliably whether its answer is up to date.
+  ///
+  /// The cache cannot tell a period without lectures from one that was never
+  /// synchronised: the caller has to check it.
+  static Future<FetchedLectures> serverThenCache(
+    Future<List<LectureModel>> Function(Source source) read,
+  ) async {
+    try {
+      return (lectures: await read(Source.server), isFromCache: false);
+    } on FirebaseException catch (error) {
+      if (error.code != 'unavailable') rethrow;
+      return (lectures: await read(Source.cache), isFromCache: true);
+    }
   }
 
   /// Splits [items] into lists of at most [size] items, in order. No list

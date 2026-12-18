@@ -174,6 +174,13 @@
   "@timetableEmptyWeek": {"description": "Empty timetable, week view."},
   "timetableEmptyMessage": "The lectures of the courses you are enrolled in will appear here.",
   "@timetableEmptyMessage": {"description": "Message of an empty timetable."},
+  "timetableOffline": "Offline – timetable from {date}. It may be out of date.",
+  "@timetableOffline": {
+    "description": "Banner above a timetable shown without network; date is the date and time of the last synchronisation.",
+    "placeholders": {"date": {"type": "String", "example": "Wed, Dec 2, 8:00 AM"}}
+  },
+  "timetableOfflineUnknownDate": "Offline – this timetable may be out of date.",
+  "@timetableOfflineUnknownDate": {"description": "Banner above a timetable shown without network, when the date of the last synchronisation is unknown."},
   "timetableErrorLoad": "Could not load your timetable. Please try again.",
   "@timetableErrorLoad": {"description": "Timetable error, unexpected."},
   "lectureStatusScheduled": "Scheduled",

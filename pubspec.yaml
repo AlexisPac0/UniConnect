@@ -19,6 +19,7 @@ workspace:
 dependencies:
   cloud_firestore: ^7.1.0
   cloud_functions: ^7.0.1
+  connectivity_plus: ^7.3.2
   crypto: ^3.0.8
   equatable: ^3.0.0
   firebase_auth: ^7.0.1
@@ -44,6 +45,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   generate: true

@@ -56,11 +56,21 @@ final class TimetableLoaded extends TimetableState {
     required super.date,
     required super.today,
     required this.lectures,
+    this.isOffline = false,
+    this.lastSyncedAt,
     this.updatingLectureId,
     this.actionFailure,
   });
 
   final List<Lecture> lectures;
+
+  /// Whether [lectures] come from the cache of the device, for lack of
+  /// network, and may be outdated. Always `false` for a professor.
+  final bool isOffline;
+
+  /// When the timetable was last read from the server, `null` if unknown.
+  final DateTime? lastSyncedAt;
+
   final String? updatingLectureId;
   final AppFailure? actionFailure;
 
@@ -72,6 +82,8 @@ final class TimetableLoaded extends TimetableState {
       date: date,
       today: today,
       lectures: lectures,
+      isOffline: isOffline,
+      lastSyncedAt: lastSyncedAt,
       updatingLectureId: lectureId,
     );
   }
@@ -82,6 +94,8 @@ final class TimetableLoaded extends TimetableState {
       date: date,
       today: today,
       lectures: lectures,
+      isOffline: isOffline,
+      lastSyncedAt: lastSyncedAt,
       actionFailure: failure,
     );
   }
@@ -104,6 +118,8 @@ final class TimetableLoaded extends TimetableState {
   List<Object?> get props => [
     ...super.props,
     lectures,
+    isOffline,
+    lastSyncedAt,
     updatingLectureId,
     actionFailure,
   ];

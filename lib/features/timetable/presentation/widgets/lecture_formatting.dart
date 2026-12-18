@@ -22,6 +22,11 @@ extension LectureFormatting on BuildContext {
   /// `Wednesday, December 2, 2026`.
   String fullDate(DateTime date) => _localizations.formatFullDate(date);
 
+  /// `Wed, Dec 2, 8:00 AM`.
+  String dateAndTime(DateTime moment) {
+    return '${_localizations.formatMediumDate(moment)}, ${_time(moment)}';
+  }
+
   /// `Nov 30 – Dec 6`: from the first to the last day of the period starting
   /// at [start] and ending, excluded, at [end].
   String periodLabel(DateTime start, DateTime end) {

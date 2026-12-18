@@ -162,6 +162,138 @@ void main() {
     });
   });
 
+  group('offline', () {
+    TimetableLoaded offline({
+      required List<Lecture> lectures,
+      DateTime? lastSyncedAt,
+    }) {
+      return TimetableLoaded(
+        mode: TimetableMode.day,
+        date: wednesday,
+        today: wednesday,
+        lectures: lectures,
+        isOffline: true,
+        lastSyncedAt: lastSyncedAt,
+      );
+    }
+
+    final yesterday = DateTime(2026, 12, 1, 18, 30);
+
+    testWidgets('a banner gives the date of the cached lectures', (
+      tester,
+    ) async {
+      await pumpView(
+        tester,
+        offline(lectures: [tMobileLecture], lastSyncedAt: yesterday),
+      );
+
+      expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+      expect(
+        find.text(
+          'Offline – timetable from Tue, Dec 1, 6:30 PM. '
+          'It may be out of date.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(LectureCard), findsOneWidget);
+    });
+
+    testWidgets('a synchronised day without lecture has the banner too', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await pumpView(tester, offline(lectures: [], lastSyncedAt: yesterday));
+
+      expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+      expect(find.text('No lectures this day'), findsOneWidget);
+      expect(find.byType(ErrorState), findsNothing);
+    });
+
+    testWidgets('the banner has no date when it is unknown', (tester) async {
+      await pumpView(tester, offline(lectures: [tMobileLecture]));
+
+      expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+      expect(
+        find.text('Offline – this timetable may be out of date.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the banner is translated in Croatian', (tester) async {
+      await pumpView(
+        tester,
+        offline(lectures: [tMobileLecture], lastSyncedAt: yesterday),
+        locale: const Locale('hr'),
+      );
+
+      expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+      expect(
+        find.text(
+          'Izvan mreže – raspored od uto, 1. pro, 18:30. '
+          'Možda nije ažuran.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the Croatian banner has no date when it is unknown', (
+      tester,
+    ) async {
+      await pumpView(
+        tester,
+        offline(lectures: [tMobileLecture]),
+        locale: const Locale('hr'),
+      );
+
+      expect(
+        find.text('Izvan mreže – raspored možda nije ažuran.'),
+        findsOneWidget,
+      );
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('there is no banner online ($locale)', (tester) async {
+        await pumpView(
+          tester,
+          TimetableLoaded(
+            mode: TimetableMode.day,
+            date: wednesday,
+            today: wednesday,
+            lectures: [tMobileLecture],
+            lastSyncedAt: yesterday,
+          ),
+          locale: locale,
+        );
+
+        expect(find.byType(LectureCard), findsOneWidget);
+        expect(find.byIcon(Icons.cloud_off), findsNothing);
+      });
+    }
+
+    testWidgets('the banner wraps on a narrow screen with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await pumpView(
+        tester,
+        offline(lectures: [tMobileLecture], lastSyncedAt: yesterday),
+      );
+
+      final banner = find.textContaining('Offline');
+      expect(tester.getRect(banner).right, lessThanOrEqualTo(320));
+    });
+  });
+
   group('day view', () {
     testWidgets('lists the time, course, code and room of each lecture', (
       tester,

@@ -10,6 +10,7 @@
 | Dependency injection | `get_it` |
 | Localization | `flutter_localizations` + gen-l10n (ARB), English and Croatian |
 | Local settings | `shared_preferences` |
+| Network changes | `connectivity_plus` |
 | Backend | Firebase Auth, Cloud Firestore (Cloud Functions and Messaging planned) |
 | Tests | `flutter_test`, `mocktail`, `bloc_test` |
 
@@ -24,6 +25,7 @@ lib/
 │   ├── session/   # AppSession, UserRole, RoleAccessPolicy
 │   ├── result/    # Result<T>: Success / Failure
 │   ├── error/     # AppFailure
+│   ├── network/   # ConnectivityMonitor: the network is back
 │   ├── l10n/      # Language choice (LocaleController), context.l10n, failure messages
 │   ├── usecase/   # UseCase<T, Params>
 │   ├── theme/     # Design system (colours, typography, spacing)
@@ -139,6 +141,23 @@ allows: the rules check each course with an `exists()` on the enrolment,
 and allow 10 such calls per query. Lectures copy the course code and name, the
 professor name and the room, so no other read is needed. Moved and cancelled
 lectures are kept and shown with a badge.
+
+Offline (UC7), the timetable is read from the Firestore cache, whose
+persistence is enabled in `core/di/injection.dart`:
+
+- `FirestoreTimetableDataSource` asks the server first; on `unavailable` it
+  runs the same queries on the cache.
+- `TimetableSyncStore` (`shared_preferences`) keeps, per student and day,
+  the date of the last read from the server, for 60 days. The cache is only
+  shown, even without lecture, if every day of the period has a date;
+  otherwise the failure is kept (error screen with Retry).
+- `GetStudentTimetable` returns a `StudentTimetable`: the lectures,
+  `isOffline` and `lastSyncedAt`, the oldest date among the days.
+- `OfflineBanner` tells that the lectures may be outdated.
+- `TimetableCubit` listens to `ConnectivityMonitor.onReconnected` and
+  refreshes, without loader, what was shown without network.
+
+Only the student timetable works this way; the professor one is unchanged.
 
 Tapping a lecture opens `/timetable/lectures/:lectureId`, which reads
 `lectures/{id}` again (deep links work). A lecture that does not exist and

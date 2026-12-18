@@ -87,6 +87,8 @@
   "timetableEmptyDay": "Nema predavanja ovaj dan",
   "timetableEmptyWeek": "Nema predavanja ovaj tjedan",
   "timetableEmptyMessage": "Ovdje će se prikazati predavanja kolegija na koje ste upisani.",
+  "timetableOffline": "Izvan mreže – raspored od {date}. Možda nije ažuran.",
+  "timetableOfflineUnknownDate": "Izvan mreže – raspored možda nije ažuran.",
   "timetableErrorLoad": "Učitavanje rasporeda nije uspjelo. Pokušajte ponovno.",
   "lectureStatusScheduled": "Zakazano",
   "lectureStatusMoved": "Premješteno",

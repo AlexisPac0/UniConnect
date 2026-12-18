@@ -17,6 +17,7 @@ import 'package:uniconnect/features/timetable/presentation/widgets/lecture_card.
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_formatting.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_status_badge.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_timetable_entry.dart';
+import 'package:uniconnect/features/timetable/presentation/widgets/offline_banner.dart';
 
 /// Provides the signed-in user's timetable cubit from get_it, and the
 /// registered timetable views.
@@ -105,6 +106,11 @@ class _TimetableViewState extends State<TimetableView> {
         builder: (context, state) {
           return Column(
             children: [
+              if (state case TimetableLoaded(
+                isOffline: true,
+                :final lastSyncedAt,
+              ))
+                OfflineBanner(lastSyncedAt: lastSyncedAt),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
@@ -632,7 +638,10 @@ class _ScrollableFill extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        child: SizedBox(height: constraints.maxHeight, child: child),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: child,
+        ),
       ),
     );
   }

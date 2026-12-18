@@ -3,7 +3,7 @@ import 'package:uniconnect/core/error/failure.dart';
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/usecase/usecase.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
-import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
+import 'package:uniconnect/features/timetable/domain/entities/student_timetable.dart';
 import 'package:uniconnect/features/timetable/domain/repositories/timetable_repository.dart';
 
 class StudentTimetableParams extends Equatable {
@@ -25,13 +25,13 @@ class StudentTimetableParams extends Equatable {
 /// A blank student id cannot be signed in: a [PermissionFailure] is returned
 /// without calling the repository.
 class GetStudentTimetable
-    extends UseCase<List<Lecture>, StudentTimetableParams> {
+    extends UseCase<StudentTimetable, StudentTimetableParams> {
   const GetStudentTimetable(this._repository);
 
   final TimetableRepository _repository;
 
   @override
-  Future<Result<List<Lecture>>> call(StudentTimetableParams params) async {
+  Future<Result<StudentTimetable>> call(StudentTimetableParams params) async {
     if (params.studentId.trim().isEmpty) {
       return const Failure(PermissionFailure());
     }
