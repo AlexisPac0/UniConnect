@@ -5,6 +5,7 @@ import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
+import 'package:uniconnect/features/timetable/domain/entities/student_timetable.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/cancel_lecture.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_professor_lectures.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
@@ -138,9 +139,14 @@ class TimetableCubit extends Cubit<TimetableState> {
       emit(TimetableLoading(mode: mode, date: date, today: today));
     }
 
-    final Result<List<Lecture>> result;
+    final Result<StudentTimetable> result;
     if (_role == UserRole.professor) {
-      result = await _getProfessorLectures(_userId);
+      result = switch (await _getProfessorLectures(_userId)) {
+        Success(:final value) => Success(
+          StudentTimetable(lectures: value, isOffline: false),
+        ),
+        Failure(:final failure) => Failure(failure),
+      };
     } else {
       result = await _getStudentTimetable(
         StudentTimetableParams(studentId: _userId, range: range),
@@ -154,9 +160,11 @@ class TimetableCubit extends Cubit<TimetableState> {
         date: date,
         today: today,
         lectures: [
-          for (final lecture in value)
+          for (final lecture in value.lectures)
             if (range.contains(lecture.startTime)) lecture,
         ],
+        isOffline: value.isOffline,
+        lastSyncedAt: value.lastSyncedAt,
       ),
       Failure(:final failure) => TimetableLoadError(
         mode: mode,

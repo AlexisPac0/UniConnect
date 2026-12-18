@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uniconnect/app.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
@@ -90,10 +91,10 @@ class FakeUserProfileDataSource implements UserProfileDataSource {
 /// Stands for Firestore: a student without lectures.
 class FakeTimetableDataSource implements TimetableDataSource {
   @override
-  Future<List<LectureModel>> getStudentLectures(
+  Future<FetchedLectures> getStudentLectures(
     String studentId,
     DateRange range,
-  ) async => [];
+  ) async => (lectures: <LectureModel>[], isFromCache: false);
 
   @override
   Future<LectureModel?> getLecture(String lectureId) async => null;
@@ -151,6 +152,7 @@ void main() {
   setUp(() {
     auth = FakeAuthDataSource();
     localeStore = InMemoryLocalePreferenceStore();
+    SharedPreferences.setMockInitialValues({});
     configureTestDependencies();
   });
   tearDown(() => getIt.reset());

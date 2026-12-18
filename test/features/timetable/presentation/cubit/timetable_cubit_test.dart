@@ -8,6 +8,7 @@ import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
+import 'package:uniconnect/features/timetable/domain/entities/student_timetable.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/cancel_lecture.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_professor_lectures.dart';
 import 'package:uniconnect/features/timetable/domain/usecases/get_student_timetable.dart';
@@ -33,6 +34,11 @@ void main() {
   /// Midnight of Wednesday 2 December 2026, the day of [tNow].
   final wednesday = DateTime(2026, 12, 2);
 
+  /// What the use case returns when the server answers.
+  StudentTimetable online(List<Lecture> lectures) {
+    return StudentTimetable(lectures: lectures, isOffline: false);
+  }
+
   setUpAll(() {
     registerFallbackValue(
       StudentTimetableParams(studentId: tStudentId, range: tToday),
@@ -55,7 +61,7 @@ void main() {
     cancelLecture = MockCancelLecture();
     when(
       () => getStudentTimetable(any()),
-    ).thenAnswer((_) async => const Success(<Lecture>[]));
+    ).thenAnswer((_) async => Success(online([])));
     when(
       () => getProfessorLectures(any()),
     ).thenAnswer((_) async => const Success(<Lecture>[]));
@@ -115,9 +121,9 @@ void main() {
   group('load', () {
     blocTest<TimetableCubit, TimetableState>(
       'emits the lectures of today for the signed-in student',
-      setUp: () => when(
-        () => getStudentTimetable(any()),
-      ).thenAnswer((_) async => Success([tMobileLecture, tMovedLecture])),
+      setUp: () => when(() => getStudentTimetable(any())).thenAnswer(
+        (_) async => Success(online([tMobileLecture, tMovedLecture])),
+      ),
       build: buildCubit,
       act: (cubit) => cubit.load(),
       expect: () => [
@@ -182,7 +188,7 @@ void main() {
     'refresh reloads without showing the loader',
     setUp: () => when(
       () => getStudentTimetable(any()),
-    ).thenAnswer((_) async => Success([tMobileLecture])),
+    ).thenAnswer((_) async => Success(online([tMobileLecture]))),
     build: buildCubit,
     seed: () => loaded(TimetableMode.day, wednesday),
     act: (cubit) => cubit.refresh(),
@@ -279,7 +285,7 @@ void main() {
   blocTest<TimetableCubit, TimetableState>(
     'only the result of the last request is shown',
     setUp: () {
-      final slowToday = Completer<Result<List<Lecture>>>();
+      final slowToday = Completer<Result<StudentTimetable>>();
       when(
         () => getStudentTimetable(
           StudentTimetableParams(studentId: tStudentId, range: tToday),
@@ -295,9 +301,9 @@ void main() {
       ).thenAnswer((_) async {
         // Today's answer arrives after tomorrow's.
         Future<void>.delayed(Duration.zero, () {
-          slowToday.complete(Success([tMobileLecture]));
+          slowToday.complete(Success(online([tMobileLecture])));
         });
-        return const Success([]);
+        return Success(online([]));
       });
     },
     build: buildCubit,
@@ -397,4 +403,38 @@ void main() {
       verify(() => getProfessorLectures('prof-1')).called(1);
     },
   );
+
+  group('offline', () {
+    final yesterday = DateTime(2026, 12, 1, 18, 30);
+
+    TimetableLoaded offline(List<Lecture> lectures) {
+      return TimetableLoaded(
+        mode: TimetableMode.day,
+        date: wednesday,
+        today: wednesday,
+        lectures: lectures,
+        isOffline: true,
+        lastSyncedAt: yesterday,
+      );
+    }
+
+    blocTest<TimetableCubit, TimetableState>(
+      'shows the cached lectures as offline, with their date',
+      setUp: () => when(() => getStudentTimetable(any())).thenAnswer(
+        (_) async => Success(
+          StudentTimetable(
+            lectures: [tMobileLecture],
+            isOffline: true,
+            lastSyncedAt: yesterday,
+          ),
+        ),
+      ),
+      build: buildCubit,
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        loading(TimetableMode.day, wednesday),
+        offline([tMobileLecture]),
+      ],
+    );
+  });
 }

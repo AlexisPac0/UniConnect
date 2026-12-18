@@ -1,6 +1,7 @@
 import 'package:uniconnect/core/result/result.dart';
 import 'package:uniconnect/features/timetable/domain/entities/date_range.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
+import 'package:uniconnect/features/timetable/domain/entities/student_timetable.dart';
 
 /// Access to the lectures. Never throws: every error is a `Failure`.
 abstract interface class TimetableRepository {
@@ -8,8 +9,12 @@ abstract interface class TimetableRepository {
   /// [range], sorted by start time. Cancelled and moved lectures are
   /// included.
   ///
-  /// An empty list when the student has no course or no lecture in [range].
-  Future<Result<List<Lecture>>> getStudentLectures(
+  /// No lectures when the student has no course or no lecture in [range].
+  ///
+  /// Without network, the lectures last synchronised on this device are
+  /// returned with `isOffline`; `NetworkFailure` if there are none in
+  /// [range].
+  Future<Result<StudentTimetable>> getStudentLectures(
     String studentId,
     DateRange range,
   );

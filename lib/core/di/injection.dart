@@ -69,6 +69,7 @@ import 'package:uniconnect/features/profile/domain/usecases/get_user_profile.dar
 import 'package:uniconnect/features/profile/presentation/session/session_controller.dart';
 import 'package:uniconnect/features/timetable/data/datasources/lecture_data_source.dart';
 import 'package:uniconnect/features/timetable/data/datasources/timetable_data_source.dart';
+import 'package:uniconnect/features/timetable/data/datasources/timetable_sync_store.dart';
 import 'package:uniconnect/features/timetable/data/repositories/lecture_repository_impl.dart';
 import 'package:uniconnect/features/timetable/data/repositories/timetable_repository_impl.dart';
 import 'package:uniconnect/features/timetable/domain/repositories/lecture_repository.dart';
@@ -242,8 +243,11 @@ void _registerTimetableFeature() {
     ..registerLazySingleton<TimetableDataSource>(
       () => FirestoreTimetableDataSource(getIt()),
     )
+    ..registerLazySingleton<TimetableSyncStore>(
+      SharedPreferencesTimetableSyncStore.new,
+    )
     ..registerLazySingleton<TimetableRepository>(
-      () => TimetableRepositoryImpl(getIt()),
+      () => TimetableRepositoryImpl(getIt(), getIt()),
     )
     ..registerLazySingleton(() => GetStudentTimetable(getIt()))
     ..registerLazySingleton(() => GetStudentLectures(getIt()))
