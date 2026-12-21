@@ -61,4 +61,57 @@ void main() {
     expect(verify('v2.session-1.0.signature'), isFalse);
     expect(() => AttendanceQrToken('YQ=='), throwsFormatException);
   });
+
+  group('verifyStatus', () {
+    QrTokenVerificationStatus statusOf(
+      String token, {
+      String sessionId = 'session-1',
+    }) => signer.verifyStatus(
+      token: token,
+      sessionId: sessionId,
+      intervalSeconds: 10,
+      now: now,
+    );
+
+    test('distinguishes valid, expired and invalid tokens', () {
+      expect(statusOf(generate(now)), QrTokenVerificationStatus.valid);
+      expect(
+        statusOf(generate(now.subtract(const Duration(seconds: 10)))),
+        QrTokenVerificationStatus.valid,
+      );
+      expect(
+        statusOf(generate(now.subtract(const Duration(seconds: 20)))),
+        QrTokenVerificationStatus.expired,
+      );
+      expect(
+        statusOf(generate(now.add(const Duration(seconds: 10)))),
+        QrTokenVerificationStatus.invalid,
+      );
+    });
+
+    test('reports a forged expired token as invalid, not expired', () {
+      final expired = generate(now.subtract(const Duration(seconds: 30)));
+      final parts = expired.split('.');
+      final signature = parts[3];
+      parts[3] =
+          '${signature.startsWith('A') ? 'B' : 'A'}${signature.substring(1)}';
+
+      expect(statusOf(parts.join('.')), QrTokenVerificationStatus.invalid);
+    });
+
+    test('rejects invalid session ids and non-numeric windows', () {
+      expect(
+        statusOf(generate(now), sessionId: ''),
+        QrTokenVerificationStatus.invalid,
+      );
+      expect(
+        statusOf(generate(now), sessionId: 'a.b'),
+        QrTokenVerificationStatus.invalid,
+      );
+      expect(
+        statusOf('v1.session-1.abc.sig'),
+        QrTokenVerificationStatus.invalid,
+      );
+    });
+  });
 }

@@ -1,8 +1,15 @@
+import 'dart:convert';
+
 import 'package:uniconnect/features/attendance/domain/entities/attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/entities/geo_location.dart';
 import 'package:uniconnect/features/attendance/domain/entities/geofence.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
 
 const tProfessorId = 'p1';
+const tStudentId = 'st1';
+
+/// Deterministic 32-byte base64url QR signing secret for tests.
+final tSessionSecret = base64UrlEncode(List<int>.filled(32, 7));
 
 /// Thursday 17 December 2026, 10:00: "now" in the tests.
 final tNow = DateTime(2026, 12, 17, 10);
@@ -25,6 +32,20 @@ const tGeofence = Geofence(
   latitude: 45.8150,
   longitude: 15.9819,
   radiusMeters: 250,
+);
+
+/// ~111 m north of [tGeofence] center (well inside the 250 m radius).
+const tInsideLocation = GeoLocation(
+  latitude: 45.8160,
+  longitude: 15.9819,
+  accuracyMeters: 8,
+);
+
+/// ~556 m north of [tGeofence] center (outside the 250 m radius).
+const tOutsideLocation = GeoLocation(
+  latitude: 45.8200,
+  longitude: 15.9819,
+  accuracyMeters: 8,
 );
 
 final tOpenSession = AttendanceSession(
