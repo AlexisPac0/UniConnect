@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+/// Outcome of verifying a rotating attendance QR token.
+enum QrTokenVerificationStatus { valid, expired, invalid }
+
 /// Signs attendance QR tokens without depending on Flutter or Firestore.
 ///
 /// SCRUM-39 verifyCheckIn must use the same protocol with server time:
@@ -12,10 +15,8 @@ import 'package:crypto/crypto.dart';
 /// Compare the signature in constant time. The server must also check that
 /// the session is open and the student is authorized to check in.
 class AttendanceQrToken {
-  AttendanceQrToken(String sessionSecret) : _hmac = Hmac(
-    sha256,
-    _decodeSecret(sessionSecret),
-  );
+  AttendanceQrToken(String sessionSecret)
+    : _hmac = Hmac(sha256, _decodeSecret(sessionSecret));
 
   final Hmac _hmac;
 
@@ -50,23 +51,51 @@ class AttendanceQrToken {
     return 'v1.$sessionId.$window.${_signature(sessionId, window)}';
   }
 
-  bool verify({
+  /// Verifies [token] and distinguishes an expired genuine token from a
+  /// malformed, forged, wrong-session, or future-window token.
+  QrTokenVerificationStatus verifyStatus({
     required String token,
     required String sessionId,
     required int intervalSeconds,
     required DateTime now,
   }) {
+    if (sessionId.isEmpty || sessionId.contains('.')) {
+      return QrTokenVerificationStatus.invalid;
+    }
     final parts = token.split('.');
     if (parts.length != 4 || parts[0] != 'v1' || parts[1] != sessionId) {
-      return false;
+      return QrTokenVerificationStatus.invalid;
     }
-    if (sessionId.isEmpty || sessionId.contains('.')) return false;
     final window = int.tryParse(parts[2]);
-    if (window == null || window.toString() != parts[2]) return false;
+    if (window == null || window.toString() != parts[2]) {
+      return QrTokenVerificationStatus.invalid;
+    }
     final current = _window(now, intervalSeconds);
-    if (window != current && window != current - 1) return false;
-    return _constantTimeEquals(_signature(sessionId, window), parts[3]);
+    if (!_constantTimeEquals(_signature(sessionId, window), parts[3])) {
+      return QrTokenVerificationStatus.invalid;
+    }
+    if (window == current || window == current - 1) {
+      return QrTokenVerificationStatus.valid;
+    }
+    if (window < current - 1) {
+      return QrTokenVerificationStatus.expired;
+    }
+    return QrTokenVerificationStatus.invalid;
   }
+
+  bool verify({
+    required String token,
+    required String sessionId,
+    required int intervalSeconds,
+    required DateTime now,
+  }) =>
+      verifyStatus(
+        token: token,
+        sessionId: sessionId,
+        intervalSeconds: intervalSeconds,
+        now: now,
+      ) ==
+      QrTokenVerificationStatus.valid;
 
   static bool _constantTimeEquals(String expected, String actual) {
     if (expected.length != actual.length) return false;

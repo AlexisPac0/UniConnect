@@ -20,6 +20,7 @@ import 'package:uniconnect/features/attendance/domain/repositories/attendance_se
 import 'package:uniconnect/features/attendance/domain/usecases/close_attendance_session.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/get_attendance_session_secret.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/open_attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/validate_check_in.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
@@ -342,6 +343,7 @@ void _registerAttendanceFeature() {
     ..registerLazySingleton(() => OpenAttendanceSession(getIt()))
     ..registerLazySingleton(() => CloseAttendanceSession(getIt()))
     ..registerLazySingleton(() => GetAttendanceSessionSecret(getIt()))
+    ..registerLazySingleton(ValidateCheckIn.new)
     ..registerFactory(
       () => AttendanceSessionCubit(
         getProfessorLectures: getIt(),
