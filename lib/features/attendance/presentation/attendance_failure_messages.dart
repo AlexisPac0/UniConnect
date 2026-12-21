@@ -8,13 +8,15 @@ enum AttendanceAction { loadLectures, openSession, closeSession }
 
 /// Localized messages of the failures of the attendance feature.
 extension AttendanceFailureMessages on AppLocalizations {
-  String attendanceFailureMessage(
-    AppFailure failure,
-    AttendanceAction action,
-  ) {
+  String attendanceFailureMessage(AppFailure failure, AttendanceAction action) {
     return switch (failure) {
       NotLectureProfessorFailure() => attendanceSessionErrorNotProfessor,
       CancelledLectureFailure() => attendanceSessionErrorCancelled,
+      InvalidQrCodeFailure() => attendanceCheckInErrorInvalid,
+      ExpiredQrCodeFailure() => attendanceCheckInErrorExpired,
+      ClosedAttendanceSessionFailure() => attendanceCheckInErrorClosed,
+      WrongCourseFailure() => attendanceCheckInErrorWrongCourse,
+      OutsideAttendanceAreaFailure() => attendanceCheckInErrorOutsideArea,
       _ => failureMessage(
         failure,
         unexpected: switch (action) {

@@ -416,6 +416,39 @@ class AppLocalizationsHr extends AppLocalizations {
   String get attendanceScanTitle => 'Skeniraj QR kôd';
 
   @override
+  String get attendanceCheckInScannerHint =>
+      'Usmjerite kameru na QR kôd za evidenciju prisutnosti.';
+
+  @override
+  String get attendanceCheckInSuccessTitle => 'Prisustvo je potvrđeno';
+
+  @override
+  String get attendanceCheckInScanAgain => 'Skeniraj drugi kôd';
+
+  @override
+  String get attendanceCheckInTryAgain => 'Pokušaj ponovno';
+
+  @override
+  String get attendanceCheckInErrorInvalid =>
+      'Ovo nije važeći UniConnect QR kôd za evidenciju prisutnosti.';
+
+  @override
+  String get attendanceCheckInErrorExpired =>
+      'Ovaj QR kôd za evidenciju prisutnosti je istekao.';
+
+  @override
+  String get attendanceCheckInErrorClosed =>
+      'Ova evidencija prisutnosti je zatvorena.';
+
+  @override
+  String get attendanceCheckInErrorWrongCourse =>
+      'Ovo predavanje pripada kolegiju na koji niste upisani.';
+
+  @override
+  String get attendanceCheckInErrorOutsideArea =>
+      'Nalazite se izvan područja evidencije.';
+
+  @override
   String get attendanceDashboardTitle => 'Statistika prisutnosti';
 
   @override

@@ -98,8 +98,14 @@ final class AttendanceSessionOpen extends AttendanceSessionState {
 
   @override
   List<Object?> get props => [
-    session, lecture, isClosing, failure, qrToken, qrSecondsRemaining,
-    isQrLoading, qrFailure,
+    session,
+    lecture,
+    isClosing,
+    failure,
+    qrToken,
+    qrSecondsRemaining,
+    isQrLoading,
+    qrFailure,
   ];
 }
 

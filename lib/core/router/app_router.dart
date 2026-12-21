@@ -8,6 +8,7 @@ import 'package:uniconnect/core/session/role_access_policy.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/widgets/placeholder_page.dart';
 import 'package:uniconnect/core/widgets/splash_page.dart';
+import 'package:uniconnect/features/attendance/presentation/pages/attendance_check_in_page.dart';
 import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
@@ -78,8 +79,7 @@ GoRouter createAppRouter(AppSession session) {
       ),
       GoRoute(
         path: AppRoutes.qrScan,
-        builder: (context, _) =>
-            PlaceholderPage(title: context.l10n.attendanceScanTitle),
+        builder: (_, _) => const AttendanceCheckInPage(),
       ),
       GoRoute(
         path: AppRoutes.attendanceDashboard,

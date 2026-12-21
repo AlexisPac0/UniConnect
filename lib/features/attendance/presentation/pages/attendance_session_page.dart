@@ -53,9 +53,7 @@ class AttendanceSessionView extends StatelessWidget {
               final AttendanceSessionLectures lectures => _TodayLectures(
                 state: lectures,
               ),
-              final AttendanceSessionOpen open => OpenSessionPanel(
-                state: open,
-              ),
+              final AttendanceSessionOpen open => OpenSessionPanel(state: open),
               AttendanceSessionClosed() => _SessionClosed(
                 onBack: cubit.backToLectures,
               ),

@@ -417,6 +417,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceScanTitle => 'Scan QR code';
 
   @override
+  String get attendanceCheckInScannerHint =>
+      'Point the camera at the attendance QR code.';
+
+  @override
+  String get attendanceCheckInSuccessTitle => 'Attendance confirmed';
+
+  @override
+  String get attendanceCheckInScanAgain => 'Scan another code';
+
+  @override
+  String get attendanceCheckInTryAgain => 'Try again';
+
+  @override
+  String get attendanceCheckInErrorInvalid =>
+      'This is not a valid UniConnect attendance QR code.';
+
+  @override
+  String get attendanceCheckInErrorExpired =>
+      'This attendance QR code has expired.';
+
+  @override
+  String get attendanceCheckInErrorClosed =>
+      'This attendance session is closed.';
+
+  @override
+  String get attendanceCheckInErrorWrongCourse =>
+      'This lecture belongs to a course you are not enrolled in.';
+
+  @override
+  String get attendanceCheckInErrorOutsideArea =>
+      'You are outside the attendance area.';
+
+  @override
   String get attendanceDashboardTitle => 'Attendance dashboard';
 
   @override

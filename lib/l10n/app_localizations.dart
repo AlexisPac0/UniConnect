@@ -812,6 +812,60 @@ abstract class AppLocalizations {
   /// **'Scan QR code'**
   String get attendanceScanTitle;
 
+  /// Instruction shown while the attendance QR scanner is active.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the attendance QR code.'**
+  String get attendanceCheckInScannerHint;
+
+  /// Success title after a student checks in.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance confirmed'**
+  String get attendanceCheckInSuccessTitle;
+
+  /// Button to scan another attendance QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan another code'**
+  String get attendanceCheckInScanAgain;
+
+  /// Button to retry attendance check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get attendanceCheckInTryAgain;
+
+  /// Check-in error for an invalid attendance QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid UniConnect attendance QR code.'**
+  String get attendanceCheckInErrorInvalid;
+
+  /// Check-in error for an expired attendance QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'This attendance QR code has expired.'**
+  String get attendanceCheckInErrorExpired;
+
+  /// Check-in error for a closed attendance session.
+  ///
+  /// In en, this message translates to:
+  /// **'This attendance session is closed.'**
+  String get attendanceCheckInErrorClosed;
+
+  /// Check-in error for a student who is not enrolled in the course.
+  ///
+  /// In en, this message translates to:
+  /// **'This lecture belongs to a course you are not enrolled in.'**
+  String get attendanceCheckInErrorWrongCourse;
+
+  /// Check-in error for a student outside the configured geofence.
+  ///
+  /// In en, this message translates to:
+  /// **'You are outside the attendance area.'**
+  String get attendanceCheckInErrorOutsideArea;
+
   /// Title of the attendance statistics screen.
   ///
   /// In en, this message translates to:

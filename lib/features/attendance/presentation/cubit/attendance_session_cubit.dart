@@ -96,7 +96,9 @@ class AttendanceSessionCubit extends Cubit<AttendanceSessionState> {
       return;
     }
 
-    emit(AttendanceSessionLectures(lectures: current.lectures, opening: lecture));
+    emit(
+      AttendanceSessionLectures(lectures: current.lectures, opening: lecture),
+    );
     final result = await _openAttendanceSession(
       OpenAttendanceSessionParams(lecture: lecture, professorId: professorId),
     );
@@ -133,10 +135,12 @@ class AttendanceSessionCubit extends Cubit<AttendanceSessionState> {
           _updateQr();
           _scheduleQrTick();
         } on FormatException {
-          emit(latest.copyWith(
-            isQrLoading: false,
-            qrFailure: const UnexpectedFailure(),
-          ));
+          emit(
+            latest.copyWith(
+              isQrLoading: false,
+              qrFailure: const UnexpectedFailure(),
+            ),
+          );
         }
       case Failure(:final failure):
         emit(latest.copyWith(isQrLoading: false, qrFailure: failure));
@@ -160,23 +164,27 @@ class AttendanceSessionCubit extends Cubit<AttendanceSessionState> {
     final interval = current.session.tokenRotationIntervalSeconds;
     if (interval <= 0) {
       _stopQr();
-      emit(current.copyWith(
-        isQrLoading: false,
-        qrFailure: const UnexpectedFailure(),
-      ));
+      emit(
+        current.copyWith(
+          isQrLoading: false,
+          qrFailure: const UnexpectedFailure(),
+        ),
+      );
       return;
     }
     final seconds = now.millisecondsSinceEpoch ~/ 1000;
-    emit(current.copyWith(
-      failure: current.failure,
-      qrToken: signer.generate(
-        sessionId: current.session.id,
-        intervalSeconds: interval,
-        now: now,
+    emit(
+      current.copyWith(
+        failure: current.failure,
+        qrToken: signer.generate(
+          sessionId: current.session.id,
+          intervalSeconds: interval,
+          now: now,
+        ),
+        qrSecondsRemaining: interval - seconds % interval,
+        isQrLoading: false,
       ),
-      qrSecondsRemaining: interval - seconds % interval,
-      isQrLoading: false,
-    ));
+    );
   }
 
   @override
@@ -201,7 +209,10 @@ class AttendanceSessionCubit extends Cubit<AttendanceSessionState> {
         session: session,
         lecture: current.lecture,
       ),
-      Failure(:final failure) => latest.copyWith(isClosing: false, failure: failure),
+      Failure(:final failure) => latest.copyWith(
+        isClosing: false,
+        failure: failure,
+      ),
     });
   }
 

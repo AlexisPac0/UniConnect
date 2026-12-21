@@ -12,10 +12,8 @@ import 'package:crypto/crypto.dart';
 /// Compare the signature in constant time. The server must also check that
 /// the session is open and the student is authorized to check in.
 class AttendanceQrToken {
-  AttendanceQrToken(String sessionSecret) : _hmac = Hmac(
-    sha256,
-    _decodeSecret(sessionSecret),
-  );
+  AttendanceQrToken(String sessionSecret)
+    : _hmac = Hmac(sha256, _decodeSecret(sessionSecret));
 
   final Hmac _hmac;
 
@@ -34,9 +32,8 @@ class AttendanceQrToken {
     return (now.millisecondsSinceEpoch / (intervalSeconds * 1000)).floor();
   }
 
-  String _signature(String sessionId, int window) => base64UrlEncode(
-    _hmac.convert(utf8.encode('$sessionId.$window')).bytes,
-  );
+  String _signature(String sessionId, int window) =>
+      base64UrlEncode(_hmac.convert(utf8.encode('$sessionId.$window')).bytes);
 
   String generate({
     required String sessionId,

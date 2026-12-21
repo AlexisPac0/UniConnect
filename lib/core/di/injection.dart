@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -14,12 +15,17 @@ import 'package:uniconnect/core/network/connectivity_monitor.dart';
 import 'package:uniconnect/core/router/app_router.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
+import 'package:uniconnect/features/attendance/data/datasources/attendance_check_in_data_source.dart';
 import 'package:uniconnect/features/attendance/data/datasources/attendance_session_data_source.dart';
+import 'package:uniconnect/features/attendance/data/repositories/attendance_check_in_repository_impl.dart';
 import 'package:uniconnect/features/attendance/data/repositories/attendance_session_repository_impl.dart';
+import 'package:uniconnect/features/attendance/domain/repositories/attendance_check_in_repository.dart';
 import 'package:uniconnect/features/attendance/domain/repositories/attendance_session_repository.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/check_in_attendance.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/close_attendance_session.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/get_attendance_session_secret.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/open_attendance_session.dart';
+import 'package:uniconnect/features/attendance/presentation/cubit/attendance_check_in_cubit.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
@@ -336,12 +342,19 @@ void _registerAttendanceFeature() {
     ..registerLazySingleton<AttendanceSessionDataSource>(
       () => FirestoreAttendanceSessionDataSource(getIt()),
     )
+    ..registerLazySingleton<AttendanceCheckInDataSource>(
+      () => CallableAttendanceCheckInDataSource(FirebaseFunctions.instance),
+    )
     ..registerLazySingleton<AttendanceSessionRepository>(
       () => AttendanceSessionRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton<AttendanceCheckInRepository>(
+      () => AttendanceCheckInRepositoryImpl(getIt()),
     )
     ..registerLazySingleton(() => OpenAttendanceSession(getIt()))
     ..registerLazySingleton(() => CloseAttendanceSession(getIt()))
     ..registerLazySingleton(() => GetAttendanceSessionSecret(getIt()))
+    ..registerLazySingleton(() => CheckInAttendance(getIt()))
     ..registerFactory(
       () => AttendanceSessionCubit(
         getProfessorLectures: getIt(),
@@ -350,5 +363,6 @@ void _registerAttendanceFeature() {
         getAttendanceSessionSecret: getIt(),
         session: getIt(),
       ),
-    );
+    )
+    ..registerFactory(() => AttendanceCheckInCubit(getIt()));
 }
