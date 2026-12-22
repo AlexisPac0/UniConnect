@@ -2,14 +2,17 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/error/failure.dart';
+import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/attendance/domain/failures/attendance_failures.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
 import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:uniconnect/features/timetable/presentation/widgets/lecture_card.dart';
+import 'package:uniconnect/l10n/app_localizations.dart';
 
 import '../../../../helpers/pump_themed.dart';
 import '../../fixtures.dart';
@@ -121,6 +124,53 @@ void main() {
     expect(find.text('CS302 - Mobile Application Development'), findsOneWidget);
     expect(find.textContaining('Opened at'), findsOneWidget);
   });
+
+  for (final (name, state) in [
+    ('open', AttendanceSessionOpen(session: tOpenSession, lecture: tLecture)),
+    (
+      'closed',
+      AttendanceSessionClosed(session: tClosedSession, lecture: tLecture),
+    ),
+  ]) {
+    testWidgets('opens the live attendance of the $name session', (
+      tester,
+    ) async {
+      when(() => cubit.state).thenReturn(state);
+      Object? extra;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<AttendanceSessionCubit>.value(
+              value: cubit,
+              child: const AttendanceSessionView(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.liveAttendance,
+            builder: (_, state) {
+              extra = state.extra;
+              return const SizedBox();
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('View attendance'));
+      await tester.pumpAndSettle();
+
+      expect(extra, name == 'open' ? tOpenSession : tClosedSession);
+    });
+  }
 
   testWidgets('closes the session after confirmation', (tester) async {
     await pumpView(

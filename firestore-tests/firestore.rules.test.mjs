@@ -21,6 +21,8 @@ import {
   getDocs,
   orderBy,
   query,
+  runTransaction,
+  serverTimestamp,
   setDoc,
   updateDoc,
   where,
@@ -438,6 +440,71 @@ describe('attendance records', () => {
     await assertFails(updateDoc(doc(as('prof2'), 'attendance_records/s1_student'), {
       status: 'late', isManualCorrection: true, correctedByProfessorId: 'prof2', correctedAt: later,
     }));
+  });
+
+  test('only the professor who opened the session corrects its records', async () => {
+    // prof2 also teaches c1, but `prof` opened s1.
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'courses/c1'), course({ professorIds: ['prof', 'prof2'] }));
+      await setDoc(doc(db, 'enrolments/student2_c1'), enrolment('student2', 'c1'));
+    });
+    const db = as('prof2');
+    await assertSucceeds(getDocs(query(collection(db, 'attendance_records'),
+      where('courseId', '==', 'c1'), where('sessionId', '==', 's1'))));
+    await assertFails(updateDoc(doc(db, 'attendance_records/s1_student'), {
+      status: 'absent', isManualCorrection: true, correctedByProfessorId: 'prof2', correctedAt: later,
+    }));
+    await assertFails(setDoc(doc(db, 'attendance_records/s1_student2'),
+      manualRecord({ studentId: 'student2', correctedByProfessorId: 'prof2' })));
+  });
+
+  // Same transaction as FirestoreAttendanceRecordDataSource.correctRecord.
+  const correct = (db, studentId, status) => runTransaction(db, async (transaction) => {
+    const ref = doc(db, `attendance_records/s1_${studentId}`);
+    const correction = {
+      status,
+      isManualCorrection: true,
+      correctedByProfessorId: 'prof',
+      correctedAt: serverTimestamp(),
+    };
+    const snapshot = await transaction.get(ref);
+    if (snapshot.exists()) {
+      transaction.update(ref, correction);
+    } else {
+      transaction.set(ref, {
+        ...manualRecord({ studentId }), id: `s1_${studentId}`,
+        checkInTime: serverTimestamp(), ...correction,
+      });
+    }
+  });
+
+  test('a correction keeps the original check-in', async () => {
+    const db = as('prof');
+    await assertSucceeds(correct(db, 'student', 'absent'));
+
+    const { correctedAt, ...record } =
+      (await getDoc(doc(db, 'attendance_records/s1_student'))).data();
+    assert.ok(correctedAt instanceof Timestamp);
+    assert.deepEqual(record, qrRecord({
+      status: 'absent', isManualCorrection: true, correctedByProfessorId: 'prof',
+    }));
+    await assertSucceeds(correct(db, 'student', 'present'));
+  });
+
+  test('a student who has not checked in is marked present', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'enrolments/student2_c1'), enrolment('student2', 'c1'));
+    });
+    await assertSucceeds(correct(as('prof'), 'student2', 'present'));
+    await assertFails(correct(as('student'), 'student2', 'absent'));
+  });
+
+  test('students see neither the list nor missing records', async () => {
+    await assertFails(getDocs(query(collection(as('student'), 'attendance_records'),
+      where('courseId', '==', 'c1'), where('sessionId', '==', 's1'))));
+    await assertFails(getDoc(doc(as('student'), 'attendance_records/s1_student2')));
+    await assertFails(correct(as('student'), 'student', 'present'));
   });
 
   test('nobody deletes attendance records from a client', async () => {

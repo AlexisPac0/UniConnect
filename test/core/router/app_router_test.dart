@@ -15,8 +15,12 @@ import 'package:uniconnect/core/session/role_access_policy.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/widgets/placeholder_page.dart';
 import 'package:uniconnect/core/widgets/splash_page.dart';
+import 'package:uniconnect/features/attendance/domain/entities/attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/entities/live_attendance.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
+import 'package:uniconnect/features/attendance/presentation/cubit/live_attendance_cubit.dart';
 import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
+import 'package:uniconnect/features/attendance/presentation/pages/live_attendance_page.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/sign_out_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
@@ -32,6 +36,7 @@ import 'package:uniconnect/features/timetable/presentation/pages/lecture_details
 import 'package:uniconnect/features/timetable/presentation/pages/timetable_page.dart';
 import 'package:uniconnect/l10n/app_localizations.dart';
 
+import '../../features/attendance/fixtures.dart';
 import '../../helpers/in_memory_locale_preference_store.dart';
 
 class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
@@ -49,6 +54,9 @@ class MockTimetableCubit extends MockCubit<TimetableState>
 
 class MockAttendanceSessionCubit extends MockCubit<AttendanceSessionState>
     implements AttendanceSessionCubit {}
+
+class MockLiveAttendanceCubit extends MockCubit<LiveAttendanceState>
+    implements LiveAttendanceCubit {}
 
 class MockLectureDetailsCubit extends MockCubit<LectureDetailsState>
     implements LectureDetailsCubit {}
@@ -70,6 +78,7 @@ void main() {
       AppRoutes.qrScan: AppFeature.attendanceCheckIn,
       AppRoutes.myAttendance: AppFeature.myAttendance,
       AppRoutes.attendanceSession: AppFeature.attendanceSession,
+      AppRoutes.liveAttendance: AppFeature.attendanceSession,
       AppRoutes.attendanceDashboard: AppFeature.attendanceDashboard,
       AppRoutes.courses: AppFeature.courseManagement,
       AppRoutes.courseMembersPath('MOB-101'): AppFeature.courseManagement,
@@ -167,6 +176,7 @@ void main() {
             AppRoutes.qrScan,
             AppRoutes.myAttendance,
             AppRoutes.attendanceSession,
+            AppRoutes.liveAttendance,
             AppRoutes.attendanceDashboard,
             AppRoutes.courses,
             AppRoutes.courseMembersPath('MOB-101'),
@@ -422,6 +432,52 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AttendanceSessionPage), findsOneWidget);
+    });
+
+    testWidgets('a professor opens the live attendance of a session', (
+      tester,
+    ) async {
+      final liveCubit = MockLiveAttendanceCubit();
+      when(() => liveCubit.state).thenReturn(
+        const LiveAttendanceLoaded(attendance: LiveAttendance(entries: [])),
+      );
+      AttendanceSession? opened;
+      getIt.registerFactoryParam<LiveAttendanceCubit, AttendanceSession, void>((
+        session,
+        _,
+      ) {
+        opened = session;
+        return liveCubit;
+      });
+      final router = await pumpRouter(tester, signedInAs(UserRole.professor));
+
+      router.go(AppRoutes.liveAttendance, extra: tOpenSession);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LiveAttendancePage), findsOneWidget);
+      expect(opened, tOpenSession);
+      verify(liveCubit.watch).called(1);
+    });
+
+    testWidgets('the live attendance without session goes to the sessions', (
+      tester,
+    ) async {
+      final router = await pumpRouter(tester, signedInAs(UserRole.professor));
+
+      router.go(AppRoutes.liveAttendance);
+      await tester.pumpAndSettle();
+
+      expect(currentPath(router), AppRoutes.attendanceSession);
+    });
+
+    testWidgets('a student cannot open the live attendance', (tester) async {
+      final router = await pumpRouter(tester, signedInAs(UserRole.student));
+
+      router.go(AppRoutes.liveAttendance, extra: tOpenSession);
+      await tester.pumpAndSettle();
+
+      expect(currentPath(router), AppRoutes.studentHome);
+      expect(find.byType(LiveAttendancePage), findsNothing);
     });
 
     // Each placeholder is opened with a role allowed to see it.

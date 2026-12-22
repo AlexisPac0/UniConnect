@@ -14,13 +14,20 @@ import 'package:uniconnect/core/network/connectivity_monitor.dart';
 import 'package:uniconnect/core/router/app_router.dart';
 import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
+import 'package:uniconnect/features/attendance/data/datasources/attendance_record_data_source.dart';
 import 'package:uniconnect/features/attendance/data/datasources/attendance_session_data_source.dart';
+import 'package:uniconnect/features/attendance/data/repositories/attendance_record_repository_impl.dart';
 import 'package:uniconnect/features/attendance/data/repositories/attendance_session_repository_impl.dart';
+import 'package:uniconnect/features/attendance/domain/entities/attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/repositories/attendance_record_repository.dart';
 import 'package:uniconnect/features/attendance/domain/repositories/attendance_session_repository.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/close_attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/correct_attendance.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/get_attendance_session_secret.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/open_attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/watch_live_attendance.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
+import 'package:uniconnect/features/attendance/presentation/cubit/live_attendance_cubit.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:uniconnect/features/auth/domain/repositories/auth_repository.dart';
@@ -349,6 +356,22 @@ void _registerAttendanceFeature() {
         closeAttendanceSession: getIt(),
         getAttendanceSessionSecret: getIt(),
         session: getIt(),
+      ),
+    )
+    ..registerLazySingleton<AttendanceRecordDataSource>(
+      () => FirestoreAttendanceRecordDataSource(getIt()),
+    )
+    ..registerLazySingleton<AttendanceRecordRepository>(
+      () => AttendanceRecordRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton(() => WatchLiveAttendance(getIt()))
+    ..registerLazySingleton(() => CorrectAttendance(getIt()))
+    ..registerFactoryParam<LiveAttendanceCubit, AttendanceSession, void>(
+      (attendanceSession, _) => LiveAttendanceCubit(
+        watchLiveAttendance: getIt(),
+        correctAttendance: getIt(),
+        session: getIt(),
+        attendanceSession: attendanceSession,
       ),
     );
 }

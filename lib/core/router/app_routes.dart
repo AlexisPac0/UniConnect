@@ -24,6 +24,10 @@ abstract final class AppRoutes {
 
   // Attendance module.
   static const String attendanceSession = '/attendance/session';
+
+  /// Live list of a session, under `attendanceSession`. Needs the
+  /// `AttendanceSession` as `extra`.
+  static const String liveAttendance = '/attendance/session/live';
   static const String qrScan = '/attendance/scan';
   static const String attendanceDashboard = '/attendance/dashboard';
   static const String myAttendance = '/attendance/me';

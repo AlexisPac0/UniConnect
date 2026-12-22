@@ -73,7 +73,7 @@ users to `/login`, and each role to its home (`/student`, `/professor`,
 | `timetable` | `/timetable/**` | ✓ | ✓ | ✓ |
 | `attendanceCheckIn` | `/attendance/scan` | ✓ | | |
 | `myAttendance` | `/attendance/me` | ✓ | | |
-| `attendanceSession` | `/attendance/session` | | ✓ | |
+| `attendanceSession` | `/attendance/session/**` | | ✓ | |
 | `attendanceDashboard` | `/attendance/dashboard` | | ✓ | ✓ |
 | `courseManagement` | `/courses/**` | | | ✓ |
 | `settings` | `/settings` | ✓ | ✓ | ✓ |

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:uniconnect/core/l10n/l10n.dart';
+import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
 import 'package:uniconnect/features/attendance/presentation/attendance_failure_messages.dart';
@@ -123,6 +125,15 @@ class OpenSessionPanel extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: l10n.liveAttendanceOpen,
+            icon: Icons.groups_outlined,
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+            onPressed: () =>
+                context.push(AppRoutes.liveAttendance, extra: state.session),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           AppButton(
             label: l10n.attendanceSessionClose,
             icon: Icons.stop_circle_outlined,

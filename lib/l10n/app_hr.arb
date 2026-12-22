@@ -206,5 +206,23 @@
   "attendanceSessionErrorOpen": "Nije moguće otvoriti evidenciju. Pokušajte ponovno.",
   "attendanceSessionErrorClose": "Nije moguće zatvoriti evidenciju. Pokušajte ponovno.",
   "attendanceSessionErrorNotProfessor": "Prisutnost možete evidentirati samo za svoja predavanja.",
-  "attendanceSessionErrorCancelled": "Ovo predavanje je otkazano."
+  "attendanceSessionErrorCancelled": "Ovo predavanje je otkazano.",
+
+  "liveAttendanceTitle": "Prisutnost uživo",
+  "liveAttendanceOpen": "Prikaži prisutnost",
+  "liveAttendanceCount": "Prisutno: {present} od {total}",
+  "liveAttendanceEmptyTitle": "Nema studenata",
+  "liveAttendanceEmptyMessage": "Nijedan student nije upisan na ovaj kolegij.",
+  "liveAttendanceOffline": "Izvan mreže – popis možda nije ažuran.",
+  "liveAttendanceCheckedInAt": "Dolazak evidentiran u {time}",
+  "liveAttendanceCorrected": "Ručno ispravljeno",
+  "liveAttendanceCorrectedAt": "Ručno ispravljeno u {time}",
+  "liveAttendanceMarkPresent": "Prisutan",
+  "liveAttendanceMarkAbsent": "Odsutan",
+  "liveAttendanceErrorLoad": "Nije moguće učitati popis prisutnosti. Pokušajte ponovno.",
+  "liveAttendanceErrorCorrect": "Nije moguće spremiti ispravak. Pokušajte ponovno.",
+  "attendanceStatusPresent": "Status: prisutan",
+  "attendanceStatusLate": "Status: zakasnio",
+  "attendanceStatusAbsent": "Status: odsutan",
+  "attendanceStatusNone": "Dolazak nije evidentiran"
 }

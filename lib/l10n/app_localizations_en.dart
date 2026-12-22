@@ -691,4 +691,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceSessionErrorCancelled => 'This lecture is cancelled.';
+
+  @override
+  String get liveAttendanceTitle => 'Live attendance';
+
+  @override
+  String get liveAttendanceOpen => 'View attendance';
+
+  @override
+  String liveAttendanceCount(int present, int total) {
+    return '$present of $total present';
+  }
+
+  @override
+  String get liveAttendanceEmptyTitle => 'No students';
+
+  @override
+  String get liveAttendanceEmptyMessage =>
+      'No student is enrolled in this course.';
+
+  @override
+  String get liveAttendanceOffline => 'Offline – this list may be out of date.';
+
+  @override
+  String liveAttendanceCheckedInAt(String time) {
+    return 'Checked in at $time';
+  }
+
+  @override
+  String get liveAttendanceCorrected => 'Manually corrected';
+
+  @override
+  String liveAttendanceCorrectedAt(String time) {
+    return 'Manually corrected at $time';
+  }
+
+  @override
+  String get liveAttendanceMarkPresent => 'Present';
+
+  @override
+  String get liveAttendanceMarkAbsent => 'Absent';
+
+  @override
+  String get liveAttendanceErrorLoad =>
+      'Could not load the attendance list. Please try again.';
+
+  @override
+  String get liveAttendanceErrorCorrect =>
+      'Could not save the correction. Please try again.';
+
+  @override
+  String get attendanceStatusPresent => 'Status: present';
+
+  @override
+  String get attendanceStatusLate => 'Status: late';
+
+  @override
+  String get attendanceStatusAbsent => 'Status: absent';
+
+  @override
+  String get attendanceStatusNone => 'Not checked in';
 }

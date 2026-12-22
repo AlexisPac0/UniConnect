@@ -1,3 +1,4 @@
+import 'package:uniconnect/features/attendance/domain/entities/attendance_entry.dart';
 import 'package:uniconnect/features/attendance/domain/entities/attendance_session.dart';
 import 'package:uniconnect/features/attendance/domain/entities/geofence.dart';
 import 'package:uniconnect/features/timetable/domain/entities/lecture.dart';
@@ -48,4 +49,31 @@ final tClosedSession = AttendanceSession(
   closedAt: DateTime(2026, 12, 17, 10, 25),
   tokenRotationIntervalSeconds: 10,
   geofence: tGeofence,
+);
+
+/// Enrolled, nothing recorded yet.
+const tNoCheckIn = AttendanceEntry(
+  studentId: 'ana',
+  studentName: 'Ana Anic',
+  studentEmail: 'ana@uni.test',
+);
+
+/// Checked in by scanning the QR code at 09:12.
+final tCheckedIn = AttendanceEntry(
+  studentId: 'ivan',
+  studentName: 'Ivan Ivic',
+  studentEmail: 'ivan@uni.test',
+  status: AttendanceStatus.present,
+  checkInTime: DateTime(2026, 12, 17, 9, 12),
+);
+
+/// [tCheckedIn] marked absent by the professor at 09:40.
+final tCorrected = AttendanceEntry(
+  studentId: 'ivan',
+  studentName: 'Ivan Ivic',
+  studentEmail: 'ivan@uni.test',
+  status: AttendanceStatus.absent,
+  checkInTime: DateTime(2026, 12, 17, 9, 12),
+  isManualCorrection: true,
+  correctedAt: DateTime(2026, 12, 17, 9, 40),
 );

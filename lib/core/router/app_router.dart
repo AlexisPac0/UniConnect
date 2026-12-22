@@ -8,7 +8,9 @@ import 'package:uniconnect/core/session/role_access_policy.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/widgets/placeholder_page.dart';
 import 'package:uniconnect/core/widgets/splash_page.dart';
+import 'package:uniconnect/features/attendance/domain/entities/attendance_session.dart';
 import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
+import 'package:uniconnect/features/attendance/presentation/pages/live_attendance_page.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
@@ -75,6 +77,15 @@ GoRouter createAppRouter(AppSession session) {
       GoRoute(
         path: AppRoutes.attendanceSession,
         builder: (_, _) => const AttendanceSessionPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.liveAttendance,
+        // Without its session (restored or typed route), pick one first.
+        redirect: (_, state) => state.extra is AttendanceSession
+            ? null
+            : AppRoutes.attendanceSession,
+        builder: (_, state) =>
+            LiveAttendancePage(session: state.extra! as AttendanceSession),
       ),
       GoRoute(
         path: AppRoutes.qrScan,

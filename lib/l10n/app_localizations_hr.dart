@@ -690,4 +690,64 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get attendanceSessionErrorCancelled => 'Ovo predavanje je otkazano.';
+
+  @override
+  String get liveAttendanceTitle => 'Prisutnost uživo';
+
+  @override
+  String get liveAttendanceOpen => 'Prikaži prisutnost';
+
+  @override
+  String liveAttendanceCount(int present, int total) {
+    return 'Prisutno: $present od $total';
+  }
+
+  @override
+  String get liveAttendanceEmptyTitle => 'Nema studenata';
+
+  @override
+  String get liveAttendanceEmptyMessage =>
+      'Nijedan student nije upisan na ovaj kolegij.';
+
+  @override
+  String get liveAttendanceOffline => 'Izvan mreže – popis možda nije ažuran.';
+
+  @override
+  String liveAttendanceCheckedInAt(String time) {
+    return 'Dolazak evidentiran u $time';
+  }
+
+  @override
+  String get liveAttendanceCorrected => 'Ručno ispravljeno';
+
+  @override
+  String liveAttendanceCorrectedAt(String time) {
+    return 'Ručno ispravljeno u $time';
+  }
+
+  @override
+  String get liveAttendanceMarkPresent => 'Prisutan';
+
+  @override
+  String get liveAttendanceMarkAbsent => 'Odsutan';
+
+  @override
+  String get liveAttendanceErrorLoad =>
+      'Nije moguće učitati popis prisutnosti. Pokušajte ponovno.';
+
+  @override
+  String get liveAttendanceErrorCorrect =>
+      'Nije moguće spremiti ispravak. Pokušajte ponovno.';
+
+  @override
+  String get attendanceStatusPresent => 'Status: prisutan';
+
+  @override
+  String get attendanceStatusLate => 'Status: zakasnio';
+
+  @override
+  String get attendanceStatusAbsent => 'Status: odsutan';
+
+  @override
+  String get attendanceStatusNone => 'Dolazak nije evidentiran';
 }
