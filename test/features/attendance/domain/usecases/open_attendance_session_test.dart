@@ -24,7 +24,7 @@ void main() {
 
   setUp(() {
     repository = MockAttendanceSessionRepository();
-    useCase = OpenAttendanceSession(repository);
+    useCase = OpenAttendanceSession(repository, geofence: tGeofence);
   });
 
   void stubOpen() {
@@ -68,7 +68,7 @@ void main() {
       () => repository.openSession(
         lecture: tLecture,
         professorId: tProfessorId,
-        geofence: OpenAttendanceSession.defaultGeofence,
+        geofence: tGeofence,
         tokenRotationIntervalSeconds: 10,
       ),
     ).called(1);
@@ -114,7 +114,10 @@ void main() {
     );
 
     final result = await useCase(
-      OpenAttendanceSessionParams(lecture: cancelled, professorId: tProfessorId),
+      OpenAttendanceSessionParams(
+        lecture: cancelled,
+        professorId: tProfessorId,
+      ),
     );
 
     expect(result, const Failure<AttendanceSession>(CancelledLectureFailure()));

@@ -28,18 +28,13 @@ class OpenAttendanceSessionParams extends Equatable {
 /// has one, it is returned instead of opening a second one.
 class OpenAttendanceSession
     extends UseCase<AttendanceSession, OpenAttendanceSessionParams> {
-  const OpenAttendanceSession(this._repository);
+  const OpenAttendanceSession(this._repository, {required this.geofence});
 
   /// QR codes change every 10 seconds (firestore-data-model.md).
   static const int tokenRotationIntervalSeconds = 10;
 
-  /// FOI Varaždin campus (Pavlinska 2), as in firestore-data-model.md.
-  // TODO(SCRUM-40): use the professor's location when opening the session.
-  static const Geofence defaultGeofence = Geofence(
-    latitude: 46.3077,
-    longitude: 16.3381,
-    radiusMeters: 250,
-  );
+  /// Area in which students must be to check in, saved in the session.
+  final Geofence geofence;
 
   final AttendanceSessionRepository _repository;
 
@@ -62,7 +57,7 @@ class OpenAttendanceSession
       Success() => await _repository.openSession(
         lecture: lecture,
         professorId: params.professorId,
-        geofence: defaultGeofence,
+        geofence: geofence,
         tokenRotationIntervalSeconds: tokenRotationIntervalSeconds,
       ),
     };

@@ -15,7 +15,9 @@ import 'package:uniconnect/core/session/role_access_policy.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/widgets/placeholder_page.dart';
 import 'package:uniconnect/core/widgets/splash_page.dart';
+import 'package:uniconnect/features/attendance/domain/entities/geo_location.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
+import 'package:uniconnect/features/attendance/presentation/cubit/check_in_location_cubit.dart';
 import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:uniconnect/features/auth/presentation/cubit/sign_out_cubit.dart';
@@ -49,6 +51,9 @@ class MockTimetableCubit extends MockCubit<TimetableState>
 
 class MockAttendanceSessionCubit extends MockCubit<AttendanceSessionState>
     implements AttendanceSessionCubit {}
+
+class MockCheckInLocationCubit extends MockCubit<CheckInLocationState>
+    implements CheckInLocationCubit {}
 
 class MockLectureDetailsCubit extends MockCubit<LectureDetailsState>
     implements LectureDetailsCubit {}
@@ -240,6 +245,7 @@ void main() {
     String? timetableStudentId;
     UserRole? timetableRole;
     late MockLectureDetailsCubit lectureDetailsCubit;
+    late MockCheckInLocationCubit checkInLocationCubit;
 
     setUpAll(() => registerFallbackValue(UserRole.student));
 
@@ -299,6 +305,13 @@ void main() {
       getIt.registerFactory<AttendanceSessionCubit>(
         () => attendanceSessionCubit,
       );
+
+      checkInLocationCubit = MockCheckInLocationCubit();
+      when(() => checkInLocationCubit.state).thenReturn(
+        const CheckInLocationVerified(GeoLocation(latitude: 0, longitude: 0)),
+      );
+      when(checkInLocationCubit.start).thenAnswer((_) async {});
+      getIt.registerFactory<CheckInLocationCubit>(() => checkInLocationCubit);
     });
 
     tearDown(() => getIt.reset());
@@ -422,6 +435,22 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AttendanceSessionPage), findsOneWidget);
+    });
+
+    testWidgets('the QR scan waits for the location to be verified', (
+      tester,
+    ) async {
+      when(
+        () => checkInLocationCubit.state,
+      ).thenReturn(const CheckInLocationExplanation());
+      final router = await pumpRouter(tester, signedInAs(UserRole.student));
+
+      router.go(AppRoutes.qrScan);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your location is needed'), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+      verify(checkInLocationCubit.start).called(1);
     });
 
     // Each placeholder is opened with a role allowed to see it.

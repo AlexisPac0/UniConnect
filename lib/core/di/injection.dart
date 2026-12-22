@@ -2,12 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timetable_grid_view/timetable_grid_view.dart';
 import 'package:timetable_list_view/timetable_list_view.dart';
 import 'package:timetable_view_core/timetable_view_core.dart';
+import 'package:uniconnect/core/config/attendance_config.dart';
 import 'package:uniconnect/core/l10n/locale_controller.dart';
 import 'package:uniconnect/core/l10n/locale_preference_store.dart';
 import 'package:uniconnect/core/network/connectivity_monitor.dart';
@@ -16,11 +18,17 @@ import 'package:uniconnect/core/session/app_session.dart';
 import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/features/attendance/data/datasources/attendance_session_data_source.dart';
 import 'package:uniconnect/features/attendance/data/repositories/attendance_session_repository_impl.dart';
+import 'package:uniconnect/features/attendance/data/repositories/location_repository_impl.dart';
 import 'package:uniconnect/features/attendance/domain/repositories/attendance_session_repository.dart';
+import 'package:uniconnect/features/attendance/domain/repositories/location_repository.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/close_attendance_session.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/get_attendance_session_secret.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/get_location_access.dart';
 import 'package:uniconnect/features/attendance/domain/usecases/open_attendance_session.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/open_location_settings.dart';
+import 'package:uniconnect/features/attendance/domain/usecases/verify_check_in_location.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
+import 'package:uniconnect/features/attendance/presentation/cubit/check_in_location_cubit.dart';
 import 'package:uniconnect/features/auth/data/datasources/auth_data_source.dart';
 import 'package:uniconnect/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:uniconnect/features/auth/domain/repositories/auth_repository.dart';
@@ -339,7 +347,26 @@ void _registerAttendanceFeature() {
     ..registerLazySingleton<AttendanceSessionRepository>(
       () => AttendanceSessionRepositoryImpl(getIt()),
     )
-    ..registerLazySingleton(() => OpenAttendanceSession(getIt()))
+    ..registerLazySingleton<LocationRepository>(
+      () => LocationRepositoryImpl(GeolocatorPlatform.instance),
+    )
+    ..registerLazySingleton(() => GetLocationAccess(getIt()))
+    ..registerLazySingleton(() => VerifyCheckInLocation(getIt()))
+    ..registerLazySingleton(() => OpenLocationSettings(getIt()))
+    ..registerFactory(
+      () => CheckInLocationCubit(
+        getLocationAccess: getIt(),
+        verifyCheckInLocation: getIt(),
+        openLocationSettings: getIt(),
+        area: AttendanceConfig.facultyArea,
+      ),
+    )
+    ..registerLazySingleton(
+      () => OpenAttendanceSession(
+        getIt(),
+        geofence: AttendanceConfig.facultyArea,
+      ),
+    )
     ..registerLazySingleton(() => CloseAttendanceSession(getIt()))
     ..registerLazySingleton(() => GetAttendanceSessionSecret(getIt()))
     ..registerFactory(

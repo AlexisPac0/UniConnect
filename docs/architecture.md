@@ -167,6 +167,24 @@ one of another course both read as "not found": Firestore answers
 The `Lecture` entity (`features/timetable/domain`) mirrors the `lectures`
 documents and is meant to be reused to schedule, move and cancel lectures.
 
+## Check-in location
+
+`CheckInLocationGate` (`features/attendance/presentation/widgets`) wraps the
+`/attendance/scan` screen (UC11, SCRUM-40). It explains why the location is
+needed, requests the permission (only while the app is in use), reads a recent
+position and builds the check-in screen with it only if the student is in the
+faculty area. `VerifyCheckInLocation` compares the position with the area;
+`LocationRepository` hides geolocator.
+
+- The area (latitude, longitude, radius in meters) is set in
+  `core/config/attendance_config.dart` and can be changed for a build with
+  `--dart-define`: `FACULTY_LATITUDE`, `FACULTY_LONGITUDE` and
+  `CHECK_IN_RADIUS_METERS`. New attendance sessions store the same area.
+- A position is refused when its margin of error exceeds the radius.
+- This check runs on the device and can be bypassed. The `verifyCheckIn`
+  Cloud Function (SCRUM-39) must repeat it with the area of the session
+  before it writes the attendance record.
+
 ## Timetable views
 
 The timetable screen can show its lectures in several views (list, grid),

@@ -690,4 +690,57 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get attendanceSessionErrorCancelled => 'Ovo predavanje je otkazano.';
+
+  @override
+  String get checkInLocationExplanationTitle => 'Potrebna je vaša lokacija';
+
+  @override
+  String get checkInLocationExplanationMessage =>
+      'Kako bi potvrdio vašu prisutnost, UniConnect provjerava jeste li na fakultetu. Lokacija se čita samo tijekom evidentiranja dolaska, nikada u pozadini. Na sljedećem zaslonu dopustite preciznu lokaciju.';
+
+  @override
+  String get checkInLocationContinue => 'Nastavi';
+
+  @override
+  String get checkInLocationRefusedTitle => 'Evidentiranje nije moguće';
+
+  @override
+  String get checkInLocationOpenAppSettings => 'Otvori postavke aplikacije';
+
+  @override
+  String get checkInLocationOpenDeviceSettings => 'Uključi lokaciju';
+
+  @override
+  String get checkInLocationErrorDenied =>
+      'Bez vaše lokacije UniConnect ne može potvrditi da ste na fakultetu. Pokušajte ponovno i dopustite pristup lokaciji.';
+
+  @override
+  String get checkInLocationErrorBlocked =>
+      'Pristup lokaciji blokiran je za UniConnect. Dopustite ga u postavkama aplikacije pa pokušajte ponovno.';
+
+  @override
+  String get checkInLocationErrorApproximate =>
+      'Približna lokacija nije dovoljna za potvrdu da ste na fakultetu. Dopustite preciznu lokaciju pa pokušajte ponovno.';
+
+  @override
+  String get checkInLocationErrorDisabled =>
+      'Lokacija je isključena na vašem uređaju. Uključite je pa pokušajte ponovno.';
+
+  @override
+  String get checkInLocationErrorUnavailable =>
+      'Vaš položaj nije pronađen. Približite se prozoru ili izađite van pa pokušajte ponovno.';
+
+  @override
+  String checkInLocationErrorInaccurate(String accuracy, String radius) {
+    return 'Vaš položaj nije dovoljno precizan: odstupanje je oko $accuracy, više od dopuštenog polumjera od $radius. Približite se prozoru ili izađite van pa pokušajte ponovno.';
+  }
+
+  @override
+  String get checkInLocationErrorAccuracyUnknown =>
+      'Preciznost vašeg položaja nije poznata pa ga nije moguće provjeriti. Pokušajte ponovno.';
+
+  @override
+  String checkInLocationErrorOutside(String distance, String radius) {
+    return 'Nalazite se izvan područja fakulteta: oko $distance od središta, a dopušteni polumjer je $radius. Vaša prisutnost nije evidentirana.';
+  }
 }
