@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uniconnect/core/di/injection.dart';
 import 'package:uniconnect/core/l10n/l10n.dart';
+import 'package:uniconnect/core/router/app_routes.dart';
 import 'package:uniconnect/core/theme/theme.dart';
 import 'package:uniconnect/core/widgets/widgets.dart';
+import 'package:uniconnect/features/attendance/domain/entities/attendance_session.dart';
 import 'package:uniconnect/features/attendance/presentation/attendance_failure_messages.dart';
 import 'package:uniconnect/features/attendance/presentation/cubit/attendance_session_cubit.dart';
 import 'package:uniconnect/features/attendance/presentation/widgets/open_session_panel.dart';
@@ -53,10 +56,9 @@ class AttendanceSessionView extends StatelessWidget {
               final AttendanceSessionLectures lectures => _TodayLectures(
                 state: lectures,
               ),
-              final AttendanceSessionOpen open => OpenSessionPanel(
-                state: open,
-              ),
-              AttendanceSessionClosed() => _SessionClosed(
+              final AttendanceSessionOpen open => OpenSessionPanel(state: open),
+              AttendanceSessionClosed(:final session) => _SessionClosed(
+                session: session,
                 onBack: cubit.backToLectures,
               ),
             };
@@ -118,8 +120,9 @@ class _TodayLectures extends StatelessWidget {
 }
 
 class _SessionClosed extends StatelessWidget {
-  const _SessionClosed({required this.onBack});
+  const _SessionClosed({required this.session, required this.onBack});
 
+  final AttendanceSession session;
   final VoidCallback onBack;
 
   @override
@@ -144,6 +147,14 @@ class _SessionClosed extends StatelessWidget {
               style: context.textStyles.headlineSmall,
             ),
             const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: l10n.liveAttendanceOpen,
+              icon: Icons.groups_outlined,
+              variant: AppButtonVariant.secondary,
+              onPressed: () =>
+                  context.push(AppRoutes.liveAttendance, extra: session),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             AppButton(
               label: l10n.attendanceSessionBackToLectures,
               variant: AppButtonVariant.outlined,

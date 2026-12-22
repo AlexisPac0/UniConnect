@@ -146,7 +146,7 @@ Composite indexes are in [`firestore.indexes.json`](../../firestore.indexes.json
 | Student timetable (UC5, UC7) | `enrolments` where `studentId == uid`, then `lectures` where `courseId in [...]` and `startTime` in range, ordered by `startTime` |
 | Professor timetable | `lectures` where `professorId == uid` and `startTime` in range |
 | Lecture change notification (UC6) | `enrolments` where `courseId == lecture.courseId` (Cloud Function) |
-| Live attendance list (UC12) | `attendance_records` where `courseId` and `sessionId`, ordered by `checkInTime` desc |
+| Live attendance list (UC12) | Listeners on `enrolments` where `courseId`, and on `attendance_records` where `courseId` and `sessionId`; joined and sorted by name in the app |
 | Course statistics (UC13) | `attendance_records` where `courseId` and `status == 'present'` |
 | Own attendance (UC14) | `attendance_records` where `studentId == uid` and `courseId`, ordered by `checkInTime` desc |
 
@@ -165,9 +165,11 @@ bypass the rules.
 | `lectures` | Read for enrolled courses | Read/create/update/delete for taught courses | Read |
 | `attendance_sessions` | Read for enrolled courses | Read/create/update/delete for taught courses | Read |
 | `…/private/secret` | — | Read/write for taught courses | — |
-| `attendance_records` | Read own | Read for taught courses; manual create/correction (`isManualCorrection = true`) | Read |
+| `attendance_records` | Read own | Read for taught courses; manual create/correction (`isManualCorrection = true`) only by the professor who opened the session | Read |
 
 Rules are not filters: queries must carry the constraint that the rules
 check (`courseId` for enrolled/taught courses, `professorId == uid`,
 `studentId == uid`). QR check-ins are created only by the `verifyCheckIn`
-Cloud Function.
+Cloud Function, which must not overwrite an existing record: a manual
+correction wins over a later scan. A correction only changes `status` and the
+correction fields; the original check-in is kept.

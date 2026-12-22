@@ -103,7 +103,7 @@ they are kept for a handful of critical flows.
 
 | Test | What | Command |
 | --- | --- | --- |
-| Firestore rules | 32 tests on `firestore.rules`: users, courses, enrolments, lectures, attendance sessions (QR secret never readable by students), attendance records (no self check-in, manual corrections flagged) | `npm run test:rules` |
+| Firestore rules | 37 tests on `firestore.rules`: users, courses, enrolments, lectures, attendance sessions (QR secret never readable by students), attendance records (no self check-in, manual corrections flagged) | `npm run test:rules` |
 | Architecture | Domain imports no Flutter / Firebase / data / presentation; presentation never imports data | part of `flutter test` |
 | ARB consistency | `app_en.arb` and `app_hr.arb` have the same keys and placeholders | part of `flutter test` |
 | Conventions | Branch names, commit subjects | `conventions.yml` |
@@ -227,7 +227,7 @@ rules. Status **Done** means an automated test exists today.
 | ATT-02 | UC9 QR | Token rotates (about 10 s); expired or forged token rejected; secret never readable by students | U, R | High | To do (rules: Done) |
 | ATT-03 | UC10 check-in | Success screen; clear errors for expired code, closed session, wrong course; camera permission refused | U, W, I | High | To do |
 | ATT-04 | UC11 location | Inside / outside radius (`GeoLocation.isWithinRadius`), location permission refused | U, W | High | To do |
-| ATT-05 | UC12 corrections | Live list; manual present / absent flagged as manual | U, W, R | Medium | To do (rules: Done) |
+| ATT-05 | UC12 corrections | Live list; manual present / absent flagged as manual | U, W, R | Medium | Done, except a scan after a correction (needs `verifyCheckIn`, SCRUM-39) |
 | ATT-06 | UC13 statistics | Per lecture and per student percentages, filter by course, zero lectures | U, W | Medium | To do |
 | ATT-07 | UC14 own record | Per course list and overall percentage; no record | U, W | Medium | To do |
 

@@ -1261,6 +1261,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This lecture is cancelled.'**
   String get attendanceSessionErrorCancelled;
+
+  /// Title of the screen listing who is present in a session.
+  ///
+  /// In en, this message translates to:
+  /// **'Live attendance'**
+  String get liveAttendanceTitle;
+
+  /// Button that opens the live attendance list of a session.
+  ///
+  /// In en, this message translates to:
+  /// **'View attendance'**
+  String get liveAttendanceOpen;
+
+  /// Number of students present, out of the students in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{present} of {total} present'**
+  String liveAttendanceCount(int present, int total);
+
+  /// The course of the session has no student.
+  ///
+  /// In en, this message translates to:
+  /// **'No students'**
+  String get liveAttendanceEmptyTitle;
+
+  /// Explains why the attendance list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No student is enrolled in this course.'**
+  String get liveAttendanceEmptyMessage;
+
+  /// Banner above the attendance list when the connection is lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline – this list may be out of date.'**
+  String get liveAttendanceOffline;
+
+  /// When the student checked in.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in at {time}'**
+  String liveAttendanceCheckedInAt(String time);
+
+  /// Flags an attendance entry set by a professor.
+  ///
+  /// In en, this message translates to:
+  /// **'Manually corrected'**
+  String get liveAttendanceCorrected;
+
+  /// Flags an attendance entry set by a professor, with the time of the correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Manually corrected at {time}'**
+  String liveAttendanceCorrectedAt(String time);
+
+  /// Choice that marks a student present.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get liveAttendanceMarkPresent;
+
+  /// Choice that marks a student absent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get liveAttendanceMarkAbsent;
+
+  /// The live attendance list failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the attendance list. Please try again.'**
+  String get liveAttendanceErrorLoad;
+
+  /// A manual attendance correction could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the correction. Please try again.'**
+  String get liveAttendanceErrorCorrect;
+
+  /// Attendance status of a student.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: present'**
+  String get attendanceStatusPresent;
+
+  /// Attendance status of a student who came late; counted as present.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: late'**
+  String get attendanceStatusLate;
+
+  /// Attendance status of a student.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: absent'**
+  String get attendanceStatusAbsent;
+
+  /// The student has neither checked in nor been marked by the professor.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in'**
+  String get attendanceStatusNone;
 }
 
 class _AppLocalizationsDelegate

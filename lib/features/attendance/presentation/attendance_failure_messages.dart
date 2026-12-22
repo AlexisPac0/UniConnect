@@ -4,14 +4,17 @@ import 'package:uniconnect/features/attendance/domain/failures/attendance_failur
 
 /// What the professor was doing when an attendance action failed; it picks
 /// the message of an unexpected error.
-enum AttendanceAction { loadLectures, openSession, closeSession }
+enum AttendanceAction {
+  loadLectures,
+  openSession,
+  closeSession,
+  watchEntries,
+  correctEntry,
+}
 
 /// Localized messages of the failures of the attendance feature.
 extension AttendanceFailureMessages on AppLocalizations {
-  String attendanceFailureMessage(
-    AppFailure failure,
-    AttendanceAction action,
-  ) {
+  String attendanceFailureMessage(AppFailure failure, AttendanceAction action) {
     return switch (failure) {
       NotLectureProfessorFailure() => attendanceSessionErrorNotProfessor,
       CancelledLectureFailure() => attendanceSessionErrorCancelled,
@@ -21,6 +24,8 @@ extension AttendanceFailureMessages on AppLocalizations {
           AttendanceAction.loadLectures => attendanceSessionErrorLoad,
           AttendanceAction.openSession => attendanceSessionErrorOpen,
           AttendanceAction.closeSession => attendanceSessionErrorClose,
+          AttendanceAction.watchEntries => liveAttendanceErrorLoad,
+          AttendanceAction.correctEntry => liveAttendanceErrorCorrect,
         },
       ),
     };
