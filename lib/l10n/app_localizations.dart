@@ -1261,6 +1261,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This lecture is cancelled.'**
   String get attendanceSessionErrorCancelled;
+
+  /// Title of the explanation shown before the system location request.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is needed'**
+  String get checkInLocationExplanationTitle;
+
+  /// Explains why the location is needed, before the system request.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm your attendance, UniConnect checks that you are at the faculty. Your location is read only while you check in, never in the background. On the next screen, allow the precise location.'**
+  String get checkInLocationExplanationMessage;
+
+  /// Button that shows the system location request.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get checkInLocationContinue;
+
+  /// Title shown when the location does not allow the check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in not possible'**
+  String get checkInLocationRefusedTitle;
+
+  /// Button opening the permissions of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app settings'**
+  String get checkInLocationOpenAppSettings;
+
+  /// Button opening the location settings of the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location'**
+  String get checkInLocationOpenDeviceSettings;
+
+  /// The student denied the location permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Without your location, UniConnect cannot confirm that you are at the faculty. Try again and allow access to the location.'**
+  String get checkInLocationErrorDenied;
+
+  /// The location permission is permanently denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to the location is blocked for UniConnect. Allow it in the app settings, then try again.'**
+  String get checkInLocationErrorBlocked;
+
+  /// Only the approximate location is granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your approximate location is not enough to confirm that you are at the faculty. Allow the precise location, then try again.'**
+  String get checkInLocationErrorApproximate;
+
+  /// The location is turned off on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on your device. Turn it on, then try again.'**
+  String get checkInLocationErrorDisabled;
+
+  /// No recent position was obtained in time.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position could not be found. Move closer to a window or go outside, then try again.'**
+  String get checkInLocationErrorUnavailable;
+
+  /// The margin of error is larger than the allowed radius. The values include the unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is not accurate enough: the margin of error is about {accuracy}, more than the allowed radius of {radius}. Move closer to a window or go outside, then try again.'**
+  String checkInLocationErrorInaccurate(String accuracy, String radius);
+
+  /// The device did not report the accuracy of the position.
+  ///
+  /// In en, this message translates to:
+  /// **'The accuracy of your position is unknown, so it cannot be verified. Please try again.'**
+  String get checkInLocationErrorAccuracyUnknown;
+
+  /// The student is outside the faculty area. The values include the unit.
+  ///
+  /// In en, this message translates to:
+  /// **'You are outside the faculty area: about {distance} from its center, and the allowed radius is {radius}. Your attendance was not recorded.'**
+  String checkInLocationErrorOutside(String distance, String radius);
 }
 
 class _AppLocalizationsDelegate

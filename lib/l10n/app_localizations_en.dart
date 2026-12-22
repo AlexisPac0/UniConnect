@@ -691,4 +691,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceSessionErrorCancelled => 'This lecture is cancelled.';
+
+  @override
+  String get checkInLocationExplanationTitle => 'Your location is needed';
+
+  @override
+  String get checkInLocationExplanationMessage =>
+      'To confirm your attendance, UniConnect checks that you are at the faculty. Your location is read only while you check in, never in the background. On the next screen, allow the precise location.';
+
+  @override
+  String get checkInLocationContinue => 'Continue';
+
+  @override
+  String get checkInLocationRefusedTitle => 'Check-in not possible';
+
+  @override
+  String get checkInLocationOpenAppSettings => 'Open app settings';
+
+  @override
+  String get checkInLocationOpenDeviceSettings => 'Turn on location';
+
+  @override
+  String get checkInLocationErrorDenied =>
+      'Without your location, UniConnect cannot confirm that you are at the faculty. Try again and allow access to the location.';
+
+  @override
+  String get checkInLocationErrorBlocked =>
+      'Access to the location is blocked for UniConnect. Allow it in the app settings, then try again.';
+
+  @override
+  String get checkInLocationErrorApproximate =>
+      'Your approximate location is not enough to confirm that you are at the faculty. Allow the precise location, then try again.';
+
+  @override
+  String get checkInLocationErrorDisabled =>
+      'Location is turned off on your device. Turn it on, then try again.';
+
+  @override
+  String get checkInLocationErrorUnavailable =>
+      'Your position could not be found. Move closer to a window or go outside, then try again.';
+
+  @override
+  String checkInLocationErrorInaccurate(String accuracy, String radius) {
+    return 'Your position is not accurate enough: the margin of error is about $accuracy, more than the allowed radius of $radius. Move closer to a window or go outside, then try again.';
+  }
+
+  @override
+  String get checkInLocationErrorAccuracyUnknown =>
+      'The accuracy of your position is unknown, so it cannot be verified. Please try again.';
+
+  @override
+  String checkInLocationErrorOutside(String distance, String radius) {
+    return 'You are outside the faculty area: about $distance from its center, and the allowed radius is $radius. Your attendance was not recorded.';
+  }
 }

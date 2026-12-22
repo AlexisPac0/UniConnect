@@ -206,5 +206,19 @@
   "attendanceSessionErrorOpen": "Nije moguće otvoriti evidenciju. Pokušajte ponovno.",
   "attendanceSessionErrorClose": "Nije moguće zatvoriti evidenciju. Pokušajte ponovno.",
   "attendanceSessionErrorNotProfessor": "Prisutnost možete evidentirati samo za svoja predavanja.",
-  "attendanceSessionErrorCancelled": "Ovo predavanje je otkazano."
+  "attendanceSessionErrorCancelled": "Ovo predavanje je otkazano.",
+  "checkInLocationExplanationTitle": "Potrebna je vaša lokacija",
+  "checkInLocationExplanationMessage": "Kako bi potvrdio vašu prisutnost, UniConnect provjerava jeste li na fakultetu. Lokacija se čita samo tijekom evidentiranja dolaska, nikada u pozadini. Na sljedećem zaslonu dopustite preciznu lokaciju.",
+  "checkInLocationContinue": "Nastavi",
+  "checkInLocationRefusedTitle": "Evidentiranje nije moguće",
+  "checkInLocationOpenAppSettings": "Otvori postavke aplikacije",
+  "checkInLocationOpenDeviceSettings": "Uključi lokaciju",
+  "checkInLocationErrorDenied": "Bez vaše lokacije UniConnect ne može potvrditi da ste na fakultetu. Pokušajte ponovno i dopustite pristup lokaciji.",
+  "checkInLocationErrorBlocked": "Pristup lokaciji blokiran je za UniConnect. Dopustite ga u postavkama aplikacije pa pokušajte ponovno.",
+  "checkInLocationErrorApproximate": "Približna lokacija nije dovoljna za potvrdu da ste na fakultetu. Dopustite preciznu lokaciju pa pokušajte ponovno.",
+  "checkInLocationErrorDisabled": "Lokacija je isključena na vašem uređaju. Uključite je pa pokušajte ponovno.",
+  "checkInLocationErrorUnavailable": "Vaš položaj nije pronađen. Približite se prozoru ili izađite van pa pokušajte ponovno.",
+  "checkInLocationErrorInaccurate": "Vaš položaj nije dovoljno precizan: odstupanje je oko {accuracy}, više od dopuštenog polumjera od {radius}. Približite se prozoru ili izađite van pa pokušajte ponovno.",
+  "checkInLocationErrorAccuracyUnknown": "Preciznost vašeg položaja nije poznata pa ga nije moguće provjeriti. Pokušajte ponovno.",
+  "checkInLocationErrorOutside": "Nalazite se izvan područja fakulteta: oko {distance} od središta, a dopušteni polumjer je {radius}. Vaša prisutnost nije evidentirana."
 }

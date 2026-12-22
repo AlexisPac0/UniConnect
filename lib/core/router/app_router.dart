@@ -9,6 +9,7 @@ import 'package:uniconnect/core/session/user_role.dart';
 import 'package:uniconnect/core/widgets/placeholder_page.dart';
 import 'package:uniconnect/core/widgets/splash_page.dart';
 import 'package:uniconnect/features/attendance/presentation/pages/attendance_session_page.dart';
+import 'package:uniconnect/features/attendance/presentation/widgets/check_in_location_gate.dart';
 import 'package:uniconnect/features/auth/presentation/pages/login_page.dart';
 import 'package:uniconnect/features/courses/presentation/pages/courses_page.dart';
 import 'package:uniconnect/features/home/presentation/pages/home_page.dart';
@@ -78,8 +79,11 @@ GoRouter createAppRouter(AppSession session) {
       ),
       GoRoute(
         path: AppRoutes.qrScan,
-        builder: (context, _) =>
-            PlaceholderPage(title: context.l10n.attendanceScanTitle),
+        // SCRUM-39 replaces the placeholder with the QR scanner.
+        builder: (_, _) => CheckInLocationGate(
+          builder: (context, _) =>
+              PlaceholderPage(title: context.l10n.attendanceScanTitle),
+        ),
       ),
       GoRoute(
         path: AppRoutes.attendanceDashboard,
